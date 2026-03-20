@@ -1,12 +1,10 @@
 # Artefatos do projeto
 
-Este diretório mantém os artefatos do projeto. 
+Este diretório mantém os artefatos do projeto.
 
+Segue a lista dos artefatos produzidos, com suas localizações e descrição do conteúdo.
 
-Liste os artefatos produzidos, com suas localizações e descrição do conteúdo.
+## Estrutura
 
-Por exemplo, pode-se criar um diretório "atas", que seria descrito da seguinte forma:
 * `/atas`
-	* **Ata_xx_ago_20xx.docx**: Ata de reunião do dia xx de agosto de 20xx.
-
-Assim, sucessivamente para outros artefatos como `interfaces de usuário` e `modelos`, etc.
+  * **Ata_04_mar_2026.pdf**: Ata de reunião do dia 04 de março de 2026.
