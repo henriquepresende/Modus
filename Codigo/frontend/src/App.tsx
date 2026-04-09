@@ -1,12 +1,15 @@
 import './App.css'
 import { Sidebar } from './components/Sidebar';
+import { Header } from './components/Header';
 
 
 function App() {
   return (
     <div className="app-container">
       <Sidebar />
-      <h1></h1>
+      <div className='main-content'>
+        <Header />
+      </div>
     </div>
   )
 }
