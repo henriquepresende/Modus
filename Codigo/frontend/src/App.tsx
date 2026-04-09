@@ -1,7 +1,7 @@
 import './App.css'
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
-
+import { CustomerForm } from './components/CustomerForm';
 
 function App() {
   return (
@@ -9,6 +9,7 @@ function App() {
       <Sidebar />
       <div className='main-content'>
         <Header />
+        <CustomerForm />
       </div>
     </div>
   )
