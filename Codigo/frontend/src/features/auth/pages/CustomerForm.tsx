@@ -1,4 +1,4 @@
-import './CustomerForm.css'
+import '../styles/CustomerForm.css';
 import { Save } from 'lucide-react';
 
 export function CustomerForm() {
