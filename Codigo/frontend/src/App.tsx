@@ -1,7 +1,7 @@
 import './App.css'
-import { Sidebar } from './components/Sidebar';
-import { Header } from './components/Header';
-import { CustomerForm } from './components/CustomerForm';
+import { Sidebar } from './features/pages/Sidebar';
+import { Header } from './features/pages/Header';
+import { CustomerForm } from './features/pages/CustomerForm';
 
 function App() {
   return (
