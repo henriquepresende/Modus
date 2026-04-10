@@ -6,7 +6,7 @@ import { CustomerForm } from './features/auth/pages/CustomerForm';
 import { LoginPage } from './features/auth/pages/LoginPage'
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(true); // Para ver a tela de login basta substituir o true por false
 
   if (!isLoggedIn) {
     return <LoginPage />

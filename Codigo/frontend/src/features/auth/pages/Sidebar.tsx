@@ -1,4 +1,4 @@
-import '..styles/Sidebar.css';
+import '../styles/Sidebar.css';
 import { LayoutDashboard, Users, PencilRuler, Settings, LogOut } from 'lucide-react';
 
 export function Sidebar() {

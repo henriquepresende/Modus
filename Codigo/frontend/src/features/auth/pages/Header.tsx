@@ -1,4 +1,4 @@
-import '..styles/Header.css';
+import '../styles/Header.css';
 import { Bell, CircleHelp } from 'lucide-react';
 
 export function Header() {
