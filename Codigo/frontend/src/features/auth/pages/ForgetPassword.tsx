@@ -1,8 +1,14 @@
-import '../styles/ForgetPassword.css'
-import { Link } from 'react-router-dom';
+import '../styles/login-page.css'
+import { Link, useNavigate } from 'react-router-dom';
 
 export function ForgetPassword() {
-  console.log("ForgetPassword renderizou")
+  const navigate = useNavigate();
+
+  const handleRecuperarSenha = (e: React.FormEvent) => {
+    e.preventDefault();
+    navigate('/ResetPassword');
+  };
+
   return (
     <div className="login-page-shell">
       <main className="login-page">
@@ -18,7 +24,7 @@ export function ForgetPassword() {
           <div className="login-panel">
             <h2>Recupere sua Senha</h2>
 
-            <form className="login-form">
+            <form className="login-form" onSubmit={handleRecuperarSenha}>
               <label htmlFor="email" className="sr-only">
                 Email
               </label>

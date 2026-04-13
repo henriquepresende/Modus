@@ -186,3 +186,12 @@
     padding: 30px 24px;
   }
 }
+
+.reset-instruction {
+  color: #6b7280;
+  font-size: 0.85rem;
+  margin-bottom: 24px;
+  text-align: center;
+  max-width: 280px;
+  line-height: 1.4;
+}
