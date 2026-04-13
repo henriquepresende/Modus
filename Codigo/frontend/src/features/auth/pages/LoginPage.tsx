@@ -1,7 +1,46 @@
-import '../styles/login-page.css'
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { API_BASE_URL } from '../../../config/api.config';
+import '../styles/login-page.css';
 
 export function LoginPage() {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
+    const email    = formData.get('username') as string;
+    const password = formData.get('password') as string;
+
+    try {
+      setLoading(true);
+      setError('');
+
+      const res = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.message ?? 'Usuário ou senha inválidos.');
+        return;
+      }
+
+      localStorage.setItem('token', data.token ?? data.access_token);
+      navigate('/clientes');
+    } catch {
+      setError('Não foi possível conectar ao servidor.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="login-page-shell">
       <main className="login-page">
@@ -17,7 +56,7 @@ export function LoginPage() {
           <div className="login-panel">
             <h2>Acesse sua conta</h2>
 
-            <form className="login-form">
+            <form className="login-form" onSubmit={handleSubmit}>
               <label htmlFor="username" className="sr-only">
                 Usuario
               </label>
@@ -40,13 +79,17 @@ export function LoginPage() {
                 autoComplete="current-password"
               />
 
+              {error && <p style={{ color: '#dc2626', fontSize: '0.8rem', margin: '0' }}>{error}</p>}
+
               <Link to={'/ForgetPassword'} className='forgot-link'>ESQUECEU A SENHA?</Link>
 
-              <button type="submit">ENTRAR</button>
+              <button type="submit" disabled={loading}>
+                {loading ? 'ENTRANDO...' : 'ENTRAR'}
+              </button>
             </form>
           </div>
         </section>
       </main>
     </div>
-  )
+  );
 }

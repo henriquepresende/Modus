@@ -13,11 +13,11 @@ const router = createBrowserRouter([
     element : <App />
   },
   {
-    path: "/ForgetPassword",
+    path: "/forget-password",
     element : <ForgetPassword />
   },
   {
-    path: "/LoginPage",
+    path: "/login",
     element: <LoginPage />
   },
   {

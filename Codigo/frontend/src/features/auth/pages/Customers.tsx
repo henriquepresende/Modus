@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Sidebar } from './Sidebar';
 //import { EditClientModal } from './EditClientModal';
 import '../styles/Customers.css';
-
+import { API_BASE_URL } from '../../../config/api.config';
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface Client {
@@ -141,23 +141,26 @@ export function Customers() {
   const [search, setSearch]               = useState('');
   const [currentPage, setCurrentPage]     = useState(1);
   const [editingClient, setEditingClient] = useState<Client | null>(null);
-
+  const [error, setError] = useState('');
   // ── Fetch ─────────────────────────────────────────────────────────────────
   useEffect(() => {
     async function loadClients() {
       try {
         setLoading(true);
+        setError('');
 
-        // ── Real API (descomentar quando pronto) ──────────────────────────
-        // const res = await fetch('/api/clients', {
-        //   headers: { Authorization: `Bearer ${token}` },
-        // });
-        // const data = await res.json();
-        // setClients(data.clients);
-
-        // ── Mock ──────────────────────────────────────────────────────────
-        await new Promise((r) => setTimeout(r, 600));
-        setClients(MOCK_CLIENTS);
+        const res = await fetch(`${API_BASE_URL}/clients`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+        });
+ 
+        const data = await res.json();
+ 
+        if (!res.ok) {
+          setError(data.message ?? 'Erro ao carregar clientes.');
+          return;
+        }
+ 
+        setClients(data.clients);
       } catch (err) {
         console.error('Erro ao carregar clientes:', err);
       } finally {
