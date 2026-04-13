@@ -1,6 +1,26 @@
-import './App.css'
+import './App.css';
+import { useState } from 'react';
+import { Sidebar } from './features/auth/pages/Sidebar';
+import { Header } from './features/auth/pages/Header';
+import { CustomerForm } from './features/auth/pages/CustomerForm';
+import { LoginPage } from './features/auth/pages/LoginPage';
 
 function App() {
-  return <h1>HOMEPAGE</h1>
+  const [isLoggedIn, setIsLoggedIn] = useState(true); // false para ver login
+
+  if (!isLoggedIn) {
+    return <LoginPage />;
+  }
+
+  return (
+    <div className="app-container">
+      <Sidebar />
+      <div className="main-content">
+        <Header />
+        <CustomerForm />
+      </div>
+    </div>
+  );
 }
-export default App
+
+export default App;

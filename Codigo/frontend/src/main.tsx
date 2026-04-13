@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider} from 'react-router-dom';
 import { ForgetPassword } from './features/auth/pages/ForgetPassword';
 import { LoginPage } from './features/auth/pages/LoginPage';
+import { Customers } from './features/auth/pages/Customers';
 import App from './App';
 import './index.css'
 
@@ -18,7 +19,11 @@ const router = createBrowserRouter([
   {
     path: "/LoginPage",
     element: <LoginPage />
-  }
+  },
+  {
+    path: '/clientes',
+    element: <Customers />,
+  },
 ])
 
 createRoot(document.getElementById('root')).render(
