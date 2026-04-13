@@ -1,10 +1,28 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { createBrowserRouter, RouterProvider} from 'react-router-dom';
+import { ForgetPassword } from './features/auth/pages/ForgetPassword';
+import { LoginPage } from './features/auth/pages/LoginPage';
+import App from './App';
 import './index.css'
-import App from './App.tsx'
 
-createRoot(document.getElementById('root')!).render(
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element : <App />
+  },
+  {
+    path: "/ForgetPassword",
+    element : <ForgetPassword />
+  },
+  {
+    path: "/LoginPage",
+    element: <LoginPage />
+  }
+])
+
+createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
-  </StrictMode>,
+    <RouterProvider router={router}/>
+  </StrictMode>
 )

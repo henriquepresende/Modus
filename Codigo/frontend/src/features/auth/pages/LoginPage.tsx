@@ -1,4 +1,5 @@
 import '../styles/login-page.css'
+import { Link } from 'react-router-dom';
 
 export function LoginPage() {
   return (
@@ -39,9 +40,7 @@ export function LoginPage() {
                 autoComplete="current-password"
               />
 
-              <a href="#" className="forgot-link">
-                ESQUECEU A SENHA?
-              </a>
+              <Link to={'/ForgetPassword'} className='forgot-link'>ESQUECEU A SENHA?</Link>
 
               <button type="submit">ENTRAR</button>
             </form>
