@@ -1,7 +1,53 @@
 import '../styles/login-page.css'; // Reaproveitando o CSS do layout dividido
-import { Link } from 'react-router-dom';
-
+import { useState } from 'react';
+import { API_BASE_URL } from '../../../config/api.config';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 export function ResetPassword() {
+  const navigate  = useNavigate();
+  const location  = useLocation();
+ 
+  const email = (location.state as { email?: string })?.email ?? '';
+ 
+  const [loading, setLoading] = useState(false);
+  const [error, setError]     = useState('');
+ 
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+ 
+    const formData        = new FormData(e.currentTarget);
+    const token           = formData.get('token') as string;
+    const password        = formData.get('new-password') as string;
+    const passwordConfirm = formData.get('confirm-password') as string;
+ 
+    if (password !== passwordConfirm) {
+      setError('As senhas não coincidem.');
+      return;
+    }
+ 
+    try {
+      setLoading(true);
+      setError('');
+ 
+      const response = await fetch(`${API_BASE_URL}/auth/recover-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, token, password, password_confirmation: passwordConfirm }),
+      });
+ 
+      const data = await response.json();
+ 
+      if (!response.ok) {
+        setError(data.message || 'Erro ao redefinir a senha.');
+        return;
+      }
+ 
+      navigate('/login');
+    } catch {
+      setError('Não foi possível conectar ao servidor.');
+    } finally {
+      setLoading(false);
+    }
+  }
   return (
     <div className="login-page-shell">
       <main className="login-page">
@@ -22,7 +68,7 @@ export function ResetPassword() {
                 Insira o código enviado para o seu e-mail e crie sua nova senha de acesso.
             </p>
 
-            <form className="login-form">
+            <form className="login-form" onSubmit={handleSubmit}>
               <label htmlFor="token" className="sr-only">Código de Verificação</label>
               <input
                 id="token"
@@ -48,7 +94,7 @@ export function ResetPassword() {
                 placeholder="REPETIR SENHA"
               />
 
-              <Link to="/LoginPage" className='forgot-link'>&larr; VOLTAR PARA O LOGIN</Link>
+              <Link to="/login" className='forgot-link'>&larr; VOLTAR PARA O LOGIN</Link>
 
               <button type="submit">SALVAR NOVA SENHA</button>
             </form>

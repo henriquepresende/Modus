@@ -1,7 +1,27 @@
 import '../styles/Sidebar.css';
 import { LayoutDashboard, Users, PencilRuler, Settings, LogOut } from 'lucide-react';
-
+import { API_BASE_URL } from '../../../config/api.config';
+import { useNavigate } from 'react-router-dom';
 export function Sidebar() {
+  const navigate = useNavigate();
+  async function handleLogout() {
+    const token = localStorage.getItem('token');
+    localStorage.removeItem('token');
+ 
+    try {
+      await fetch(`${API_BASE_URL}/auth/logout`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+    } catch {
+        console.error('Erro ao desconectar do servidor.');
+    } finally {
+      navigate('/login');
+    }
+  }
     return (
         <aside className="sidebar">
             <div className='logo'>MODUS</div>
@@ -32,9 +52,9 @@ export function Sidebar() {
                 </div>
             </nav>
 
-            <div className='logout'>
-                <div className='icon logout-icon'>
-                    <LogOut size={20} color='#BA1A1A'/>
+             <div className="logout" onClick={handleLogout}>
+                <div className="icon logout-icon">
+                  <LogOut size={20} color="#BA1A1A" />
                 </div>
                 Sair
             </div>

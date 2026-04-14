@@ -1,12 +1,37 @@
 import '../styles/login-page.css'
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { API_BASE_URL } from '../../../config/api.config';
 
 export function ForgetPassword() {
   const navigate = useNavigate();
-
-  const handleRecuperarSenha = (e: React.FormEvent) => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  async function handleRecuperarSenha (e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    navigate('/ResetPassword');
+    const formData = new FormData(e.currentTarget);
+    const email = formData.get('email') as string;
+    console.log('Solicitando recuperação de senha para:', email);
+    try {
+      setLoading(true);
+      setError('');
+      const response = await fetch(`${API_BASE_URL}/auth/forget-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data.message || 'Erro ao solicitar recuperação de senha.');
+        return;
+      }
+      if (response.status === 200) {
+        navigate('/reset-password', { state: { email } });
+      }
+    } catch (error) {
+      
+    }
+
   };
 
   return (

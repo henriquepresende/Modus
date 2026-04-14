@@ -4,7 +4,7 @@ import { CustomerList } from './features/auth/pages/CustomerList';
 import { LoginPage } from './features/auth/pages/LoginPage';
 
 function App() {
-  const [isLoggedIn] = useState(true); // false para ver login
+  const [isLoggedIn, setIsLoggedIn] = useState(true); // false para ver login
 
   if (!isLoggedIn) {
     return <LoginPage />;

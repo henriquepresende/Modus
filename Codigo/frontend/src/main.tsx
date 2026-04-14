@@ -18,11 +18,11 @@ const router = createBrowserRouter([
     element : <ForgetPassword />
   },
   {
-    path: "/ResetPassword",
+    path: "/reset-password",
     element : <ResetPassword />
   },
   {
-    path: "/LoginPage",
+    path: "/login",
     element: <LoginPage />
   },
   {
