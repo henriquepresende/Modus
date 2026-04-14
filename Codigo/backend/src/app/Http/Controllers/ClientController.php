@@ -109,10 +109,10 @@ class ClientController extends Controller
      * @param  \App\Models\Client $cliente
      * @return \Illuminate\Http\JsonResponse
      */
-    public function destroy(Client $cliente)
+    public function destroy(Client $client)
     {
-        $cliente->user->delete();
-        $cliente->delete();
+        $client->user->delete();
+        $client->delete();
 
         return response()->json([
             'message' => 'Cliente removido com sucesso.',
