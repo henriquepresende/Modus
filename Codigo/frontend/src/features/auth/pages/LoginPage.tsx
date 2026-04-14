@@ -33,7 +33,7 @@ export function LoginPage() {
       }
 
       localStorage.setItem('token', data.token);
-      navigate('/clientes');
+      navigate('/read-clients');
     } catch {
       setError('Não foi possível conectar ao servidor.');
     } finally {

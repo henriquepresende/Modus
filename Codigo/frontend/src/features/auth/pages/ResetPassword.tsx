@@ -30,7 +30,7 @@ export function ResetPassword() {
  
       const response = await fetch(`${API_BASE_URL}/auth/recover-password`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({ email, token, password, password_confirmation: passwordConfirm }),
       });
  

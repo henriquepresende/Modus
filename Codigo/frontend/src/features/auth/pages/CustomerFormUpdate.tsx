@@ -1,15 +1,50 @@
-import '../styles/CustomerForm.css';
+import { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { API_BASE_URL } from '../../../config/api.config';
 import { Save, X } from 'lucide-react';
+import '../styles/CustomerForm.css';
 
 export function CustomerForm({ onSubmit }) {
+    const navigate = useNavigate()
+    const { id } = useParams();
+    const [client, setClient] = useState(null); 
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        async function loadClientData() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/clients/${id}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+
+                    setClient(data.client); 
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+            } finally {
+                setLoading(false);
+            }
+        }
+        if (id) loadClientData();
+    }, [id]);
 
     const handleSubmit = (e) => {
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
-        const data = Object.fromEntries(formData.entries());
-        
-        onSubmit(data);
+        onSubmit(Object.fromEntries(formData.entries()));
     };
+
+    if (loading || !client) {
+        return <div className='content-wrapper'><p>Carregando dados...</p></div>;
+    }
 
     return (
         <div className='content-wrapper'>
@@ -26,6 +61,7 @@ export function CustomerForm({ onSubmit }) {
                             name="name" 
                             type='text' 
                             placeholder='Digite o nome completo' 
+                            defaultValue={client.name}
                             required 
                         />
                     </div>
@@ -36,6 +72,7 @@ export function CustomerForm({ onSubmit }) {
                             name="phone" 
                             type='text' 
                             placeholder='31999999999' 
+                            defaultValue={client.phone} // Preenchimento automático
                         />
                     </div>
 
@@ -44,7 +81,11 @@ export function CustomerForm({ onSubmit }) {
                             <Save size={16} />
                             SALVAR
                         </button>
-                        <button type='reset' className='btn-cancel'>
+                        <button 
+                            type='button' 
+                            className='btn-cancel' 
+                            onClick={() => navigate('/read-clients')}
+                        >
                             <X size={16} />
                             CANCELAR
                         </button>

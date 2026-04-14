@@ -1,10 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, RouterProvider} from 'react-router-dom';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { ForgetPassword } from './features/auth/pages/ForgetPassword';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { Customers } from './features/auth/pages/Customers';
 import { RegisterClient } from './features/auth/pages/RegisterClient';
+import { UpdateClient } from './features/auth/pages/UpdateClient';
 import { ResetPassword } from './features/auth/pages/ResetPassword';
 import App from './App';
 import './index.css'
@@ -33,6 +34,10 @@ const router = createBrowserRouter([
   {
     path: '/register-clients',
     element: <RegisterClient />
+  },
+    {
+    path: '/update-clients/:id',
+    element: <UpdateClient />
   }
 ])
 

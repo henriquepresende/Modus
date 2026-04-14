@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Sidebar } from './Sidebar';
-//import { EditClientModal } from './EditClientModal';
+import { Header } from './Header';
 import '../styles/Customers.css';
+import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../../../config/api.config';
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -178,22 +179,37 @@ export function Customers() {
     setCurrentPage(1);
   }
 
-  function handleEdit(id: number) {
-    setEditingClient(clients.find((c) => c.id === id) ?? null);
-  }
+  async function handleDelete(id: number) {
+    if (!window.confirm('Tem certeza que deseja excluir este cliente?')) return;
 
-  function handleSave(updated: Client) {
-    setClients((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
-  }
+    try {
+      const response = await fetch(`${API_BASE_URL}/clients/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+      });
 
-  function handleDelete(id: number) {
-    if (window.confirm('Tem certeza que deseja excluir este cliente?')) {
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Erro ao excluir o cliente.');
+      }
+
       setClients((prev) => prev.filter((c) => c.id !== id));
+      alert('Cliente excluído com sucesso!');
+    } catch (err: any) {
+      alert(err.message);
     }
+  }
+  
+  function handleEdit(id: number) {
+    navigate(`/update-clients/${id}`);
   }
 
   function handleNewClient() {
-    alert('Abrir modal de novo cliente');
+    navigate('/register-clients');
   }
 
   function handleExport() {
@@ -208,6 +224,7 @@ export function Customers() {
     URL.revokeObjectURL(url);
   }
 
+  const navigate = useNavigate();
   // ── Render ────────────────────────────────────────────────────────────────
   return (
     <div className="customers-layout">
@@ -215,24 +232,7 @@ export function Customers() {
 
       <main className="customers-main">
         {/* Topbar */}
-        <header className="customers-topbar">
-          <div className="topbar-actions">
-            <button className="topbar-icon-btn" aria-label="Notificações">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="20" height="20">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-              </svg>
-            </button>
-            <button className="topbar-icon-btn" aria-label="Ajuda">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="20" height="20">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-                <line x1="12" y1="17" x2="12.01" y2="17" />
-              </svg>
-            </button>
-            <div className="topbar-avatar">MG</div>
-          </div>
-        </header>
+        <Header />
 
         <div className="customers-content">
           {/* Page header */}

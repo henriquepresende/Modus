@@ -61,7 +61,7 @@ export function ForgetPassword() {
                 autoComplete="email"
               />
 
-              <Link to="/LoginPage" className='forgot-link'>VOLTAR PARA LOGIN</Link>
+              <Link to="/login" className='forgot-link'>VOLTAR PARA LOGIN</Link>
 
               <button type="submit">RECUPERAR SENHA</button>
             </form>

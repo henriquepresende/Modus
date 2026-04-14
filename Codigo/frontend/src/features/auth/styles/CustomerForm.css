@@ -98,13 +98,18 @@
 }
 
 .btn-cancel {
-    background-color: transparent;
-    color: #333333;
     border: none;
+    border-radius: 6px;
+    padding: 12px;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 1px;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 0.2s;
 }
 
 .btn-cancel:hover {
