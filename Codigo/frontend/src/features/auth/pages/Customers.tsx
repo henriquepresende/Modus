@@ -30,19 +30,6 @@ export interface Client {
   projectStatus?: 'EM PROJETO' | 'EM OBRA' | 'FINALIZADO';
 }
 
-// ─── Mock data ────────────────────────────────────────────────────────────────
-
-const MOCK_CLIENTS: Client[] = [
-  { id: 1, user_id: 1, name: 'Jonas Marcos',    email: 'jonas@modus.com',    document: '111.111.111-11', phone: '31991111111', created_at: '', updated_at: '', deleted_at: null, projectType: 'RESIDENCIAL', projectName: 'Projeto casa de luxo',    projectStatus: 'EM PROJETO', user: { id: 1, name: 'Jonas Marcos',    email: 'jonas@modus.com',    status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-  { id: 2, user_id: 2, name: 'Marcos Oliveira', email: 'marcos@modus.com',   document: '222.222.222-22', phone: '31992222222', created_at: '', updated_at: '', deleted_at: null, projectType: 'COMERCIAL',   projectName: 'Projeto casa de luxo',    projectStatus: 'EM OBRA',    user: { id: 2, name: 'Marcos Oliveira', email: 'marcos@modus.com',   status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-  { id: 3, user_id: 3, name: 'João Silva',      email: 'joao@modus.com',     document: '333.333.333-33', phone: '31993333333', created_at: '', updated_at: '', deleted_at: null, projectType: 'RESIDENCIAL', projectName: 'Projeto casa',            projectStatus: 'FINALIZADO', user: { id: 3, name: 'João Silva',      email: 'joao@modus.com',     status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-  { id: 4, user_id: 4, name: 'Oliver Coutinho', email: 'oliver@modus.com',   document: '444.444.444-44', phone: '31994444444', created_at: '', updated_at: '', deleted_at: null, projectType: 'COMERCIAL',   projectName: 'Projeto prédio de luxo',  projectStatus: 'EM PROJETO', user: { id: 4, name: 'Oliver Coutinho', email: 'oliver@modus.com',   status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-  { id: 5, user_id: 5, name: 'Matheus Souza',   email: 'matheus@modus.com',  document: '555.555.555-55', phone: '31995555555', created_at: '', updated_at: '', deleted_at: null, projectType: 'RESIDENCIAL', projectName: 'Projeto condomínio',      projectStatus: 'EM OBRA',    user: { id: 5, name: 'Matheus Souza',   email: 'matheus@modus.com',  status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-  { id: 6, user_id: 6, name: 'Fernanda Lima',   email: 'fernanda@modus.com', document: '666.666.666-66', phone: '31996666666', created_at: '', updated_at: '', deleted_at: null, projectType: 'RESIDENCIAL', projectName: 'Projeto cobertura',       projectStatus: 'EM PROJETO', user: { id: 6, name: 'Fernanda Lima',   email: 'fernanda@modus.com', status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-  { id: 7, user_id: 7, name: 'Ricardo Alves',   email: 'ricardo@modus.com',  document: '777.777.777-77', phone: '31997777777', created_at: '', updated_at: '', deleted_at: null, projectType: 'COMERCIAL',   projectName: 'Projeto galpão',          projectStatus: 'FINALIZADO', user: { id: 7, name: 'Ricardo Alves',   email: 'ricardo@modus.com',  status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-  { id: 8, user_id: 8, name: 'Camila Rocha',    email: 'camila@modus.com',   document: '888.888.888-88', phone: '31998888888', created_at: '', updated_at: '', deleted_at: null, projectType: 'RESIDENCIAL', projectName: 'Projeto villa',           projectStatus: 'EM OBRA',    user: { id: 8, name: 'Camila Rocha',    email: 'camila@modus.com',   status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-];
-
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const AVATAR_COLORS = [
@@ -136,7 +123,7 @@ function StatCard({ iconBg, icon, label, value, badge, badgeVariant }: StatCardP
 const PAGE_SIZE = 5;
 
 export function Customers() {
-  const [clients, setClients]             = useState<Client[]>([]);
+  const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading]             = useState(true);
   const [search, setSearch]               = useState('');
   const [currentPage, setCurrentPage]     = useState(1);

@@ -5,6 +5,7 @@ import { ForgetPassword } from './features/auth/pages/ForgetPassword';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { Customers } from './features/auth/pages/Customers';
 import { RegisterClient } from './features/auth/pages/RegisterClient';
+import { ResetPassword } from './features/auth/pages/ResetPassword';
 import App from './App';
 import './index.css'
 
@@ -16,6 +17,10 @@ const router = createBrowserRouter([
   {
     path: "/forget-password",
     element : <ForgetPassword />
+  },
+  {
+    path: "/reset-password",
+    element : <ResetPassword />
   },
   {
     path: "/login",
@@ -31,7 +36,7 @@ const router = createBrowserRouter([
   }
 ])
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <RouterProvider router={router}/>
   </StrictMode>

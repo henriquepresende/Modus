@@ -32,7 +32,7 @@ export function LoginPage() {
         return;
       }
 
-      localStorage.setItem('token', data.token ?? data.access_token);
+      localStorage.setItem('token', data.token);
       navigate('/clientes');
     } catch {
       setError('Não foi possível conectar ao servidor.');
@@ -81,7 +81,7 @@ export function LoginPage() {
 
               {error && <p style={{ color: '#dc2626', fontSize: '0.8rem', margin: '0' }}>{error}</p>}
 
-              <Link to={'/ForgetPassword'} className='forgot-link'>ESQUECEU A SENHA?</Link>
+              <Link to={'/forget-password'} className='forgot-link'>ESQUECEU A SENHA?</Link>
 
               <button type="submit" disabled={loading}>
                 {loading ? 'ENTRANDO...' : 'ENTRAR'}
