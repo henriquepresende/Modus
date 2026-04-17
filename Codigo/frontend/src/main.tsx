@@ -13,7 +13,7 @@ import './index.css'
 const router = createBrowserRouter([
   {
     path: "/",
-    element : <App />
+    element : <LoginPage />
   },
   {
     path: "/forget-password",

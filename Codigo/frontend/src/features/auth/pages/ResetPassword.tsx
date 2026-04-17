@@ -1,4 +1,4 @@
-import '../styles/login-page.css'; // Reaproveitando o CSS do layout dividido
+import '../styles/login-page.css';
 import { useState } from 'react';
 import { API_BASE_URL } from '../../../config/api.config';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -11,36 +11,50 @@ export function ResetPassword() {
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState('');
  
+  // Extrai mensagens de erro que o backend retorna
+  function extractErrors(data: { message?: string; errors?: Record<string, string[]> }): string {
+    if (data.errors) {
+      const passwordErrors = data.errors['password'] ?? [];
+
+      if (passwordErrors.some(e => e.toLowerCase().includes('at least 8'))) {
+        return 'A senha deve ter no mínimo 8 caracteres.';
+      }
+
+      return Object.values(data.errors).flat().join(' ');
+    }
+    return data.message || 'Erro ao redefinir a senha.';
+  }
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
- 
+
     const formData        = new FormData(e.currentTarget);
     const token           = formData.get('token') as string;
     const password        = formData.get('new-password') as string;
     const passwordConfirm = formData.get('confirm-password') as string;
- 
+
     if (password !== passwordConfirm) {
       setError('As senhas não coincidem.');
       return;
     }
- 
+
     try {
       setLoading(true);
       setError('');
- 
+
       const response = await fetch(`${API_BASE_URL}/auth/recover-password`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ email, token, password, password_confirmation: passwordConfirm }),
       });
- 
+
       const data = await response.json();
- 
-      if (!response.ok) {
-        setError(data.message || 'Erro ao redefinir a senha.');
+
+      if (response.status === 422 || !response.ok) {
+        setError(extractErrors(data));
         return;
       }
- 
+
       navigate('/login');
     } catch {
       setError('Não foi possível conectar ao servidor.');
@@ -96,7 +110,11 @@ export function ResetPassword() {
 
               <Link to="/login" className='forgot-link'>&larr; VOLTAR PARA O LOGIN</Link>
 
-              <button type="submit">SALVAR NOVA SENHA</button>
+              {error && <p className="login-error">{error}</p>}
+
+              <button type="submit" disabled={loading}>
+                {loading ? 'AGUARDE...' : 'SALVAR NOVA SENHA'}
+              </button>
             </form>
           </div>
         </section>
