@@ -9,6 +9,7 @@ import { UpdateClient } from './features/auth/pages/UpdateClient';
 import { ResetPassword } from './features/auth/pages/ResetPassword';
 import App from './App';
 import './index.css'
+import { Profile } from './features/auth/pages/Profile';
 
 const router = createBrowserRouter([
   {
@@ -26,6 +27,10 @@ const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginPage />
+  },
+  {
+    path: "/profile",
+    element: <Profile />
   },
   {
     path: '/read-clients',

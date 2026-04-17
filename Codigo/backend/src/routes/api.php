@@ -26,10 +26,13 @@ Route::prefix('auth')->name('auth.')->group(function ($router) {
         $router->post('logout', [AuthController::class, 'logout'])->name('logout');
         $router->post('reset-password', [AuthController::class, 'resetPassword'])->name('reset-password');
         $router->get('me', [AuthController::class, 'me'])->name('me');
+        $router->put('me', [AuthController::class, 'updateProfile'])->name('me.update-profile');
+        $router->post('me/foto', [AuthController::class, 'updateFoto'])->name('me.update-foto');
     });
 });
 
 Route::middleware('auth:sanctum')->group(function ($router) {
     $router->apiResource('users', UserController::class);
     $router->apiResource('clients', ClientController::class);
+    $router->post('clients/{client}/foto', [ClientController::class, 'updateFoto']);
 });

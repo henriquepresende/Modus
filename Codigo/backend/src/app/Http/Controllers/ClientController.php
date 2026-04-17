@@ -118,4 +118,25 @@ class ClientController extends Controller
             'message' => 'Cliente removido com sucesso.',
         ]);
     }
+    
+    /**
+    * Atualiza a foto de um cliente.
+    *
+    * @param  \Illuminate\Http\Request  $request
+    * @param  \App\Models\Client  $client
+    * @return \Illuminate\Http\JsonResponse
+    */
+    public function updateFoto(Request $request, Client $client)
+    {
+        $request->validate([
+            'foto' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+        ]);
+
+        $user = ActionsUser::updateFoto($client->user, $request->file('foto'));
+
+        return response()->json([
+            'message'   => 'Foto atualizada com sucesso.',
+            'foto_path' => $user->foto_path,
+        ]);
+    }
 }
