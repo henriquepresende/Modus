@@ -1,55 +1,116 @@
-import '../styles/RegisterClient.css';
+import '../styles/RegisterUpdateClient.css';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
-import { CustomerForm } from './CustomerFormUpdate';
+import { Input } from '../componentes/Input';
+import { Button } from '../componentes/Button';
+import { Form } from '../componentes/Form';
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { API_BASE_URL } from '../../../config/api.config';
+import { Save, X } from 'lucide-react';
+import {ModalWarning} from '../componentes/ModalWarning'
+import axios from 'axios'
+import axiosIns from '../../services/axios';
 
 export function UpdateClient() {
 
-  const { id } = useParams()
   const navigate = useNavigate()
+  const { id } = useParams()
+  const [client, setClient] = useState(null)
+  const [modalIsOpen, setModalIsOpen] = useState(false)
+  const [error, setError] = useState('')
+  const [title, setTitle] = useState('')
 
-  const handleRegisterSubmit = async (formData) => {
-  try {
-    // 1. Prepara o corpo apenas com os campos que a API aceita
-    const payload = {
-      name: formData.name,
-      phone: formData.phone
-    };
+  useEffect(() => {
+    async function loadClientData() {
+      try {
+        const res = await axiosIns.get(`/clients/${id}`);
 
-    // 2. Monta a URL dinâmica com o ID
-    const response = await fetch(`${API_BASE_URL}/clients/${id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Authorization': `Bearer ${localStorage.getItem('token')}`
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.message || 'Erro ao atualizar cliente');
+        setClient(res.data.client);
+      } catch (error) {
+        console.error('Erro:', error);
+      }
     }
 
-    alert('Cliente atualizado com sucesso!');
-    navigate('/read-clients');
-    
-  } catch (error) {
-    console.error('Erro na requisição:', error);
-    alert(error.message);
+    if (id) loadClientData();
+  }, [id]);
+
+  async function handleEditSubmit(data: { name: string; phone: string }) {
+
+    try {
+      await axiosIns.put(`/clients/${id}`, data)
+
+      alert('Cliente atualizado com sucesso!');
+      navigate('/clients');
+
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+
+        const mensagem =
+          err.response?.data?.message ||
+          "Erro na requisição";
+        
+        setTitle("O cliente não pode ser editado")
+        setError(mensagem)
+        setModalIsOpen(true)
+
+      }else { 
+        setTitle("Houve um erro inesperado")
+        setError("Tente novamente daqui a um tempo")
+        setModalIsOpen(true)
+      }
+    }
+  };
+
+
+  if(!client){
+    return(
+    <p>BUSCANDO CLIENTE...</p>
+    )
   }
-};
 
   return (
     <div className="app-container">
       <Sidebar />
       <div className="main-content">
         <Header />
-        <CustomerForm onSubmit={handleRegisterSubmit}/>
+        <Form onSubmit={handleEditSubmit} titulo={"Edite o cliente"} subtitulo={"Preencha os inputs com os novos dados"}>
+          <Input
+            label={"NOME"}
+            id={"name"}
+            type="text"
+            placeholder="Digite o novo nome completo"
+            defaultValue={client.name || ""}
+            required
+          />
+
+          <Input
+            label={"TELEFONE"}
+            id={"phone"}
+            type="text"
+            placeholder="Digite o novo número"
+            defaultValue={client.phone || ""}
+            required
+          />
+          <div className="button-group">
+            <Button
+              type='submit'
+              className='btn-save'>
+              <Save size={16} />
+              SALVAR
+            </Button>
+
+            <Button
+              type='button'
+              className='btn-cancel'
+              onClick={() => navigate('/clients')}>
+              <X size={16} />
+              CANCELAR
+            </Button>
+          </div>
+        </Form>
+
+        <ModalWarning isOpen={modalIsOpen} titulo={title} subtitulo={error} onCancel={() => setModalIsOpen(false)}  />
       </div>
-    </div>
+    </div >
   );
 }

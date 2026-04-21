@@ -1,51 +1,130 @@
-import '../styles/RegisterClient.css';
+import '../styles/RegisterUpdateClient.css';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
-import { CustomerForm } from './CustomerForm';
-import { API_BASE_URL } from '../../../config/api.config';
+import { Input } from '../componentes/Input';
+import { Button } from '../componentes/Button';
+import { Form } from '../componentes/Form';
+import { Save, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import axiosIns from '../../services/axios';
+import axios from 'axios';
 
 export function RegisterClient() {
 
   const navigate = useNavigate()
 
-  const handleRegisterSubmit = async (formData) => {
+  async function handleRegisterSubmit(data: {
+    name: string;
+    email: string;
+    password: string;
+    password_confirmation: string;
+    document: string;
+    phone: string;
+  }) {
     try {
+
+      //testar se senhas sao iguais
+
       const payload = {
-        ...formData,
-        role_id: 2 
-      };
-
-      const response = await fetch(`${API_BASE_URL}/clients`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Erro ao cadastrar cliente');
+        ...data,
+        role_id: 2
       }
 
+      await axiosIns.post('/clients', payload)
+
       alert('Cliente cadastrado com sucesso!');
-      navigate('/read-clients');
-    } catch (error) {
-      console.error('Erro na requisição:', error);
-      alert(error.message);
-    }
-  };
+      navigate('/clients');
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+
+        // erro vindo da API
+        const mensagem =
+          err.response?.data?.message ||
+          "Erro na requisição";
+
+        console.log('Status:', err.response?.status);
+        console.log('Mensagem:', mensagem);
+
+      } else {
+        // erro inesperado
+        console.error('Erro desconhecido:', err);
+      }
+    };
+  }
 
   return (
     <div className="app-container">
       <Sidebar />
       <div className="main-content">
         <Header />
-        <CustomerForm onSubmit={handleRegisterSubmit}/>
+        <Form onSubmit={handleRegisterSubmit} titulo={"Cadastrar cliente"} subtitulo={"Adicione os dados do novo cliente"}>
+          <Input
+            label={"NOME"}
+            id={"name"}
+            type="text"
+            placeholder="Digite o novo nome completo"
+            required
+          />
+
+          <Input
+            label={"EMAIL"}
+            id={"email"}
+            type="email"
+            placeholder="exemplo@gmail.com"
+            required
+          />
+
+          <Input
+            label={"DOCUMENTO (CPF OU CPNJ)"}
+            id={"document"}
+            type="text"
+            placeholder="000.000.000-00"
+            required
+          />
+
+          <Input
+            label={"TELEFONE"}
+            id={"phone"}
+            type="text"
+            placeholder="(31)999001123"
+            required
+          />
+
+          <Input
+            label={"CHAVE DE ACESSO (SENHA)"}
+            id={"password"}
+            type="password"
+            placeholder="********"
+            required
+          />
+
+          <Input
+            label={"CONFIRMAR SENHA"}
+            id={"password_confirmation"}
+            type="password"
+            placeholder="********"
+            required
+          />
+
+          <div className="button-group">
+            <Button
+              type='submit'
+              className='btn-save'>
+              <Save size={16} />
+              SALVAR
+            </Button>
+
+            <Button
+              type='button'
+              className='btn-cancel'
+              onClick={() => navigate('/clients')}>
+              <X size={16} />
+              CANCELAR
+            </Button>
+          </div>
+        </Form>
       </div>
     </div>
   );
 }
+

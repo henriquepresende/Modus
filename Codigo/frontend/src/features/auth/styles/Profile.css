@@ -114,6 +114,7 @@
 }
 
 .form {
+  width:100%;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -155,7 +156,6 @@
   display: flex;
   flex-direction: column;
   gap: 15px;
-  margin-top: 20px;
 }
 
 .btn-save {

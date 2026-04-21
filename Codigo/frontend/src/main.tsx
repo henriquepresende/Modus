@@ -14,7 +14,7 @@ import { Profile } from './features/auth/pages/Profile';
 const router = createBrowserRouter([
   {
     path: "/",
-    element : <LoginPage />
+    element : <LoginPage  />
   },
   {
     path: "/forget-password",
@@ -33,15 +33,15 @@ const router = createBrowserRouter([
     element: <Profile />
   },
   {
-    path: '/read-clients',
+    path: '/clients',
     element: <Customers />,
   },
   {
-    path: '/register-clients',
+    path: '/clients/register',
     element: <RegisterClient />
   },
     {
-    path: '/update-clients/:id',
+    path: '/clients/:id',
     element: <UpdateClient />
   }
 ])

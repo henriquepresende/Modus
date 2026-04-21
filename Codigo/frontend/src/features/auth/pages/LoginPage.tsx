@@ -1,41 +1,47 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { API_BASE_URL } from '../../../config/api.config';
+import { Input } from '../componentes/Input'
+import { Button } from '../componentes/Button';
+import axiosIns from '../../services/axios';
+import axios from 'axios'
 import '../styles/login-page.css';
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const handleSubmit = (e) => {
     e.preventDefault();
-
     const formData = new FormData(e.currentTarget);
-    const email    = formData.get('username') as string;
-    const password = formData.get('password') as string;
+    const data = {
+      email: formData.get('email') as string,
+      password: formData.get('password') as string,
+    };
+
+    handleLoginSubmit(data)
+  };
+
+  async function handleLoginSubmit(data: { email: string; password: string }) {
 
     try {
       setLoading(true);
-      setError('');
+      const res = await axiosIns.post('/auth/login', data);
 
-      const res = await fetch(`${API_BASE_URL}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
+      localStorage.setItem('token', res.data.token);
 
-      const data = await res.json();
+      navigate('/profile');
 
-      if (!res.ok) {
-        setError(data.message ?? 'Usuário ou senha inválidos.');
-        return;
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        const mensagem = err.response?.data?.message || "usuário ou senha inválida"
+        setError(mensagem)
+      } else {
+        setError('Tente novamente daqui a um tempo')
       }
 
-      localStorage.setItem('token', data.token);
-      navigate('/read-clients');
-    } catch {
-      setError('Não foi possível conectar ao servidor.');
     } finally {
       setLoading(false);
     }
@@ -56,36 +62,47 @@ export function LoginPage() {
           <div className="login-panel">
             <h2>Acesse sua conta</h2>
 
-            <form className="login-form" onSubmit={handleSubmit}>
-              <label htmlFor="username" className="sr-only">
-                Usuario
-              </label>
-              <input
-                id="username"
-                name="username"
+            <form onSubmit={handleSubmit} className='login-form'>
+              <Input
+                label={"EMAIL"}
+                id={"email"}
                 type="text"
                 placeholder="USUARIO"
-                autoComplete="username"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
               />
 
-              <label htmlFor="password" className="sr-only">
-                Senha
-              </label>
-              <input
-                id="password"
+              <Input
+                label={"SENHA"}
+                id={"password"}
                 name="password"
                 type="password"
                 placeholder="SENHA"
                 autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
               />
 
-              {error && <p style={{ color: '#dc2626', fontSize: '0.8rem', margin: '0' }}>{error}</p>}
+              {/*revisar css e alinhar para a direita*/}
+              {error && <p className="erro-mensagem">{error}</p>}
 
+              {/*revisar css e alinhar para a direita*/}
               <Link to={'/forget-password'} className='forgot-link'>ESQUECEU A SENHA?</Link>
 
-              <button type="submit" disabled={loading}>
-                {loading ? 'ENTRANDO...' : 'ENTRAR'}
-              </button>
+              <div className='button-group'>
+                <Button
+                  type="submit"
+                  className="button-default"
+                  disabled={loading}
+
+                >
+                  {loading ? 'ENTRANDO...' : 'ENTRAR'}
+                </Button>
+
+              </div>
             </form>
           </div>
         </section>
