@@ -1,1 +1,16 @@
 /*DEFINIR CORES E FONTE GLOBAL*/
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+* {
+    font-family: "Montserrat", sans-serif !important;
+}
+
+:root {
+    --azul-suave: #436EAE;
+    --azul-opaco: #496084;
+    --azul-saturado: #3073D9;
+    --cinza-escuro: #33373D;
+    --cinza-claro: #404A59;
+    --preto: #2D3033;
+    --font-principal: 'Arial', sans-serif;
+}

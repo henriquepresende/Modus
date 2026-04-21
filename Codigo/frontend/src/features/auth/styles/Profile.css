@@ -1,3 +1,5 @@
+@import url(./global.css);
+
 .profile-avatar-wrapper {
   position: relative;
   display: flex;
