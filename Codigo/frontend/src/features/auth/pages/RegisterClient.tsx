@@ -6,12 +6,17 @@ import { Button } from '../componentes/Button';
 import { Form } from '../componentes/Form';
 import { Save, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { ModalWarning } from '../componentes/ModalWarning';
 import axiosIns from '../../services/axios';
 import axios from 'axios';
 
 export function RegisterClient() {
 
   const navigate = useNavigate()
+  const [modalIsOpen, setModalIsOpen] = useState(false)
+  const [subtitle, setSubtitle] = useState('')
+  const [title, setTitle] = useState('')
 
   async function handleRegisterSubmit(data: {
     name: string;
@@ -21,10 +26,8 @@ export function RegisterClient() {
     document: string;
     phone: string;
   }) {
+
     try {
-
-      //testar se senhas sao iguais
-
       const payload = {
         ...data,
         role_id: 2
@@ -32,24 +35,26 @@ export function RegisterClient() {
 
       await axiosIns.post('/clients', payload)
 
-      alert('Cliente cadastrado com sucesso!');
-      navigate('/clients');
+      setTitle('Cliente registrado com sucesso!')
+      setSubtitle("O novo cliente foi salvo com sucesso")
+      setModalIsOpen(true)
+
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
-
-        // erro vindo da API
         const mensagem =
           err.response?.data?.message ||
-          "Erro na requisição";
+          "Tente novamente daqui a um tempo";
 
-        console.log('Status:', err.response?.status);
-        console.log('Mensagem:', mensagem);
+        setTitle("O cliente não pôde ser editado")
+        setSubtitle(mensagem)
+        setModalIsOpen(true)
 
       } else {
-        // erro inesperado
-        console.error('Erro desconhecido:', err);
+        setTitle("Houve um erro inesperado")
+        setSubtitle("Tente novamente daqui a um tempo")
+        setModalIsOpen(true)
       }
-    };
+    }
   }
 
   return (
@@ -124,7 +129,11 @@ export function RegisterClient() {
           </div>
         </Form>
       </div>
+      <ModalWarning isOpen={modalIsOpen} titulo={title} subtitulo={subtitle} onCancel={() => setModalIsOpen(false)} />
     </div>
   );
 }
 
+/*melhorar:
+*redirecionar com navigate apos o modal de aviso aparecer
+*/

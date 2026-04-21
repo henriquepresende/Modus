@@ -1,4 +1,4 @@
-import './css/Modal.css'
+import './css/ModalConfirm.css'
 import { Button } from "./Button"
 import { Check, Ban } from 'lucide-react'
 

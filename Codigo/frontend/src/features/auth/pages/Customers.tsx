@@ -1,8 +1,9 @@
+import '../styles/Customers.css';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
-import '../styles/Customers.css';
 import { useNavigate } from 'react-router-dom';
+import { ModalConfirm } from '../componentes/ModalConfirm';
 import { API_BASE_URL } from '../../../config/api.config';
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -50,10 +51,10 @@ type StatusType = 'EM PROJETO' | 'EM OBRA' | 'FINALIZADO';
 
 function getStatusInfo(status?: StatusType) {
   switch (status) {
-    case 'EM PROJETO': return { dotClass: 'dot-blue',   label: 'Em Projeto' };
-    case 'EM OBRA':    return { dotClass: 'dot-orange', label: 'Em Obra' };
-    case 'FINALIZADO': return { dotClass: 'dot-green',  label: 'Finalizado' };
-    default:           return { dotClass: 'dot-blue',   label: status ?? '—' };
+    case 'EM PROJETO': return { dotClass: 'dot-blue', label: 'Em Projeto' };
+    case 'EM OBRA': return { dotClass: 'dot-orange', label: 'Em Obra' };
+    case 'FINALIZADO': return { dotClass: 'dot-green', label: 'Finalizado' };
+    default: return { dotClass: 'dot-blue', label: status ?? '—' };
   }
 }
 
@@ -125,10 +126,11 @@ const PAGE_SIZE = 5;
 
 export function Customers() {
   const [clients, setClients] = useState<Client[]>([]);
-  const [loading, setLoading]             = useState(true);
-  const [search, setSearch]               = useState('');
-  const [currentPage, setCurrentPage]     = useState(1);
-  const [editingClient, setEditingClient] = useState<Client | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [modalIsOpen, setModalIsOpen] = useState(false);
+  const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
   const [error, setError] = useState('');
   // ── Fetch ─────────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -140,14 +142,14 @@ export function Customers() {
         const res = await fetch(`${API_BASE_URL}/clients`, {
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         });
- 
+
         const data = await res.json();
- 
+
         if (!res.ok) {
           setError(data.message ?? 'Erro ao carregar clientes.');
           return;
         }
- 
+
         setClients(data.clients);
       } catch (err) {
         console.error('Erro ao carregar clientes:', err);
@@ -170,8 +172,8 @@ export function Customers() {
     );
   }, [clients, search]);
 
-  const totalPages  = Math.ceil(filtered.length / PAGE_SIZE);
-  const pageStart   = (currentPage - 1) * PAGE_SIZE;
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const pageStart = (currentPage - 1) * PAGE_SIZE;
   const pageClients = filtered.slice(pageStart, pageStart + PAGE_SIZE);
 
   function handleSearch(e: React.ChangeEvent<HTMLInputElement>) {
@@ -180,8 +182,6 @@ export function Customers() {
   }
 
   async function handleDelete(id: number) {
-    if (!window.confirm('Tem certeza que deseja excluir este cliente?')) return;
-
     try {
       const response = await fetch(`${API_BASE_URL}/clients/${id}`, {
         method: 'DELETE',
@@ -203,13 +203,18 @@ export function Customers() {
       alert(err.message);
     }
   }
-  
+
   function handleEdit(id: number) {
-    navigate(`/update-clients/${id}`);
+    navigate(`/clients/${id}`);
+  }
+
+  function openDeleteModal(id: number) {
+    setSelectedClientId(id); // Guarda o ID do cliente que queremos apagar
+    setModalIsOpen(true);    // Abre o modal
   }
 
   function handleNewClient() {
-    navigate('/register-clients');
+    navigate('/clients/register');
   }
 
   function handleExport() {
@@ -218,8 +223,8 @@ export function Customers() {
       ...clients.map((c) => [c.id, c.name, c.email, c.document, c.phone].join(',')),
     ].join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
     a.href = url; a.download = 'clientes.csv'; a.click();
     URL.revokeObjectURL(url);
   }
@@ -251,17 +256,17 @@ export function Customers() {
           <div className="stats-row">
             <StatCard
               iconBg="#e0f7f4"
-              icon={<svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" strokeWidth="2" width="22" height="22"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>}
+              icon={<svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" strokeWidth="2" width="22" height="22"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>}
               label="Clientes Ativos" value={124} badge="+3.2%" badgeVariant="green"
             />
             <StatCard
               iconBg="#dbeafe"
-              icon={<svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" width="22" height="22"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>}
+              icon={<svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" width="22" height="22"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" y1="8" x2="19" y2="14" /><line x1="22" y1="11" x2="16" y2="11" /></svg>}
               label="Novos Clientes/Mês" value={8} badge="+12%" badgeVariant="green"
             />
             <StatCard
               iconBg="#fef9c3"
-              icon={<svg viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2" width="22" height="22"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>}
+              icon={<svg viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2" width="22" height="22"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>}
               label="Projetos em Andamento" value={42} badge="Estável" badgeVariant="gray"
             />
           </div>
@@ -338,7 +343,7 @@ export function Customers() {
                               <button className="action-btn" title="Editar" onClick={() => handleEdit(client.id)}>
                                 <IconEdit />
                               </button>
-                              <button className="action-btn action-btn--del" title="Excluir" onClick={() => handleDelete(client.id)}>
+                              <button className="action-btn action-btn--del" title="Excluir" onClick={() => openDeleteModal(client.id)}>
                                 <IconTrash />
                               </button>
                             </div>
@@ -375,16 +380,27 @@ export function Customers() {
           </div>
         </div>
       </main>
-
-      {/* Modal de edição */}
-      {/* <EditClientModal
-        client={editingClient}
-        isOpen={editingClient !== null}
-        onClose={() => setEditingClient(null)}
-        onSave={handleSave}
-      /> */}
+      <ModalConfirm
+        isOpen={modalIsOpen}
+        onCancel={() => {
+          setModalIsOpen(false);
+          setSelectedClientId(null); // Limpa o ID ao cancelar
+        }}
+        onConfirm={() => {
+          if (selectedClientId) {
+            handleDelete(selectedClientId);
+            setModalIsOpen(false);
+          }
+        }}
+        titulo="Deseja realmente excluir este cliente?"
+      />
     </div>
   );
 }
 
 export default Customers;
+
+/*melhorar:
+*usar icones lucide-react
+*eliminar alerts e confirms
+*/

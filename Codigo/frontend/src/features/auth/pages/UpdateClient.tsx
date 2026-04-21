@@ -17,7 +17,7 @@ export function UpdateClient() {
   const { id } = useParams()
   const [client, setClient] = useState(null)
   const [modalIsOpen, setModalIsOpen] = useState(false)
-  const [error, setError] = useState('')
+  const [subtitle, setSubtitle] = useState('')
   const [title, setTitle] = useState('')
 
   useEffect(() => {
@@ -39,23 +39,24 @@ export function UpdateClient() {
     try {
       await axiosIns.put(`/clients/${id}`, data)
 
-      alert('Cliente atualizado com sucesso!');
-      navigate('/clients');
+      setTitle('Cliente atualizado com sucesso!')
+      setSubtitle("As novas informações editadas foram salvas com sucesso")
+      setModalIsOpen(true)
 
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
 
         const mensagem =
           err.response?.data?.message ||
-          "Erro na requisição";
+          "Tente novamente daqui a um tempo";
         
-        setTitle("O cliente não pode ser editado")
-        setError(mensagem)
+        setTitle("O cliente não pôde ser editado")
+        setSubtitle(mensagem)
         setModalIsOpen(true)
 
       }else { 
         setTitle("Houve um erro inesperado")
-        setError("Tente novamente daqui a um tempo")
+        setSubtitle("Tente novamente daqui a um tempo")
         setModalIsOpen(true)
       }
     }
@@ -109,8 +110,12 @@ export function UpdateClient() {
           </div>
         </Form>
 
-        <ModalWarning isOpen={modalIsOpen} titulo={title} subtitulo={error} onCancel={() => setModalIsOpen(false)}  />
+        <ModalWarning isOpen={modalIsOpen} titulo={title} subtitulo={subtitle} onCancel={() => setModalIsOpen(false)}  />
       </div>
     </div >
   );
 }
+
+/*melhorar:
+*redirecionar com navigate apos o modal de aviso aparecer
+*/
