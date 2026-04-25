@@ -1,3 +1,4 @@
+import './index.css'
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
@@ -7,47 +8,55 @@ import { Customers } from './features/auth/pages/Customers';
 import { RegisterClient } from './features/auth/pages/RegisterClient';
 import { UpdateClient } from './features/auth/pages/UpdateClient';
 import { ResetPassword } from './features/auth/pages/ResetPassword';
-import App from './App';
-import './index.css'
 import { Profile } from './features/auth/pages/Profile';
+import PrivateRoute from './features/services/PrivateRoute'
+import App from './App';
 
+//gambiarra para tornar as rotas privadas
+//criar um token invalido permite o acesso
 const router = createBrowserRouter([
-  {
-    path: "/",
-    element : <LoginPage  />
-  },
-  {
-    path: "/forget-password",
-    element : <ForgetPassword />
-  },
-  {
-    path: "/reset-password",
-    element : <ResetPassword />
-  },
   {
     path: "/login",
     element: <LoginPage />
   },
   {
-    path: "/profile",
-    element: <Profile />
+    path: "/forget-password",
+    element: <ForgetPassword />
   },
   {
-    path: '/clients',
-    element: <Customers />,
+    path: "/reset-password",
+    element: <ResetPassword />
   },
   {
-    path: '/clients/register',
-    element: <RegisterClient />
-  },
-    {
-    path: '/clients/:id',
-    element: <UpdateClient />
+    element: <PrivateRoute />,
+    children: [
+      {
+        path: "/",
+        element: <App />,
+      },
+      {
+        path: "/profile",
+        element: <Profile />
+      },
+      {
+        path: '/clients',
+        element: <Customers />,
+      },
+      {
+        path: '/clients/register',
+        element: <RegisterClient />
+      },
+      {
+        path: '/clients/:id',
+        element: <UpdateClient />
+      }
+    ]
   }
 ])
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router}/>
+    <RouterProvider router={router} />
   </StrictMode>
 )
+
