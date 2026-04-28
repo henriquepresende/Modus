@@ -40,13 +40,13 @@ export function Sidebar() {
                     </div>
                     Painel
                 </div>
-                <div className='menu-item'>
+                <div className='menu-item' onClick={() => navigate('/clients')}>
                     <div className='icon'>
                         <Users size={20} color='#666666' />
                     </div>
                     Clientes
                 </div>
-                <div className='menu-item'>
+                <div className='menu-item' onClick={() => navigate('/projects')}>
                     <div className='icon'>
                         <PencilRuler size={20} color='#666666' />
                     </div>
