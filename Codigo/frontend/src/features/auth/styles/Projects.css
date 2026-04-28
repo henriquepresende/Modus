@@ -39,6 +39,17 @@
   flex: 1;
 }
 
+.mock-banner {
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
 /* ─── Form Section ─────────────────────────────────────────────────────────– */
 .content-wrapper {
   margin-bottom: 40px;

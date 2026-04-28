@@ -7,7 +7,7 @@ import { Button } from '../../componentes/Button';
 import { Form } from '../../componentes/Form';
 import { ModalConfirm } from '../../componentes/ModalConfirm';
 import { ModalWarning } from '../../componentes/ModalWarning';
-import { Save, X, Edit, Trash2, Search } from 'lucide-react';
+import { Save, X } from 'lucide-react';
 import { API_BASE_URL } from '../../../../config/api.config';
 import axiosIns from '../../../services/axios';
 import axios from 'axios';
@@ -82,6 +82,85 @@ const IconTrash = () => (
 
 const PAGE_SIZE = 5;
 
+const MOCK_CLIENTS: Client[] = [
+  {
+    id: 1,
+    name: 'Ana Souza',
+    email: 'ana.souza@email.com',
+    user_id: 10,
+    document: '123.456.789-00',
+    phone: '(31) 99999-1111',
+    created_at: '2026-04-01 10:00:00',
+    updated_at: '2026-04-01 10:00:00',
+    deleted_at: null,
+  },
+  {
+    id: 2,
+    name: 'Bruno Lima',
+    email: 'bruno.lima@email.com',
+    user_id: 11,
+    document: '987.654.321-00',
+    phone: '(31) 98888-2222',
+    created_at: '2026-04-02 10:00:00',
+    updated_at: '2026-04-02 10:00:00',
+    deleted_at: null,
+  },
+  {
+    id: 3,
+    name: 'Carla Mendes',
+    email: 'carla.mendes@email.com',
+    user_id: 12,
+    document: '321.654.987-00',
+    phone: '(31) 97777-3333',
+    created_at: '2026-04-03 10:00:00',
+    updated_at: '2026-04-03 10:00:00',
+    deleted_at: null,
+  },
+];
+
+const MOCK_PROJECTS: Project[] = [
+  {
+    id: 1,
+    name: 'Residencial Aurora',
+    client_id: 1,
+    file_path: '/arquivos/aurora.pdf',
+    created_at: '2026-04-10 10:00:00',
+    updated_at: '2026-04-10 10:00:00',
+    deleted_at: null,
+    client: MOCK_CLIENTS[0],
+  },
+  {
+    id: 2,
+    name: 'Clínica Horizonte',
+    client_id: 2,
+    file_path: '/arquivos/horizonte.pdf',
+    created_at: '2026-04-11 10:00:00',
+    updated_at: '2026-04-11 10:00:00',
+    deleted_at: null,
+    client: MOCK_CLIENTS[1],
+  },
+  {
+    id: 3,
+    name: 'Escritório Central',
+    client_id: 3,
+    file_path: '/arquivos/escritorio-central.pdf',
+    created_at: '2026-04-12 10:00:00',
+    updated_at: '2026-04-12 10:00:00',
+    deleted_at: null,
+    client: MOCK_CLIENTS[2],
+  },
+  {
+    id: 4,
+    name: 'Casa Jardim',
+    client_id: 1,
+    file_path: '/arquivos/casa-jardim.pdf',
+    created_at: '2026-04-13 10:00:00',
+    updated_at: '2026-04-13 10:00:00',
+    deleted_at: null,
+    client: MOCK_CLIENTS[0],
+  },
+];
+
 export function Projects() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
@@ -93,15 +172,15 @@ export function Projects() {
   const [modalWarningIsOpen, setModalWarningIsOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState('');
   const [modalSubtitle, setModalSubtitle] = useState('');
-  const [error, setError] = useState('');
   const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [isMockData, setIsMockData] = useState(false);
 
   // ── Fetch Clients and Projects ────────────────────────────────────────────
   useEffect(() => {
     async function loadData() {
       try {
         setLoading(true);
-        setError('');
+        setIsMockData(false);
 
         // Load clients
         const clientsRes = await fetch(`${API_BASE_URL}/clients`, {
@@ -109,7 +188,9 @@ export function Projects() {
         });
         const clientsData = await clientsRes.json();
         if (!clientsRes.ok) {
-          setError(clientsData.message ?? 'Erro ao carregar clientes.');
+          setClients(MOCK_CLIENTS);
+          setProjects(MOCK_PROJECTS);
+          setIsMockData(true);
           return;
         }
         setClients(clientsData.clients);
@@ -120,13 +201,17 @@ export function Projects() {
         });
         const projectsData = await projectsRes.json();
         if (!projectsRes.ok) {
-          setError(projectsData.message ?? 'Erro ao carregar projetos.');
+          setClients(MOCK_CLIENTS);
+          setProjects(MOCK_PROJECTS);
+          setIsMockData(true);
           return;
         }
         setProjects(projectsData.projects || projectsData);
       } catch (err) {
         console.error('Erro ao carregar dados:', err);
-        setError('Erro ao carregar dados. Tente novamente.');
+        setClients(MOCK_CLIENTS);
+        setProjects(MOCK_PROJECTS);
+        setIsMockData(true);
       } finally {
         setLoading(false);
       }
@@ -250,6 +335,12 @@ export function Projects() {
         <Header />
 
         <div className="projects-content">
+          {isMockData && (
+            <div className="mock-banner">
+              Visualização com dados fictícios temporários até o backend de projetos ficar pronto.
+            </div>
+          )}
+
           {/* Form Section */}
           <Form 
             onSubmit={handleFormSubmit} 
