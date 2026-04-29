@@ -551,7 +551,7 @@ export function Projects() {
               {/* Botões */}
               <div className="finalize-wrap">
                 <button type="submit" className="btn-finalize">FINALIZAR CADASTRO</button>
-                <div className="small-action">SALVAR COMO RASCUNHO</div>
+                <div className="small-action" role="button" tabIndex={0} onClick={() => { /* Implementar salvar como rascunho */ }}>SALVAR COMO RASCUNHO</div>
               </div>
             </form>
           </div>

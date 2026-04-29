@@ -95,7 +95,7 @@
 .input-label {
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--text);
+  color: var(--accent);
   text-transform: uppercase;
   letter-spacing: 0.07em;
 }
@@ -103,12 +103,14 @@
 .input-select {
   padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 0.95rem;
   font-family: var(--font);
   color: var(--text);
-  background: var(--card-bg);
+  background: var(--hover-bg);
   transition: border-color 0.15s, box-shadow 0.15s;
+  height: 40px;
+  box-sizing: border-box;
 }
 
 .input-select:focus {
@@ -237,6 +239,17 @@
   display: flex;
   flex-direction: column;
   position: relative;
+  transition: all 0.3s ease;
+}
+
+.card.project-card {
+  cursor: pointer;
+}
+
+.card.project-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  border-color: var(--accent);
 }
 
 .new-card { display:flex; align-items:center; justify-content:center; cursor:pointer; }
@@ -355,13 +368,32 @@
   width: 640px;
   max-width: calc(100% - 40px);
   background: var(--card-bg);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 22px;
   box-shadow: 0 12px 40px rgba(0,0,0,0.2);
   max-height: calc(100vh - 64px);
   overflow: hidden;
   overflow-y: auto;
   position: relative;
+  border: none;
+}
+
+/* Scrollbar styling para manter bordas arredondadas */
+.modal-card::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-card::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.modal-card::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 4px;
+}
+
+.modal-card::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
 }
 
 .modal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
@@ -373,7 +405,13 @@
 .section { margin-top:12px; }
 .section-label { display:block; font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-bottom:8px; text-transform:uppercase; }
 .dropzone { border:2px dashed #e5e7eb; border-radius:10px; padding:28px; text-align:center; color:var(--text-muted); }
-.dropzone-link { color:var(--accent); font-weight:700; display:block; margin-top:8px; }
+.dropzone-link { color:var(--accent); font-weight:700; display:block; margin-top:8px; cursor:pointer; transition: color 0.2s ease, transform 0.2s ease, text-decoration-thickness 0.2s ease; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+.dropzone-link:hover {
+  color: var(--accent-dark);
+  transform: translateY(-1px);
+  text-decoration-thickness: 2px;
+}
 
 .team-list { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
 .team-item { display:flex; align-items:center; gap:12px; padding:10px; border-radius:8px; border:1px solid transparent; cursor:pointer; }
@@ -387,7 +425,21 @@
 
 .finalize-wrap { margin-top:18px; display:flex; flex-direction:column; gap:8px; }
 .finalize-btn { width:100%; padding:14px 18px; font-size:1rem; }
-.small-action { text-align:center; color:var(--text-muted); font-size:0.85rem; }
+.small-action { 
+  text-align: center; 
+  color: var(--text-muted); 
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.small-action:hover {
+  color: var(--accent);
+  background: rgba(29, 111, 184, 0.08);
+  transform: translateY(-2px);
+}
 
 .table-toolbar {
   padding: 20px 22px;
@@ -657,7 +709,19 @@
 .steps-input { flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: var(--font); background: var(--hover-bg); }
 .steps-btn-add { width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 8px; background: transparent; cursor: pointer; font-size: 20px; }
 
-.row-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.row-two { 
+  display: grid; 
+  grid-template-columns: 1fr 1fr; 
+  gap: 16px;
+  align-items: start;
+}
+
+.row-two .form-group,
+.row-two .input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
 .btn-finalize { width: 100%; padding: 14px 18px; background: var(--accent); color: #fff; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
 .btn-finalize:hover { background: var(--accent-dark); }
