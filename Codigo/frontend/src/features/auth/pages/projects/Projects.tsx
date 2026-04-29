@@ -3,11 +3,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Sidebar } from '../Sidebar';
 import { Header } from '../Header';
 import { Input } from '../../componentes/Input';
-import { Button } from '../../componentes/Button';
-import { Form } from '../../componentes/Form';
 import { ModalConfirm } from '../../componentes/ModalConfirm';
 import { ModalWarning } from '../../componentes/ModalWarning';
-import { Save, X } from 'lucide-react';
 import { API_BASE_URL } from '../../../../config/api.config';
 import axiosIns from '../../../services/axios';
 import axios from 'axios';
@@ -39,6 +36,13 @@ export interface Client {
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
+}
+
+export interface TeamMember {
+  id: number;
+  name: string;
+  role: string;
+  avatar?: string;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -174,6 +178,13 @@ export function Projects() {
   const [modalSubtitle, setModalSubtitle] = useState('');
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [isMockData, setIsMockData] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const MOCK_TEAM: TeamMember[] = [
+    { id: 1, name: 'Ricardo Mendonça', role: 'ARQUITETO SÊNIOR' },
+    { id: 2, name: 'Thiago Arantes', role: 'PROJETISTA PLENO' },
+  ];
+  const [team, setTeam] = useState<TeamMember[]>(MOCK_TEAM);
+  const [selectedTeam, setSelectedTeam] = useState<number[]>(MOCK_TEAM.map(m => m.id));
 
   // ── Fetch Clients and Projects ────────────────────────────────────────────
   useEffect(() => {
@@ -268,6 +279,18 @@ export function Projects() {
     }
   }
 
+  function handleAddCollaborator() {
+    // simple mock: add a dummy user
+    const nextId = team.length + 1;
+    const newMember = { id: nextId, name: `Novo Colaborador ${nextId}`, role: 'ARQUITETO' } as TeamMember;
+    setTeam((t) => [...t, newMember]);
+    setSelectedTeam((s) => [...s, newMember.id]);
+  }
+
+  function toggleMember(id: number) {
+    setSelectedTeam((s) => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]));
+  }
+
   // ── Search ────────────────────────────────────────────────────────────────
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
@@ -323,7 +346,7 @@ export function Projects() {
 
   function handleEdit(project: Project) {
     setEditingProject(project);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setShowModal(true);
   }
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -341,182 +364,89 @@ export function Projects() {
             </div>
           )}
 
-          {/* Form Section */}
-          <Form 
-            onSubmit={handleFormSubmit} 
-            titulo={editingProject ? "Editar projeto" : "Cadastrar novo projeto"} 
-            subtitulo={editingProject ? "Atualize os dados do projeto" : "Adicione os dados do novo projeto"}
-          >
-            <Input
-              label={"NOME DO PROJETO"}
-              id={"name"}
-              type="text"
-              placeholder="Digite o nome do projeto"
-              defaultValue={editingProject?.name || ''}
-              required
-            />
-
-            <div className="form-group">
-              <label htmlFor="client_id" className="input-label">CLIENTE</label>
-              <select
-                id="client_id"
-                name="client_id"
-                className="input-select"
-                defaultValue={editingProject?.client_id || ''}
-                required
-              >
-                <option value="">Selecione um cliente</option>
-                {clients.map((client) => (
-                  <option key={client.id} value={client.id}>
-                    {client.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <Input
-              label={"CAMINHO DO ARQUIVO"}
-              id={"file_path"}
-              type="text"
-              placeholder="/arquivos/projeto.pdf"
-              defaultValue={editingProject?.file_path || ''}
-            />
-
-            <div className="button-group">
-              <Button
-                type='submit'
-                className='btn-save'>
-                <Save size={16} />
-                {editingProject ? 'ATUALIZAR' : 'SALVAR'}
-              </Button>
-
-              <Button
-                type='button'
-                className='btn-cancel'
-                onClick={() => {
-                  setEditingProject(null);
-                  window.location.reload();
-                }}>
-                <X size={16} />
-                CANCELAR
-              </Button>
-            </div>
-          </Form>
-
           {/* Projects List Section */}
           <div className="projects-section">
             <div className="section-header">
               <div>
-                <h2 className="section-title">Projetos Cadastrados</h2>
-                <p className="section-subtitle">Gerencie todos os seus projetos</p>
+                <h2 className="section-title">Projetos ativos</h2>
+                <p className="section-subtitle">Visão geral de projetos em execução</p>
               </div>
             </div>
 
-            <div className="table-card">
-              <div className="table-toolbar">
-                <div className="search-wrap">
-                  <IconSearch />
-                  <input
-                    className="search-input"
-                    type="text"
-                    placeholder="Buscar por nome ou cliente..."
-                    value={search}
-                    onChange={handleSearch}
-                  />
-                </div>
-              </div>
-
-              <div className="table-scroll">
-                <table className="projects-table">
-                  <thead>
-                    <tr>
-                      <th>Nome do Projeto</th>
-                      <th>Cliente</th>
-                      <th>Arquivo</th>
-                      <th>Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {loading ? (
-                      <tr>
-                        <td colSpan={4} className="table-empty">
-                          <span className="spinner" /> Carregando projetos...
-                        </td>
-                      </tr>
-                    ) : pageProjects.length === 0 ? (
-                      <tr>
-                        <td colSpan={4} className="table-empty">Nenhum projeto encontrado.</td>
-                      </tr>
-                    ) : (
-                      pageProjects.map((project) => (
-                        <tr key={project.id}>
-                          <td>
-                            <div className="project-cell">
-                              <div className="project-avatar" style={{ background: getAvatarColor(project.id) }}>
-                                {getInitials(project.name)}
-                              </div>
-                              <p className="project-name">{project.name}</p>
-                            </div>
-                          </td>
-                          <td>
-                            <span className="client-badge">
-                              {project.client?.name ?? '—'}
-                            </span>
-                          </td>
-                          <td>
-                            <span className="file-path">
-                              {project.file_path ? project.file_path.substring(0, 30) + (project.file_path.length > 30 ? '...' : '') : '—'}
-                            </span>
-                          </td>
-                          <td>
-                            <div className="actions-cell">
-                              <button 
-                                className="action-btn" 
-                                title="Editar" 
-                                onClick={() => handleEdit(project)}
-                              >
-                                <IconEdit />
-                              </button>
-                              <button 
-                                className="action-btn action-btn--del" 
-                                title="Excluir" 
-                                onClick={() => openDeleteModal(project.id)}
-                              >
-                                <IconTrash />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <div className="table-footer">
-                  <span className="pagination-info">
-                    Mostrando{' '}
-                    <strong>{filtered.length === 0 ? 0 : pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filtered.length)}</strong>{' '}
-                    de <strong>{filtered.length}</strong> projetos
-                  </span>
-                  <div className="pagination">
-                    <button className="page-btn" disabled={currentPage === 1} onClick={() => setCurrentPage((p) => p - 1)}>
-                      Anterior
-                    </button>
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                      <button key={p} className={`page-btn ${p === currentPage ? 'page-btn--active' : ''}`} onClick={() => setCurrentPage(p)}>
-                        {p}
-                      </button>
-                    ))}
-                    <button className="page-btn" disabled={currentPage === totalPages || totalPages === 0} onClick={() => setCurrentPage((p) => p + 1)}>
-                      Próximo
-                    </button>
+              <div className="projects-cards-wrap">
+                <div className="cards-toolbar">
+                  <div className="search-wrap">
+                    <IconSearch />
+                    <input
+                      className="search-input"
+                      type="text"
+                      placeholder="Buscar por nome ou cliente..."
+                      value={search}
+                      onChange={handleSearch}
+                    />
+                  </div>
+                  <div className="toolbar-actions">
+                    <button className="btn-new" onClick={() => setShowModal(true)}>Iniciar novo projeto</button>
                   </div>
                 </div>
-              )}
-            </div>
+
+                <div className="cards-grid">
+                  {/* New project card */}
+                  <div className="card new-card" onClick={() => setShowModal(true)}>
+                    <div className="new-card-inner">+
+                      <p>Iniciar novo projeto</p>
+                    </div>
+                  </div>
+
+                  {loading ? (
+                    <div className="card-empty"> <span className="spinner" /> Carregando projetos...</div>
+                  ) : pageProjects.length === 0 ? (
+                    <div className="card-empty">Nenhum projeto encontrado.</div>
+                  ) : (
+                    pageProjects.map((project) => (
+                      <div key={project.id} className="card project-card">
+                        <div className="card-image" style={{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.4)), url('https://picsum.photos/seed/${project.id}/600/360')` }}>
+                          <div className="card-location">SOMEWHERE</div>
+                          <div className="card-title">{project.name}</div>
+                        </div>
+                        <div className="card-meta">
+                          <div className="avatars">
+                            <div className="avatar" style={{ background: getAvatarColor(project.id) }}>{getInitials(project.client?.name ?? 'CL')}</div>
+                            <div className="avatar small">{project.client ? project.client.name.split(' ')[0] : ''}</div>
+                          </div>
+                          <div className="card-actions">
+                            <button className="action-icon" onClick={() => handleEdit(project)} title="Editar"><IconEdit /></button>
+                            <button className="action-icon" onClick={() => openDeleteModal(project.id)} title="Excluir"><IconTrash /></button>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {totalPages > 1 && (
+                  <div className="table-footer">
+                    <span className="pagination-info">
+                      Mostrando{' '}
+                      <strong>{filtered.length === 0 ? 0 : pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filtered.length)}</strong>{' '}
+                      de <strong>{filtered.length}</strong> projetos
+                    </span>
+                    <div className="pagination">
+                      <button className="page-btn" disabled={currentPage === 1} onClick={() => setCurrentPage((p) => p - 1)}>
+                        Anterior
+                      </button>
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                        <button key={p} className={`page-btn ${p === currentPage ? 'page-btn--active' : ''}`} onClick={() => setCurrentPage(p)}>
+                          {p}
+                        </button>
+                      ))}
+                      <button className="page-btn" disabled={currentPage === totalPages || totalPages === 0} onClick={() => setCurrentPage((p) => p + 1)}>
+                        Próximo
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
           </div>
         </div>
       </main>
@@ -544,6 +474,82 @@ export function Projects() {
         subtitulo={modalSubtitle} 
         onCancel={() => setModalWarningIsOpen(false)} 
       />
+
+      {showModal && (
+        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={() => setShowModal(false)}>×</button>
+            
+            <div className="modal-title-section">
+              <div className="modal-label">GERENCIAMENTO DE FLUXO</div>
+              <h2 className="modal-title">NOVO PROJETO</h2>
+            </div>
+
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const formData = new FormData(e.currentTarget);
+              handleFormSubmit(Object.fromEntries(formData.entries()) as any);
+            }} className="modal-form">
+              
+              {/* Nome */}
+              <Input label={"NOME DO PROJETO"} id={"name"} type="text" placeholder="Ex: Residência Aurora" required />
+
+              {/* Etapas */}
+              <div className="section">
+                <label className="section-label">ETAPAS DO PROJETO</label>
+                <div className="steps-input-group">
+                  <input type="text" className="steps-input" placeholder="Default" />
+                  <button type="button" className="steps-btn-add">+</button>
+                </div>
+              </div>
+
+              {/* Cliente e Localização lado a lado */}
+              <div className="row-two">
+                <div className="form-group">
+                  <label htmlFor="client_id" className="input-label">CLIENTE</label>
+                  <select id="client_id" name="client_id" className="input-select" required>
+                    <option value="">Selecione um cliente</option>
+                    {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </div>
+                <Input label={"LOCALIZAÇÃO"} id={"location"} type="text" placeholder="Cidade, Estado" />
+              </div>
+
+              {/* Fotos */}
+              <div className="section">
+                <label className="section-label">FOTOS DO PROJETO</label>
+                <div className="dropzone">Arraste e solte a imagem do projeto aqui<br/><span className="dropzone-link">OU CLIQUE PARA SELECIONAR</span></div>
+              </div>
+
+              {/* Alocação de Equipe */}
+              <div className="section">
+                <div className="team-header">
+                  <label className="section-label">ALOCAÇÃO DE EQUIPE <span className="selected-count">{selectedTeam.length} selecionados</span></label>
+                </div>
+                <div className="team-list">
+                  {team.map((m) => (
+                    <div key={m.id} className={`team-item ${selectedTeam.includes(m.id) ? 'selected' : ''}`} onClick={() => toggleMember(m.id)}>
+                      <div className="team-avatar" style={{ background: getAvatarColor(m.id) }}>{m.name.split(' ').map(p=>p[0]).slice(0,2).join('')}</div>
+                      <div className="team-info">
+                        <div className="team-name">{m.name}</div>
+                        <div className="team-role">{m.role}</div>
+                      </div>
+                      <div className="team-check">{selectedTeam.includes(m.id) ? '✔' : ''}</div>
+                    </div>
+                  ))}
+                </div>
+                <button type="button" className="btn-add-collab" onClick={handleAddCollaborator}>+ ADICIONAR COLABORADOR</button>
+              </div>
+
+              {/* Botões */}
+              <div className="finalize-wrap">
+                <button type="submit" className="btn-finalize">FINALIZAR CADASTRO</button>
+                <div className="small-action">SALVAR COMO RASCUNHO</div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
