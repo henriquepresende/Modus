@@ -10,6 +10,7 @@ import { UpdateClient } from './features/auth/pages/UpdateClient';
 import { ResetPassword } from './features/auth/pages/ResetPassword';
 import { Profile } from './features/auth/pages/Profile';
 import { Projects } from './features/auth/pages/projects';
+import { Team } from './features/auth/pages/team/Team';
 import PrivateRoute from './features/services/PrivateRoute'
 import App from './App';
 
@@ -54,6 +55,11 @@ const router = createBrowserRouter([
       {
         path: '/projects',
         element: <Projects />
+      }
+      ,
+      {
+        path: '/team',
+        element: <Team />
       }
     ]
   }

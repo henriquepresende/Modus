@@ -1,5 +1,5 @@
 import '../styles/Sidebar.css';
-import { LayoutDashboard, Users, PencilRuler, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, Users, PencilRuler, Settings, LogOut, User } from 'lucide-react';
 import { API_BASE_URL } from '../../../config/api.config';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
@@ -51,6 +51,12 @@ export function Sidebar() {
                         <PencilRuler size={20} color='#666666' />
                     </div>
                     Projetos
+                </div>
+                <div className='menu-item' onClick={() => navigate('/team')}>
+                    <div className='icon'>
+                        <User size={20} color='#666666' />
+                    </div>
+                    Equipe
                 </div>
                 <div className='menu-item'>
                     <div className='icon'>
