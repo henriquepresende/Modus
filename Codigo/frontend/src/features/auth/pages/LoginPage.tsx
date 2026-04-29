@@ -65,6 +65,7 @@ export function LoginPage() {
             <form onSubmit={handleSubmit} className='login-form'>
               <Input
                 id={"email"}
+                label={"EMAIL"}
                 type="text"
                 placeholder="USUARIO"
                 autoComplete="email"
@@ -75,6 +76,7 @@ export function LoginPage() {
 
               <Input
                 id={"password"}
+                label={"SENHA"}
                 name="password"
                 type="password"
                 placeholder="SENHA"
