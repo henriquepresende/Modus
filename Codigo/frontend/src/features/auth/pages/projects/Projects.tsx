@@ -82,6 +82,12 @@ const IconTrash = () => (
   </svg>
 );
 
+const IconFilter = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+  </svg>
+);
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 const PAGE_SIZE = 5;
@@ -386,7 +392,7 @@ export function Projects() {
                     />
                   </div>
                   <div className="toolbar-actions">
-                    <button className="btn-new" onClick={() => setShowModal(true)}>Iniciar novo projeto</button>
+                    <button className="btn-filter" title="Filtrar projetos"><IconFilter /></button>
                   </div>
                 </div>
 
@@ -414,6 +420,7 @@ export function Projects() {
                             <div className="avatar" style={{ background: getAvatarColor(project.id) }}>{getInitials(project.client?.name ?? 'CL')}</div>
                             <div className="avatar small">{project.client ? project.client.name.split(' ')[0] : ''}</div>
                           </div>
+                          <div className="card-meta-info">MOD. 10.12.23</div>
                           <div className="card-actions">
                             <button className="action-icon" onClick={() => handleEdit(project)} title="Editar"><IconEdit /></button>
                             <button className="action-icon" onClick={() => openDeleteModal(project.id)} title="Excluir"><IconTrash /></button>
