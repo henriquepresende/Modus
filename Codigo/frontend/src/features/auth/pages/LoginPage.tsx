@@ -1,6 +1,52 @@
-import '../styles/login-page.css'
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Input } from '../componentes/Input'
+import { Button } from '../componentes/Button';
+import axiosIns from '../../services/axios';
+import axios from 'axios'
+import '../styles/login-page.css';
 
 export function LoginPage() {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const data = {
+      email: formData.get('email') as string,
+      password: formData.get('password') as string,
+    };
+
+    handleLoginSubmit(data)
+  };
+
+  async function handleLoginSubmit(data: { email: string; password: string }) {
+
+    try {
+      setLoading(true);
+      const res = await axiosIns.post('/auth/login', data);
+
+      localStorage.setItem('token', res.data.token);
+
+      navigate('/profile');
+
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        const mensagem = err.response?.data?.message || "usuário ou senha inválida"
+        setError(mensagem)
+      } else {
+        setError('Tente novamente daqui a um tempo')
+      }
+
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="login-page-shell">
       <main className="login-page">
@@ -16,38 +62,51 @@ export function LoginPage() {
           <div className="login-panel">
             <h2>Acesse sua conta</h2>
 
-            <form className="login-form">
-              <label htmlFor="username" className="sr-only">
-                Usuario
-              </label>
-              <input
-                id="username"
-                name="username"
+            <form onSubmit={handleSubmit} className='login-form'>
+              <Input
+                label={"EMAIL"}
+                id={"email"}
                 type="text"
                 placeholder="USUARIO"
-                autoComplete="username"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
               />
 
-              <label htmlFor="password" className="sr-only">
-                Senha
-              </label>
-              <input
-                id="password"
+              <Input
+                label={"SENHA"}
+                id={"password"}
                 name="password"
                 type="password"
                 placeholder="SENHA"
                 autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
               />
 
-              <a href="#" className="forgot-link">
-                ESQUECEU A SENHA?
-              </a>
+              {/*revisar css e alinhar para a direita*/}
+              {error && <p className="erro-mensagem">{error}</p>}
 
-              <button type="submit">ENTRAR</button>
+              {/*revisar css e alinhar para a direita*/}
+              <Link to={'/forget-password'} className='forgot-link'>ESQUECEU A SENHA?</Link>
+
+              <div className='button-group'>
+                <Button
+                  type="submit"
+                  className="button-default"
+                  disabled={loading}
+
+                >
+                  {loading ? 'ENTRANDO...' : 'ENTRAR'}
+                </Button>
+
+              </div>
             </form>
           </div>
         </section>
       </main>
     </div>
-  )
+  );
 }

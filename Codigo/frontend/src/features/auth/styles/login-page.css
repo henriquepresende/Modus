@@ -1,3 +1,5 @@
+@import url(./global.css);
+
 .login-page-shell {
   min-height: 100svh;
   display: grid;
@@ -115,6 +117,12 @@
   outline-offset: 2px;
 }
 
+.button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
 .forgot-link {
   margin-top: -2px;
   justify-self: end;
@@ -159,6 +167,12 @@
   border: 0;
 }
 
+.erro-mensagem {
+   color: #dc2626;
+   font-size: 0.8rem; 
+   margin:0;
+}
+
 @media (max-width: 900px) {
   .login-page-shell {
     padding: 16px;
@@ -185,4 +199,13 @@
   .login-panel {
     padding: 30px 24px;
   }
+}
+
+.reset-instruction {
+  color: #6b7280;
+  font-size: 0.85rem;
+  margin-bottom: 24px;
+  text-align: center;
+  max-width: 280px;
+  line-height: 1.4;
 }

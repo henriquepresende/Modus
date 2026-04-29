@@ -1,0 +1,265 @@
+@import url(./global.css);
+
+.profile-avatar-wrapper {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 30px;
+}
+
+.profile-avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #275594;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-avatar span {
+  color: #fff;
+  font-size: 36px;
+  font-weight: 600;
+}
+
+.profile-avatar-btn {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% + 24px);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #275594;
+  border: 2px solid #fff;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.profile-avatar-btn:hover {
+  background-color: #3a4f6b;
+}
+
+.form-error {
+  font-size: 13px;
+  color: #d32f2f;
+  text-align: center;
+}
+
+.form-success {
+  font-size: 13px;
+  color: #2e7d32;
+  text-align: center;
+}
+.page-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.page-header h2 {
+  margin-bottom: 4px;
+}
+
+.page-header p {
+  margin-top: 0;
+}
+
+/* Layout */
+.content-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 40px;
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.page-header h2 {
+  color: #333333;
+  font-size: 26px;
+  font-weight: 400;
+  margin-bottom: 4px;
+  margin-top: 0;
+}
+
+.page-header p {
+  color: #666666;
+  font-size: 14px;
+  margin-top: 0;
+}
+
+/* Card */
+.card {
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 450px;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+}
+
+.form {
+  width:100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input-group label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #555555;
+  letter-spacing: 0.5px;
+}
+
+.input-group input {
+  padding: 14px;
+  border: 1px solid #EAEFF4;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #333333;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input-group input:focus {
+  border-color: #275594;
+}
+
+.input-group input::placeholder {
+  color: #b0bec5;
+}
+
+/* Buttons */
+.button-group {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.btn-save {
+  background-color: #275594;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s;
+}
+
+.btn-save:hover {
+  background-color: #3a4f6b;
+}
+
+.btn-cancel {
+  border: none;
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s;
+}
+
+.btn-cancel:hover {
+  color: #d32f2f;
+}
+
+/* Avatar */
+.profile-avatar-wrapper {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 30px;
+}
+
+.profile-avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #275594;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-avatar span {
+  color: #fff;
+  font-size: 36px;
+  font-weight: 600;
+}
+
+.profile-avatar-btn {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% + 24px);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #275594;
+  border: 2px solid #fff;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.profile-avatar-btn:hover {
+  background-color: #3a4f6b;
+}
+
+/* Feedback */
+.form-error {
+  font-size: 13px;
+  color: #d32f2f;
+  text-align: center;
+}
+
+.form-success {
+  font-size: 13px;
+  color: #2e7d32;
+  text-align: center;
+}
