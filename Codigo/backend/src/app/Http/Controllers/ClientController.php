@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\RoleEnum;
 use App\Models\Client;
+use App\Models\Role;
 use App\Services\ActionsUser;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
@@ -36,11 +38,11 @@ class ClientController extends Controller
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'confirmed', Password::defaults()],
-            'role_id'  => ['required', 'integer', 'exists:roles,id'],
             'document' => ['required', 'string', 'unique:clients'],
             'phone'    => ['required', 'string'],
         ]);
 
+        $validated['role_id'] = RoleEnum::CLIENTE->id();
         $user = ActionsUser::createUser($validated);
 
         $cliente = Client::create([
@@ -66,6 +68,7 @@ class ClientController extends Controller
     public function show(Client $client)
     {
         return response()->json([
+            'message' => 'Detalhes do cliente.',
             'client' => $client->load('user.roles'),
         ]);
     }
@@ -119,24 +122,4 @@ class ClientController extends Controller
         ]);
     }
     
-    /**
-    * Atualiza a foto de um cliente.
-    *
-    * @param  \Illuminate\Http\Request  $request
-    * @param  \App\Models\Client  $client
-    * @return \Illuminate\Http\JsonResponse
-    */
-    public function updateFoto(Request $request, Client $client)
-    {
-        $request->validate([
-            'foto' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
-        ]);
-
-        $user = ActionsUser::updateFoto($client->user, $request->file('foto'));
-
-        return response()->json([
-            'message'   => 'Foto atualizada com sucesso.',
-            'foto_path' => $user->foto_path,
-        ]);
-    }
 }

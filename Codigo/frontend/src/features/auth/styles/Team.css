@@ -1,0 +1,72 @@
+/* Styles specific to Team page */
+.team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; padding: 16px 0; }
+
+/* Search wrap customization for Team page */
+.projects-section .search-wrap {
+  max-width: none;
+  width: 340px;
+  flex-shrink: 0;
+}
+
+.team-card {
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 28px 18px 18px 18px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(14,30,37,0.06);
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  position: relative;
+  overflow: visible;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.team-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(14,30,37,0.12);
+  border-color: var(--accent);
+}
+
+.team-card::before {
+  display: none;
+}
+
+.team-card-top { display:flex; justify-content:center; }
+.team-avatar-large {
+  width:72px;
+  height:72px;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  border: 4px solid #fff;
+  box-shadow: 0 6px 18px rgba(14,30,37,0.08);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: -36px;
+}
+.avatar-initials { color:#fff; font-weight:700; }
+.team-card-body { margin-top: 48px; display:flex; flex-direction:column; gap:6px; flex:1; align-items:center; text-align:center; }
+.team-name { margin:0; font-size:1.05rem; font-weight:700; color:var(--text); }
+.team-code { font-size:0.8rem; color:var(--text-muted); }
+.allocations { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+.alloc-tag { background:#eef6ff; color:var(--accent); padding:6px 10px; border-radius:8px; font-size:0.75rem; font-weight:600; }
+.team-actions { display:flex; gap:8px; align-items:center; margin-top:8px; }
+.action-icon.small { width:20px; height:20px; display:flex; align-items:center; justify-content:center; border:none; background:transparent; color:var(--text-muted); cursor:pointer; }
+.action-icon.small:hover { color:var(--accent); }
+
+/* Toolbar buttons reuse existing classes but tweak spacing */
+.toolbar-actions { display:flex; align-items:center; gap:12px; }
+.section-header .toolbar-actions { margin-left: auto; }
+.toolbar-actions .btn-filter { margin-right: 12px; padding:8px 12px; border-radius:8px; font-size:0.85rem; }
+
+@media (max-width: 768px) {
+  .team-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+}

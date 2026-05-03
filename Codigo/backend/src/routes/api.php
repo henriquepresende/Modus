@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ArchitectController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\UserController;
@@ -34,5 +35,5 @@ Route::prefix('auth')->name('auth.')->group(function ($router) {
 Route::middleware('auth:sanctum')->group(function ($router) {
     $router->apiResource('users', UserController::class);
     $router->apiResource('clients', ClientController::class);
-    $router->post('clients/{client}/foto', [ClientController::class, 'updateFoto']);
+    $router->apiResource('architects', ArchitectController::class);
 });
