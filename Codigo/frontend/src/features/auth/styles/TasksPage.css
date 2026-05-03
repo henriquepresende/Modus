@@ -1,0 +1,226 @@
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+}
+
+.content-wrapper {
+    padding: 30px;
+    width: 100%;
+    overflow: hidden;
+}
+
+.container-graph {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.nav-graph {
+    padding: 5px;
+    width: 100%;
+    display: flex;
+    flex-shrink: 0;
+    background-color: var(--branco);
+    border: 1px solid #ddd;
+
+}
+
+.nav-graph h4 {
+    margin: 3px 25px;
+    cursor: pointer;
+}
+
+.nav-graph h4:hover {
+    transform: translateY(-1px);
+
+}
+
+.nav-graph .selected {
+    color: var(--azul-saturado);
+    border-bottom: 2px solid var(--azul-saturado);
+
+}
+
+.nav-graph .not-selected {
+    color: var(--cinza-claro);
+}
+
+.nav-graph .not-selected:hover {
+    color: var(--azul-saturado);
+}
+
+.aside-graph {
+    flex: 0 0 300px;
+    background-color: var(--branco);
+    border-left: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
+    z-index: 5;
+}
+
+/*modal registro e edit*/
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.form-group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #888;
+}
+
+.form-select {
+    appearance: none;
+    width: 100%;
+    padding: 10px 36px 10px 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    color: #222;
+    background-color: #fff;
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s;
+}
+
+.form-select:focus {
+    border-color: #3b5bdb;
+}
+
+.toggle-wrapper {
+    display: flex;
+    align-items: center;
+    padding-top: 4px;
+}
+
+.toggle-input {
+    appearance: none;
+    width: 40px;
+    height: 22px;
+    border-radius: 99px;
+    background-color: #e0e0e0;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.2s;
+}
+
+.toggle-input::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: #fff;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.toggle-input:checked {
+    background-color: #3b5bdb;
+}
+
+.toggle-input:checked::after {
+    transform: translateX(18px);
+}
+
+.form-textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 10px 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: #222;
+    resize: vertical;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.15s;
+    box-sizing: border-box;
+}
+
+.form-textarea::placeholder {
+    color: #bbb;
+}
+
+.form-textarea:focus {
+    border-color: #3b5bdb;
+}
+
+.button-group {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 4px;
+    border-top: 1px solid #f0f0f0;
+    margin-top: 4px;
+}
+
+.card {
+    max-width: 700px;
+
+}
+
+/*NOTIFICATION STYLE*/
+.notification-section {
+    margin-top: 30px;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 200px;
+}
+
+.notification-div{
+    padding: 20px;
+    display: flex;
+    justify-content: baseline;
+    gap: 30px;
+    height: 100%;
+}
+
+.notification{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    background-color: var(--branco);
+    border-radius: 5px;
+    width: 100%;
+    height: 100%;
+    max-width: 300px;
+}
+.notification h4{
+text-align: center;
+}
