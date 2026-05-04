@@ -14,8 +14,9 @@
     border-bottom: 1px solid #ddd;
     border-right: 1px solid #ddd;
     background-color: var(--branco);
-    overflow-y: auto;
-    animation: slideInRight 0.2s ease-out forwards;
+    position: sticky;
+    top: 0;
+    right: 0;
 }
 
 .aside-header {
@@ -51,14 +52,14 @@
     align-items: center;
 }
 
-.aside-body .modal-card{
+.aside-body .modal-card {
     border-radius: 5px;
     padding: 20px;
     margin: 20px;
-    background-color: var(--cinza-fundo) ;
+    background-color: var(--cinza-fundo);
 }
 
-.aside-body button{
+.aside-body button {
     width: 90%;
     height: 30px;
 }

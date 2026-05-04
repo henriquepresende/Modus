@@ -1,24 +1,36 @@
 .main-content {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
     overflow: hidden;
-
+    height: 100vh;
 }
 
 .content-wrapper {
     padding: 30px;
     width: 100%;
     overflow: hidden;
+    height: 100%;
 }
 
 .container-graph {
     display: flex;
     flex-direction: row;
-    width: 100%;
-    flex: 1;
     min-height: 0;
-    overflow: hidden;
+    overflow-y: auto;
+    width: 100%;
+    height: 100%;
+}
+
+
+.gantt-container {
+    overflow-y: hidden !important;
+}
+
+.titulo-projeto {
+    padding-left: 10px;
+    display: flex;
+    justify-content: start;
+    margin-bottom: 30px;
+    width: 100%;
+
 }
 
 .nav-graph {
@@ -60,138 +72,8 @@
     background-color: var(--branco);
     border-left: 1px solid #ddd;
     border-bottom: 1px solid #ddd;
-    z-index: 5;
 }
 
-/*modal registro e edit*/
-.modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0, 0, 0, 0.6);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 999;
-}
-
-.form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-}
-
-.form-group {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.form-group label {
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #888;
-}
-
-.form-select {
-    appearance: none;
-    width: 100%;
-    padding: 10px 36px 10px 12px;
-    border: 1px solid #e0e0e0;
-    border-radius: 6px;
-    font-size: 0.88rem;
-    color: #222;
-    background-color: #fff;
-    background-repeat: no-repeat;
-    background-position: right 12px center;
-    cursor: pointer;
-    outline: none;
-    transition: border-color 0.15s;
-}
-
-.form-select:focus {
-    border-color: #3b5bdb;
-}
-
-.toggle-wrapper {
-    display: flex;
-    align-items: center;
-    padding-top: 4px;
-}
-
-.toggle-input {
-    appearance: none;
-    width: 40px;
-    height: 22px;
-    border-radius: 99px;
-    background-color: #e0e0e0;
-    cursor: pointer;
-    position: relative;
-    transition: background-color 0.2s;
-}
-
-.toggle-input::after {
-    content: '';
-    position: absolute;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background-color: #fff;
-    top: 3px;
-    left: 3px;
-    transition: transform 0.2s;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-}
-
-.toggle-input:checked {
-    background-color: #3b5bdb;
-}
-
-.toggle-input:checked::after {
-    transform: translateX(18px);
-}
-
-.form-textarea {
-    width: 100%;
-    min-height: 80px;
-    padding: 10px 12px;
-    border: 1px solid #e0e0e0;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    color: #222;
-    resize: vertical;
-    outline: none;
-    font-family: inherit;
-    transition: border-color 0.15s;
-    box-sizing: border-box;
-}
-
-.form-textarea::placeholder {
-    color: #bbb;
-}
-
-.form-textarea:focus {
-    border-color: #3b5bdb;
-}
-
-.button-group {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    padding-top: 4px;
-    border-top: 1px solid #f0f0f0;
-    margin-top: 4px;
-}
-
-.card {
-    max-width: 700px;
-
-}
 
 /*NOTIFICATION STYLE*/
 .notification-section {
@@ -202,7 +84,7 @@
     height: 200px;
 }
 
-.notification-div{
+.notification-div {
     padding: 20px;
     display: flex;
     justify-content: baseline;
@@ -210,7 +92,7 @@
     height: 100%;
 }
 
-.notification{
+.notification {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -221,6 +103,107 @@
     height: 100%;
     max-width: 300px;
 }
-.notification h4{
-text-align: center;
+
+.notification h4 {
+    text-align: center;
+}
+
+/*ASIDE LEFT STYLE*/
+/* ─── Aside esquerda (etapas) ─────────────────────────── */
+.aside-graph-left {
+    flex: 0 0 220px;
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff;
+    border-right: 1px solid #e0e0e0;
+}
+
+/* ─── Espaço que alinha com o header do Gantt ─────────── */
+.aside-header-spacer {
+    height: 85px;
+    /* upper(45) + lower(30) + gap(10) */
+    min-height: 85px;
+    flex-shrink: 0;
+    border-bottom: 1px solid #e0e0e0;
+    background-color: #ffffff;
+    display: flex;
+    align-items: flex-end;
+    padding: 8px 12px;
+    box-sizing: border-box;
+}
+
+/* ─── Etapa ───────────────────────────────────────────── */
+.etapa-group {
+    border-bottom: 1px solid #efefef;
+    flex-shrink: 0;
+}
+
+.etapa-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    cursor: pointer;
+    background: #f9f9f9;
+    border: none;
+    border-bottom: 1px solid #efefef;
+    width: 100%;
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #333;
+    transition: background-color 0.12s;
+
+    /* altura igual à row do gantt para alinhar */
+    height: 48px;
+    /* bar_height(30) + padding(18) */
+    min-height: 48px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+
+.etapa-header:hover {
+    background-color: #f0f0f0;
+}
+
+.etapa-header .chevron {
+    font-size: 0.65rem;
+    color: #888;
+    transition: transform 0.2s;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.etapa-header.aberta .chevron {
+    transform: rotate(90deg);
+}
+
+/* ─── Item de tarefa — deve ter exatamente row_height ─── */
+.tarefa-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px 0 20px;
+
+    height: 48px;
+    /* bar_height(30) + padding(18) */
+    min-height: 48px;
+    flex-shrink: 0;
+
+    font-size: 0.82rem;
+    color: #444;
+    border-bottom: 1px solid #f5f5f5;
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tarefa-bolinha {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
 }

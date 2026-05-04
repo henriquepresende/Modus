@@ -7,6 +7,27 @@ export async function fetchProjeto(id: string): Promise<IProject> {
     return projetoMock;
 }
 
+export async function editarTarefa(
+    tarefaId: string,
+    dados: Partial<ITask>
+): Promise<ITask> {
+
+
+    const retorno = { id: tarefaId, ...dados } as ITask;
+    console.log(retorno)
+    return retorno
+}
+
+export async function cadastrarTarefa(
+    etapaId: string,
+    dados: Omit<ITask, 'id'>
+): Promise<ITask> {
+    const retorno = { id: crypto.randomUUID(), ...dados }
+    console.log(retorno)
+    return retorno
+}
+
+/*
 // Mapping do que vier do backend → ITask
 function mapTask(raw: any): ITask {
     return {
@@ -33,3 +54,4 @@ function mapProjeto(raw: any): IProject {
         })),
     };
 }
+*/
