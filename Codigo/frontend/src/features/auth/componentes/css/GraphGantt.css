@@ -1,12 +1,10 @@
 .chart {
-    overflow: auto;
     flex: 1;
     min-width: 0;
     border-bottom: 1px solid #ddd;
     border-left: 1px solid #ddd;
     border-right: 1px solid #ddd;
-
-
+    height: auto;
 }
 
 button {

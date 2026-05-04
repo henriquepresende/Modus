@@ -4,27 +4,16 @@ import { Sidebar } from "./Sidebar";
 import { GraphGantt } from "../componentes/GraphGantt";
 import { useEffect, useState } from 'react';
 import { AsideTasks } from '../componentes/AsideTasks';
-import { Button } from '../componentes/Button';
-import { Form } from '../componentes/Form'
-import { Input } from '../componentes/Input'
-import { fetchProjeto } from '../../services/tasksService';
+import { fetchProjeto, editarTarefa, cadastrarTarefa } from '../../services/tasksService';
 import type { IProject, ITask, ITypeTask } from '../../services/interfacesTasks';
-
-function handleEdit(data: ITask) {
-    console.log(data);
-
-}
-
-function handleRegister(data:ITask) {
-    console.log(data)
-
-}
+import { TaskModal } from '../componentes/TaskModal';
 
 export function Tasks() {
 
+    const [etapasColapsadas, setEtapasColapsadas] = useState<Set<string>>(new Set()); //implementando
     const [asideTaskIsOpen, setAsideTaskIsOpen] = useState(false);
     const [editModalIsOpen, setEditModalIsOpen] = useState(false);
-    const [RegisterModalIsOpen, setRegisterModalIsOpen] = useState(false);
+    const [registerModalIsOpen, setRegisterModalIsOpen] = useState(false);
     const [projeto, setProjeto] = useState<IProject | null>(null);
     const [taskSelecionada, setTaskSelecionada] = useState<ITask | null>(null);
     const [taskParaEditar, setTaskParaEditar] = useState<ITask | null>(null);
@@ -38,134 +27,132 @@ export function Tasks() {
             .finally(() => setLoading(false));
     }, []);
 
-    const tasks = projeto?.etapas.flatMap(etapa =>
-        etapa.tarefas.map(t => ({
-            id: t.id,
-            name: t.name,
-            start: t.start,
-            end: t.end,
-            status: t.status,
-            important: t.important,
-            type: t.type,
-            dependencies: t.dependencies ?? [],
-        }))
-    ) ?? [];
+    function buscarTask(id: string): ITask | undefined {
+        return projeto?.etapas
+            .flatMap(e => e.tarefas)
+            .find(t => t.id === id);
+    }
 
-    function RenderModal(onSubmit, onCancel, titulo) {
+    function toggleEtapa(etapaId: string) {
+        setEtapasColapsadas(prev => {
+            const novo = new Set(prev);
+            novo.has(etapaId) ? novo.delete(etapaId) : novo.add(etapaId);
+            return novo;
+        });
+    }
 
-        return (
-            <Form
-                onSubmit={onSubmit}
-                onClick={(e: React.MouseEvent) => e.stopPropagation()}
-            >
-                <h3>{titulo}</h3>
+    function progressoPorStatus(status?: string): number {
+        /*
+        switch (status) {
+            case 'Concluído': return 100;
+            default: return 0;
+        } 
+        */
+        return 0
+    }
 
-                {/* Nome da tarefa */}
-                <Input
-                    label={'Nome da tarefa'}
-                    id="name"
-                    type="text"
-                    placeholder="Ex: Detalhamento de Marcenaria - Cozinha"
-                    required
-                />
+    // Atualiza a task no estado local
+    function atualizarTaskLocal(tarefaAtualizada: ITask) {
+        setProjeto(prev => {
+            if (!prev) return prev;
+            return {
+                ...prev,
+                etapas: prev.etapas.map(etapa => ({
+                    ...etapa,
+                    tarefas: etapa.tarefas.map(t =>
+                        t.id === tarefaAtualizada.id ? tarefaAtualizada : t
+                    ),
+                })),
+            };
+        });
+    }
 
-                {/* Etapa + Tipo */}
-                <div className="form-row">
-                    <div className="form-group">
-                        <label htmlFor="etapa">ETAPA DO PROJETO</label>
-                        <select id="etapa" name="etapa" className="form-select">
-                            {projeto?.etapas.map(etapa => (
-                                <option key={etapa.id} value={etapa.id}>
-                                    {etapa.nome}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+    async function handleDateChange(ganttTask: any, start: Date, end: Date) {
+        try {
+            const tarefaAtualizada = await editarTarefa(ganttTask.id, { start, end });
+            atualizarTaskLocal(tarefaAtualizada);
+        } catch (err) {
+            console.error('Erro ao atualizar datas:', err); //trocar pelo modal certo
+        }
+    }
 
-                    <div className="form-group">
-                        <label htmlFor="tipo">TIPO DA TAREFA</label>
-                        <select id="tipo" name="tipo" className="form-select">
-                            {Object.values(
-                                projeto?.etapas
-                                    .flatMap(etapa => etapa.tarefas)
-                                    .flatMap(tarefa => tarefa.type)
-                                    .reduce((acc, tipo) => {
-                                        acc[tipo.id] = tipo;
-                                        return acc;
-                                    }, {} as Record<string, ITypeTask>) ?? {}
-                            ).map((tipo) => (
-                                <option key={(tipo as ITypeTask).id} value={(tipo as ITypeTask).id}>
-                                    {(tipo as ITypeTask).nome}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
+    const tasksVisiveis = projeto?.etapas
+        .filter(etapa => !etapasColapsadas.has(etapa.id))
+        .flatMap(etapa =>
+            etapa.tarefas.map(t => ({
+                id: t.id,
+                name: t.name,
+                start: t.start,
+                end: t.end,
+                status: t.status,
+                important: t.important,
+                type: t.type,
+                dependencies: t.dependencies ?? [],
+                responsible: t.responsaveis ?? [],
+                progress: progressoPorStatus(t.status),
+                color: t.type?.[0]?.cor,
+            }))
+        ) ?? [];
 
-                {/* Datas */}
-                <div className="form-row">
-                    <Input
-                        label="DATA DE INÍCIO"
-                        id="start"
-                        type="date"
-                        required
-                    />
-                    <Input
-                        label="DATA DE TÉRMINO"
-                        id="end"
-                        type="date"
-                        required
-                    />
-                </div>
+    async function handleEdit(formData: any) {
+        try {
+            const tarefaAtualizada = await editarTarefa(taskParaEditar!.id, {
+                name: formData.name,
+                start: new Date(formData.start),
+                end: new Date(formData.end),
+                status: formData.status,
+                important: formData.importante === 'on',
+                dependencies: formData.dependencies,
+            });
 
-                {/* Status + Importante */}
-                <div className="form-row">
-                    <div className="form-group">
-                        <label htmlFor="status">STATUS ATUAL</label>
-                        <select id="status" name="status" className="form-select">
-                            <option>Em Progresso</option>
-                            <option>Concluído</option>
-                            <option>Aguardando</option>
-                            <option>Atrasado</option>
-                        </select>
-                    </div>
+            setProjeto(prev => {
+                if (!prev) return prev;
+                return {
+                    ...prev,
+                    etapas: prev.etapas.map(etapa => ({
+                        ...etapa,
+                        tarefas: etapa.tarefas.map(t =>
+                            t.id === tarefaAtualizada.id ? tarefaAtualizada : t
+                        ),
+                    })),
+                };
+            });
 
-                    <div className="form-group">
-                        <label>IMPORTANTE?</label>
-                        <div className="toggle-wrapper">
-                            <input
-                                className="toggle-input"
-                                type="checkbox"
-                                id="importante"
-                                name="importante"
-                            />
-                        </div>
-                    </div>
-                </div>
+            setEditModalIsOpen(false);
+            setTaskParaEditar(null);
+        } catch (err) {
+            console.error('Erro ao editar:', err);
+        }
+    }
 
-                {/* Notas */}
-                <div className="form-group">
-                    <label htmlFor="notas">NOTAS & OBSERVAÇÕES</label>
-                    <textarea
-                        id="notas"
-                        name="notas"
-                        className="form-textarea"
-                        placeholder="Adicione detalhes específicos sobre esta atividade"
-                    />
-                </div>
+    async function handleRegister(formData: any) {
+        try {
+            const novaTarefa = await cadastrarTarefa(formData.etapa, {
+                name: formData.name,
+                start: new Date(formData.start),
+                end: new Date(formData.end),
+                status: formData.status,
+                important: formData.importante === 'on',
+                dependencies: formData.dependencies,
+                type: [],
+            });
 
-                {/* Botões */}
-                <div className="button-group">
-                    <Button type="submit" className="btn-save">
-                        CADASTRAR TAREFA
-                    </Button>
-                    <Button type="button" className="btn-cancel" onClick={onCancel}>
-                        CANCELAR
-                    </Button>
-                </div>
+            setProjeto(prev => {
+                if (!prev) return prev;
+                return {
+                    ...prev,
+                    etapas: prev.etapas.map(etapa =>
+                        etapa.id === formData.etapa
+                            ? { ...etapa, tarefas: [...etapa.tarefas, novaTarefa] }
+                            : etapa
+                    ),
+                };
+            });
 
-            </Form>
-        )
+            setRegisterModalIsOpen(false);
+        } catch (err) {
+            console.error('Erro ao cadastrar:', err);
+        }
     }
 
     if (loading) return <p>Carregando...</p>;
@@ -176,17 +163,48 @@ export function Tasks() {
             <div className="main-content">
                 <Header />
                 <main className='content-wrapper'>
+                    <div className='titulo-projeto'>
+                        <h2>{projeto.nome}</h2>
+                    </div>
                     <nav className='nav-graph'>
                         <h4 className='selected'>Cronograma do projeto</h4>
                         {/*adicionar depois um Link para a pagina de indicador*/}
                         <h4 className='not-selected'>Indicadores do projeto</h4>
                     </nav>
                     <div className='container-graph'>
-                        <aside className='aside-graph'>
-                            <button onClick={() => setRegisterModalIsOpen(true)}>CADASTRAR</button>
+
+                        <aside className="aside-graph-left">
+                            <div className="aside-header-spacer" />
+
+                            {projeto?.etapas.map(etapa => {
+                                const colapsada = etapasColapsadas.has(etapa.id);
+                                return (
+                                    <div key={etapa.id} className="etapa-group">
+
+                                        <button
+                                            className={`etapa-header ${!colapsada ? 'aberta' : ''}`}
+                                            onClick={() => toggleEtapa(etapa.id)}
+                                        >
+                                            <span className="chevron">›</span>
+                                            {etapa.nome}
+                                        </button>
+
+                                        {!colapsada && etapa.tarefas.map(tarefa => (
+                                            <div key={tarefa.id} className="tarefa-item">
+                                                <div
+                                                    className="tarefa-bolinha"
+                                                    style={{ backgroundColor: tarefa.type?.[0]?.cor ?? '#ccc' }}
+                                                />
+                                                <span>{tarefa.name}</span>
+                                            </div>
+                                        ))}
+
+                                    </div>
+                                );
+                            })}
                         </aside>
                         <GraphGantt
-                            tasks={tasks}
+                            tasks={tasksVisiveis}
                             click={(task: ITask) => {
                                 const taskCompleta = projeto?.etapas
                                     .flatMap(e => e.tarefas)
@@ -204,8 +222,10 @@ export function Tasks() {
 
                                 setTaskParaEditar(taskCompleta ?? null);
                                 setEditModalIsOpen(true);
-                                //console.log(taskCompleta)
+                                console.log(taskCompleta)
                             }}
+
+                            onDateChange={handleDateChange}
                         />
 
                         {/* INFO BASICA
@@ -286,14 +306,26 @@ export function Tasks() {
             {/*MODAL EDIÇÃO*/}
             {editModalIsOpen && (
                 <div className="modal-overlay" onClick={() => setEditModalIsOpen(false)}>
-                    {RenderModal(handleEdit, () => setEditModalIsOpen(false), "Editar Tarefa")}
+                    <TaskModal
+                        projeto={projeto}
+                        taskParaEditar={taskParaEditar}
+                        onSubmit={handleEdit}
+                        onCancel={() => {
+                            setEditModalIsOpen(false);
+                            setTaskParaEditar(null);
+                        }}
+                    />
                 </div>
             )}
 
             {/*MODAL REGISTRO*/}
-            {RegisterModalIsOpen && (
+            {registerModalIsOpen && (
                 <div className="modal-overlay" onClick={() => setRegisterModalIsOpen(false)}>
-                    {RenderModal(handleRegister, () => setRegisterModalIsOpen(false), "Cadastrar Tarefa")}
+                    <TaskModal
+                        projeto={projeto}
+                        onSubmit={handleRegister}
+                        onCancel={() => setRegisterModalIsOpen(false)}
+                    />
                 </div>
             )}
 
