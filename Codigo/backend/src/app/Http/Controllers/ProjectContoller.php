@@ -20,7 +20,7 @@ class ProjectContoller extends Controller
 
         return response()->json([
             'message' => 'Lista de projetos.',
-            'clients' => $projetos,
+            'projects' => $projetos,
         ]);
     }
 
