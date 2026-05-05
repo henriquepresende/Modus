@@ -7,6 +7,7 @@ import { ModalWarning } from '../../componentes/ModalWarning';
 import { API_BASE_URL } from '../../../../config/api.config';
 import axiosIns from '../../../services/axios';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -95,7 +96,7 @@ const AVATAR_COLORS = ['#1a3a5c','#0369a1','#374151','#4f46e5','#0d9488','#7c3ae
 const getColor = (id: number) => AVATAR_COLORS[id % AVATAR_COLORS.length];
 const getInitials = (name: string) => name.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
 const uid = () => Math.random().toString(36).slice(2);
-
+const navigate = useNavigate();
 function avatarUrl(seed: string) {
   return `https://api.dicebear.com/7.x/thumbs/svg?seed=${encodeURIComponent(seed)}&backgroundColor=0369a1,4f46e5,0d9488,7c3aed&backgroundType=gradientLinear&shapeColor=ffffff`;
 }
@@ -192,6 +193,7 @@ export function Projects() {
   const [newTaskEnd,   setNewTaskEnd]   = useState('');
 
   const fileRef = useRef<HTMLInputElement>(null);
+  const [fotoName, setFotoName] = useState<string | null>(null);
 
   // ── Load ────────────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -229,6 +231,7 @@ export function Projects() {
     setSteps([]);
     setNewStepName('');
     setExpandedStep(null);
+    setFotoName(null);
     setShowModal(true);
   }
 
@@ -241,7 +244,8 @@ export function Projects() {
     setNewStepName('');
     setExpandedStep(null);
     setExistingSteps([]);
-    setLoadingSteps(true);   // ← true ANTES de abrir o modal
+    setFotoName(null);
+    setLoadingSteps(true);
     setShowModal(true);
 
     // buscar etapas do projeto no backend
@@ -265,7 +269,6 @@ export function Projects() {
       const stepsWithTasks: ExistingStep[] = await Promise.all(
         rawSteps.map(async (step) => {
           try {
-            // rota: GET /steps/{step}/tasks  (conforme TaskController)
             const tr = await fetch(`${API_BASE_URL}/steps/${step.id}/tasks`, { headers: h });
             const td = tr.ok ? await tr.json() : { tasks: [] };
             return { id: step.id, name: step.name, tasks: td.tasks || [] };
@@ -279,7 +282,7 @@ export function Projects() {
       console.error('[Steps] erro:', e);
       setExistingSteps([]);
     } finally {
-      setLoadingSteps(false);  // ← sempre desliga o spinner
+      setLoadingSteps(false);
     }
   }
 
@@ -331,71 +334,95 @@ export function Projects() {
   }
 
   // ── Submit ───────────────────────────────────────────────────────────────────
-  async function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (selectedTeam.length === 0) {
-      setWarnTitle('Atenção'); setWarnSub('Selecione ao menos um arquiteto.'); setWarnOpen(true); return;
-    }
+async function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
+  e.preventDefault();
 
-    setSubmitting(true);
-    try {
-      const fd = new FormData(e.currentTarget);
-
-      // build multipart payload with address + architects
-      fd.set('logradouro',  addr.logradouro);
-      fd.set('numero',      addr.numero);
-      fd.set('complemento', addr.complemento ?? '');
-      fd.set('bairro',      addr.bairro);
-      fd.set('cidade',      addr.cidade);
-      fd.set('estado',      addr.estado);
-      fd.set('cep',         addr.cep);
-      selectedTeam.forEach(id => fd.append('architects[]', String(id)));
-
-      // remove the location field (not in backend)
-      fd.delete('location');
-
-      let projectId: number;
-
-      if (editingProject) {
-        const res = await axiosIns.put(`/projects/${editingProject.id}`, fd, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
-        projectId = res.data.project.id;
-        setWarnTitle('Projeto atualizado!'); setWarnSub('Dados atualizados com sucesso.');
-      } else {
-        const res = await axiosIns.post('/projects', fd, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
-        projectId = res.data.project.id;
-        setWarnTitle('Projeto criado!'); setWarnSub('Novo projeto salvo com sucesso.');
-      }
-
-      // criar etapas e tarefas em sequência
-      for (const step of steps) {
-        const stepRes = await axiosIns.post(`/projects/${projectId}/steps`, { name: step.name });
-        const stepId: number = stepRes.data.step.id;
-
-        for (const task of step.tasks) {
-          await axiosIns.post(`/steps/${stepId}/tasks`, {
-            name:       task.name,
-            date_start: task.date_start,
-            date_end:   task.date_end,
-            type_id:    1, // default — ajuste conforme seus type_task
-          });
-        }
-      }
-
-      setWarnOpen(true);
-      closeModal();
-      setTimeout(() => window.location.reload(), 1800);
-    } catch (err: unknown) {
-      if (axios.isAxiosError(err)) { setWarnTitle('Erro ao salvar'); setWarnSub(err.response?.data?.message || JSON.stringify(err.response?.data?.errors) || 'Tente novamente.'); }
-      else { setWarnTitle('Erro inesperado'); setWarnSub('Tente novamente.'); }
-      setWarnOpen(true);
-    } finally {
-      setSubmitting(false);
-    }
+  if (selectedTeam.length === 0) {
+    setWarnTitle('Atenção');
+    setWarnSub('Selecione ao menos um arquiteto.');
+    setWarnOpen(true);
+    return;
   }
+
+  setSubmitting(true);
+
+  try {
+    const form = e.currentTarget;
+    const fd = new FormData();
+
+    // dados básicos
+    fd.append('name', (form.elements.namedItem('name') as HTMLInputElement).value);
+    fd.append('client_id', (form.elements.namedItem('client_id') as HTMLSelectElement).value);
+
+    // endereço
+    fd.append('logradouro', addr.logradouro);
+    fd.append('numero', addr.numero);
+    fd.append('complemento', addr.complemento ?? '');
+    fd.append('bairro', addr.bairro);
+    fd.append('cidade', addr.cidade);
+    fd.append('estado', addr.estado);
+    fd.append('cep', addr.cep);
+
+    // arquitetos
+    selectedTeam.forEach(id => {
+      fd.append('architects[]', String(id));
+    });
+
+    const fotoFile = fileRef.current?.files?.[0];
+    if (fotoFile) {
+      fd.append('foto', fotoFile);
+    }
+
+    let res;
+
+    if (editingProject) {
+      fd.append('_method', 'PUT');
+
+      res = await axiosIns.post(`/projects/${editingProject.id}`, fd);
+      setWarnTitle('Projeto atualizado!');
+      setWarnSub('Dados atualizados com sucesso.');
+    } else {
+      res = await axiosIns.post('/projects', fd);
+      setWarnTitle('Projeto criado!');
+      setWarnSub('Novo projeto salvo com sucesso.');
+    }
+
+    const projectId = res.data.project.id;
+
+    // criar etapas
+    for (const step of steps) {
+      const stepRes = await axiosIns.post(`/projects/${projectId}/steps`, {
+        name: step.name,
+      });
+
+      const stepId = stepRes.data.step.id;
+
+      for (const task of step.tasks) {
+        await axiosIns.post(`/steps/${stepId}/tasks`, {
+          name: task.name,
+          date_start: task.date_start,
+          date_end: task.date_end,
+          type_id: 1,
+        });
+      }
+    }
+
+    setWarnOpen(true);
+    closeModal();
+    setTimeout(() => window.location.reload(), 1500);
+
+  } catch (err: any) {
+    setWarnTitle('Erro ao salvar');
+    setWarnSub(
+      err.response?.data?.message ||
+      JSON.stringify(err.response?.data?.errors) ||
+      'Tente novamente.'
+    );
+    setWarnOpen(true);
+  } finally {
+    setSubmitting(false);
+  }
+}
 
   // ── Delete ───────────────────────────────────────────────────────────────────
   async function handleDelete(id: number) {
@@ -526,7 +553,10 @@ export function Projects() {
               <div className="grid-empty">Nenhum projeto encontrado.</div>
             ) : pageItems.map(project => (
               <div key={project.id} className="card-slot">
-                <div className="project-card" onClick={() => openEdit(project)}>
+                <div
+                  className="project-card"
+                  onClick={() => navigate(`/projects/${project.id}/tasks`)}
+                >
                   {project.foto_path ? (
                     <>
                       <div className="card-bg" style={{ backgroundImage: `url('${API_BASE_URL.replace('/api', '')}/storage/${project.foto_path}')` }}/>
@@ -710,9 +740,29 @@ export function Projects() {
               <div>
                 <span className="section-label-sm">FOTO DO PROJETO</span>
                 <div className="dropzone" onClick={() => fileRef.current?.click()}>
-                  Arraste e solte a imagem aqui
-                  <span className="dropzone-link">OU CLIQUE PARA SELECIONAR</span>
-                  <input ref={fileRef} type="file" name="foto" accept="image/jpeg,image/png,image/jpg" style={{ display:'none' }} onChange={e => { /* preview opcional */ }}/>
+                  {fotoName ? (
+                    <span style={{ color: 'var(--accent)', fontWeight: 600 }}>
+                      ✓ {fotoName}
+                    </span>
+                  ) : editingProject?.foto_path ? (
+                    <span style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
+                      Foto atual: {editingProject.foto_path.split('/').pop()}<br/>
+                      <span className="dropzone-link" style={{ display: 'inline' }}>CLIQUE PARA SUBSTITUIR</span>
+                    </span>
+                  ) : (
+                    <>
+                      Arraste e solte a imagem aqui
+                      <span className="dropzone-link">OU CLIQUE PARA SELECIONAR</span>
+                    </>
+                  )}
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    name="foto"
+                    accept="image/jpeg,image/png,image/jpg"
+                    style={{ display: 'none' }}
+                    onChange={e => setFotoName(e.target.files?.[0]?.name ?? null)}
+                  />
                 </div>
               </div>
 
@@ -771,8 +821,6 @@ export function Projects() {
                     </div>
                   );
                 })}
-
-                {/* ── Novas etapas (ainda não salvas) ── */}
                 {steps.map(step => (
                   <div key={step.key} className="step-block step-block--new">
                     <div className="step-header" onClick={() => setExpandedStep(k => k === step.key ? null : step.key)}>
@@ -837,7 +885,6 @@ export function Projects() {
                 </div>
               </div>
 
-              {/* ── Equipe ──────────────────────────────────────────────── */}
               <div>
                 <div className="team-header">
                   <span className="section-label-sm" style={{ marginBottom:0 }}>ALOCAÇÃO DE EQUIPE</span>
