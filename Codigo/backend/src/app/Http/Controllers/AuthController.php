@@ -249,7 +249,8 @@ class AuthController extends Controller
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\JsonResponse
-     */    public function updateFoto(Request $request)
+     */    
+    public function updateFoto(Request $request)
     {
         $request->validate([
             'foto' => ['required', 'image', 'max:2048'],

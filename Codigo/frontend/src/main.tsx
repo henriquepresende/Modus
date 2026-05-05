@@ -9,6 +9,9 @@ import { RegisterClient } from './features/auth/pages/RegisterClient';
 import { UpdateClient } from './features/auth/pages/UpdateClient';
 import { ResetPassword } from './features/auth/pages/ResetPassword';
 import { Profile } from './features/auth/pages/Profile';
+import { Tasks } from './features/auth/pages/TasksPage'; //tasks em desenvolvimento
+import { Projects } from './features/auth/pages/projects';
+import { Team } from './features/auth/pages/team/Team';
 import PrivateRoute from './features/services/PrivateRoute'
 import App from './App';
 
@@ -49,7 +52,19 @@ const router = createBrowserRouter([
       {
         path: '/clients/:id',
         element: <UpdateClient />
-      }
+      },
+      {
+        path: '/projects/:id/tasks',
+        element: <Tasks />
+      },
+      {
+        path: '/projects',
+        element: <Projects />
+      },
+      {
+        path: '/team',
+        element: <Team />
+      },
     ]
   }
 ])

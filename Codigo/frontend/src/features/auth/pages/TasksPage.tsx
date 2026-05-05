@@ -1,0 +1,413 @@
+import '../styles/TasksPage.css';
+import { Header } from "./Header";
+import { Sidebar } from "./Sidebar";
+import { GraphGantt } from "../componentes/GraphGantt"; //grafico
+import { useCallback, useEffect, useState } from 'react';
+import { AsideTasks } from '../componentes/AsideTasks'; //barra da direita
+import { fetchProjeto, editarTarefa, cadastrarTarefa, deletarTarefa } from '../../services/tasksService';
+import type { IProject, ITask } from '../../services/interfacesTasks'; //cliente de requisição
+import { TaskModal } from '../componentes/TaskModal'; //editar e cadastrar
+import { useNavigate, useParams } from 'react-router-dom';
+import { ModalWarning } from '../componentes/ModalWarning';
+import { Button } from '../componentes/Button';
+
+export function Tasks() {
+
+    const { id } = useParams()
+    const navigate = useNavigate()
+
+    const [etapasColapsadas, setEtapasColapsadas] = useState<Set<number>>(new Set()); //implementando
+    const [asideTaskIsOpen, setAsideTaskIsOpen] = useState(false);
+    const [editModalIsOpen, setEditModalIsOpen] = useState(false);
+    const [registerModalIsOpen, setRegisterModalIsOpen] = useState(false);
+    const [projeto, setProjeto] = useState<IProject | null>(null);
+    const [taskSelecionada, setTaskSelecionada] = useState<ITask | null>(null);
+    const [taskParaEditar, setTaskParaEditar] = useState<ITask | null>(null);
+    const [modalIsOpen, setModalIsOpen] = useState(false)
+    const [subtitle, setSubtitle] = useState('')
+    const [title, setTitle] = useState('')
+    const [loading, setLoading] = useState(true);
+    const [etapaDoTaskParaEditar, setEtapaDoTaskParaEditar] = useState<number | null>(null);
+
+
+
+    const carregarProjeto = useCallback(() => {
+        setLoading(true);
+        fetchProjeto(id)
+            .then(data => setProjeto(data))
+            .catch(err => {
+                setTitle(err.name)
+                setSubtitle(err.message)
+                setModalIsOpen(true)
+            })
+            .finally(() => setLoading(false));
+    }, [id]);
+
+    useEffect(() => {
+        carregarProjeto();
+    }, [carregarProjeto]);
+
+    function buscarTask(id: string): ITask | undefined {
+        return projeto?.etapas
+            .flatMap(e => e.tarefas)
+            .find(t => Number(t.id) === Number(id));
+    }
+
+    function toggleEtapa(etapaId: number) {
+        setEtapasColapsadas(prev => {
+            const novo = new Set(prev);
+            novo.has(etapaId) ? novo.delete(etapaId) : novo.add(etapaId);
+            return novo;
+        });
+    }
+
+    /*
+    // Atualiza a task no estado local
+    function atualizarTaskLocal(tarefaAtualizada: Partial<ITask>) {
+        setProjeto(prev => {
+            if (!prev) return prev;
+            return {
+                ...prev,
+                etapas: prev.etapas.map(etapa => ({
+                    ...etapa,
+                    tarefas: etapa.tarefas.map(t =>
+                        t.id === tarefaAtualizada.id
+                            ? { ...t, ...tarefaAtualizada } // merge — mantém o que não veio
+                            : t
+                    ),
+                })),
+            };
+        });
+    }
+    
+    async function handleDateChange(ganttTask: any, start: Date, end: Date) {
+        try {
+            const tarefaAtualizada = await editarTarefa(ganttTask.id, { start, end });
+            atualizarTaskLocal(tarefaAtualizada);
+        } catch (err) {
+            console.error('Erro ao atualizar datas:', err); //trocar pelo modal certo
+        }
+    }
+    */
+
+    function retornarStatus(status: string): string {
+        switch (status) {
+            case "em_andamento":
+                return "Em andamento"
+                break
+            case "concluido":
+                return "Concluído"
+                break
+            case "cancelado":
+                return "Cancelado"
+                break;
+            case "atrasado":
+                return "Atrasado"
+                break;
+            default:
+                return ""
+        }
+    }
+
+    async function handleDelete(tarefaId: number, etapaId: number) {
+        setLoading(true);
+        console.log(tarefaId)
+        console.log(etapaId)
+
+        try {
+            await deletarTarefa(etapaId, tarefaId);
+            carregarProjeto();
+        } catch (err: any) {
+            setTitle(err.name);
+            setSubtitle(err.message);
+            setModalIsOpen(true);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    async function handleEdit(formData: any) {
+        console.log(formData);
+        const payload = {
+            name: formData.name,
+            status: formData.status,
+            date_end: formData.end,
+        }
+
+        const etapaId = Number(formData.etapa);
+        const taskId = Number(taskParaEditar.id)
+        setLoading(true);
+        try {
+            const tarefaAtualizada = await editarTarefa(taskId, etapaId, payload);
+            console.log("tarefa atualizada:", tarefaAtualizada);
+            carregarProjeto();
+            setEditModalIsOpen(false);
+            setTaskParaEditar(null);
+        } catch (err: any) {
+            setTitle(err.name);
+            setSubtitle(err.message);
+            setModalIsOpen(true);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    async function handleRegister(formData: any) {
+
+        const payload = {
+            name: formData.name,
+            date_start: formData.start,
+            date_end: formData.end,
+            status: formData.status,
+            is_important: formData.is_important ?? false,
+            type_id: Number(formData.tipo),
+            dependencies: formData.dependencies.map(String),
+            architects: formData.responsaveis.map(Number)
+        };
+        const etapaId = Number(formData.etapa);
+        console.log("payload: ", payload);
+        setLoading(true);
+
+        try {
+            const novaTask = await cadastrarTarefa(etapaId, payload);
+            console.log("nova taks:", novaTask)
+            carregarProjeto()
+        } catch (err: any) {
+            setTitle(err.name);
+            setSubtitle(err.message);
+            setModalIsOpen(true);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    const ganttTasks = projeto?.etapas?.flatMap(etapa => {
+        const colapsada = etapasColapsadas.has(etapa.id);
+        return [
+            {
+                id: 0,
+                name: etapa.nome,
+                start: etapa.tarefas[0]?.start ?? '',
+                end: etapa.tarefas.at(-1)?.end ?? '',
+                status: '',
+                type: [],
+                progress: 0,
+                dependencies: [],
+                custom_class: 'etapa-bar',
+                color: '#cccccc',
+            },
+            ...(colapsada ? [] : etapa.tarefas.map(t => ({
+                id: t.id,
+                name: t.name,
+                start: new Date(t.start),
+                end: new Date(t.end),
+                status: t.status,
+                important: t.important,
+                type: t.type,
+                dependencies: t.dependencies ?? [],
+                responsible: t.responsaveis ?? [],
+                progress: 0,
+                color: t.type?.[0]?.cor,
+            }))),
+        ];
+    });
+
+    if (loading) return <p>Carregando...</p>;
+
+    return (
+        <div className="app-container">
+            <Sidebar />
+            <div className="main-content">
+                <Header />
+                <main className='content-wrapper'>
+                    <div className='titulo-projeto'>
+                        <h2>Projeto {projeto?.nome}</h2>
+                    </div>
+                    <nav className='nav-graph'>
+                        <h4 className='selected'>Cronograma do projeto</h4>
+                        {/*adicionar depois um Link para a pagina de indicador*/}
+                        <h4 className='not-selected'>Indicadores do projeto</h4>
+                    </nav>
+                    <div className='container-graph'>
+
+                        <aside className="aside-graph-left">
+
+                            <div className="aside-header-spacer">
+                                <Button className='btn-save' onClick={() => setRegisterModalIsOpen(true)} >CADASTRAR</Button>
+                            </div>
+
+                            {projeto?.etapas?.flatMap(etapa => {
+                                const colapsada = etapasColapsadas.has(etapa.id);
+                                return [
+
+                                    <button
+                                        key={`etapa-${etapa.id}`}
+                                        className={`etapa-header ${!colapsada ? 'aberta' : ''}`}
+                                    >
+                                        <span className="chevron">›</span>
+                                        <span>{etapa.nome}</span>
+                                    </button>,
+
+                                    ...(!colapsada ? etapa.tarefas.map(tarefa => (
+                                        <div key={tarefa.id} className="tarefa-item">
+                                            <div
+                                                className="tarefa-bolinha"
+                                                style={{ backgroundColor: tarefa.type?.[0]?.cor ?? '#ccc' }}
+                                            />
+                                            <span>{tarefa.type[0].nome}</span>
+                                        </div>
+                                    )) : []),
+
+                                ];
+                            })}
+
+                        </aside>
+                        <GraphGantt
+                            tasks={ganttTasks}
+                            click={(task: ITask) => {
+                                const taskCompleta = projeto?.etapas
+                                    ?.flatMap(e => e.tarefas)
+                                    .find(t => Number(t.id) === Number(task.id));
+
+                                setTaskSelecionada(taskCompleta ?? null);
+                                setAsideTaskIsOpen(true)
+                            }
+                            }
+
+                            contextMenu={(task: ITask) => {
+                                console.log("TAREFA MENU:", task)
+                                const etapa = projeto?.etapas
+                                    .find(e => e.tarefas
+                                        .some(t => Number(t.id) === Number(task.id))
+                                    );
+                                const taskCompleta = projeto?.etapas
+                                    ?.flatMap(e => e.tarefas)
+                                    .find(t => Number(t.id) === Number(task.id));
+
+                                setTaskParaEditar(taskCompleta ?? null);
+                                setEtapaDoTaskParaEditar(etapa?.id ?? null);
+                                setEditModalIsOpen(true);
+                            }}
+
+                        //onDateChange={handleDateChange}
+                        />
+
+                        {/* INFO BASICA
+                            * STATUS: 
+                            * DATA DE ENTREGA:
+                            * ARQUITETOS RESPONSÁVEIS
+                            * DEPENDENCIAS
+                            * BOTAO DE VISUALIZAR ORÇAMENTOS
+                            */}
+
+                        {/* ORÇAMENTOS
+                            * DIV ORÇAMENTO 
+                            * BOTAO ADICIONAR ORÇAMENTO
+                            */}
+                        <AsideTasks
+                            nomeTask={taskSelecionada?.name ?? ''}
+                            isOpen={asideTaskIsOpen}
+                            onCancel={() => {
+                                setAsideTaskIsOpen(false);
+                                setTaskSelecionada(null);
+                            }}
+                            //GERAR INFO BASICA E ORCAMENTOS DINAMICAMENTE
+                            infoBasica={
+                                <>
+                                    {/* STATUS */}
+                                    <div className="modal-card">
+                                        <p className="modal-card-inner">Status Geral</p>
+                                        <p className="modal-card-inner">{retornarStatus(taskSelecionada?.status)}</p>
+                                    </div>
+
+                                    {/* DATA DE ENTREGA */}
+                                    <div className="modal-card">
+                                        <p className="modal-card-inner">Entrega</p>
+                                        <p className="modal-card-inner">
+                                            {taskSelecionada?.end?.toLocaleDateString('pt-BR')}
+                                        </p>
+                                    </div>
+                                </>
+                            }
+                            orcamentos={
+                                <>
+                                    <div className='modal-card'>
+                                        ORÇAMENTO 1
+                                    </div>
+                                    <div className='modal-card'>
+                                        ORÇAMENTO 1
+                                    </div>
+
+                                </>
+                            }
+                        />
+                    </div>
+                    <section className='notification-section'>
+                        <h3>Próximos Alertas e Notificações</h3>
+                        {/*AVISOS ESTATICOS*/}
+                        <div className='notification-div'>
+                            <article className='notification'>
+                                <h4>NOME DA NOTIFICAÇÃO</h4>
+                                <span>Corpo da notificação</span>
+                            </article>
+                            <article className='notification'>
+                                <h4>NOME DA NOTIFICAÇÃO</h4>
+                                <span>Corpo da notificação</span>
+                            </article>
+                            <article className='notification'>
+                                <h4>NOME DA NOTIFICAÇÃO</h4>
+                                <span>Corpo da notificação</span>
+                            </article>
+                            <article className='notification'>
+                                <h4>NOME DA NOTIFICAÇÃO</h4>
+                                <span>Corpo da notificação</span>
+                            </article>
+
+                        </div>
+                    </section>
+                </main>
+            </div>
+            {/*MODAL EDIÇÃO*/}
+            {editModalIsOpen && (
+                <div className="modal-overlay" onClick={() => { setEditModalIsOpen(false) }}>
+                    <TaskModal
+                        projeto={projeto}
+                        taskParaEditar={taskParaEditar}
+                        onSubmit={handleEdit}
+                        onCancel={() => {
+                            setEditModalIsOpen(false);
+                            setTaskParaEditar(null);
+                        }}
+                        onDelete={() => {
+                            if (taskParaEditar) handleDelete(taskParaEditar.id, etapaDoTaskParaEditar);
+                            setEditModalIsOpen(false);
+                        }}
+                    />
+                </div>
+            )}
+
+            {/*MODAL REGISTRO*/}
+            {registerModalIsOpen && (
+                <div className="modal-overlay" onClick={() => {
+                    setTaskParaEditar(null)
+                    setRegisterModalIsOpen(false)
+                }}>
+
+                    <TaskModal
+                        projeto={projeto}
+                        onSubmit={handleRegister}
+                        onCancel={() => setRegisterModalIsOpen(false)}
+                    />
+                </div>
+            )}
+
+            <ModalWarning isOpen={modalIsOpen} titulo={title} subtitulo={subtitle} onCancel={() => {
+                navigate('/projects')
+                setModalIsOpen(false)
+            }} />
+
+        </div>
+    )
+
+
+}

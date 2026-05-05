@@ -1,0 +1,101 @@
+.aside-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 90;
+}
+
+.aside-left {
+    padding: 20px 5px;
+    width: 200px;
+    z-index: 100;
+    border-bottom: 1px solid #ddd;
+    border-right: 1px solid #ddd;
+    background-color: var(--branco);
+    position: sticky;
+    top: 0;
+    right: 0;
+}
+
+.aside-header {
+    padding: 5px;
+    padding-bottom: 10px;
+    text-align: center;
+    margin-bottom: 30px;
+    border-bottom: 1px solid #ddd;
+}
+
+.aside-header h3 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.aside-header p {
+    text-align: center;
+}
+
+.aside-header a {
+    font-size: small;
+    text-align: center;
+    cursor: pointer;
+}
+
+.aside-header a:hover {
+    color: var(--azul-saturado);
+}
+
+.aside-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.aside-body .modal-card {
+    border-radius: 5px;
+    padding: 20px;
+    margin: 20px;
+    background-color: var(--cinza-fundo);
+}
+
+.modal-card-inner {
+    text-align: center;
+}
+
+.aside-body button {
+    width: 90%;
+    height: 30px;
+}
+
+.aside-left.entrando {
+    animation: slideInRight 0.2s ease-out forwards;
+}
+
+.aside-left.saindo {
+    animation: slideOutRight 0.2s ease-in forwards;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutRight {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
