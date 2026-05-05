@@ -4,17 +4,7 @@ import { Form } from './Form';
 import { Input } from './Input';
 import { Button } from './Button';
 import type { IProject, ITask, ITypeTask } from '../../services/interfacesTasks';
-
-interface IArquiteto {
-  id: string;
-  nome: string;
-}
-
-const arquitetosMock: IArquiteto[] = [
-  { id: '1', nome: 'Rodrigo M.' },
-  { id: '2', nome: 'Ana Luiza S.' },
-  { id: '3', nome: 'Carlos B.' },
-];
+import { TypeTaskModal } from './TypeTaskModal';
 
 export function TaskModal({ onSubmit, onCancel, projeto, taskParaEditar }: {
   onSubmit: (data: any) => void;
@@ -25,23 +15,34 @@ export function TaskModal({ onSubmit, onCancel, projeto, taskParaEditar }: {
   const isEditing = !!taskParaEditar;
 
   const todasTasks = projeto?.etapas
-    .flatMap(e => e.tarefas)
+    ?.flatMap(e => e.tarefas)
     .filter(t => t.id !== taskParaEditar?.id) ?? [];
 
   const [depsSelecionadas, setDepsSelecionadas] = useState<string[]>(
     taskParaEditar?.dependencies ?? []
   );
   const [respSelecionados, setRespSelecionados] = useState<string[]>([]);
+  const [showCreateType, setShowCreateType] = useState(false);
 
-  function toggleDep(id: string) {
+  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    if (e.target.value === "NEW_TYPE_TRIGGER") {
+      setShowCreateType(true);
+      // Reseta o select para não ficar travado na opção de trigger
+      e.target.value = "";
+    }
+  };
+
+  function toggleDep(id: number) {
+    const idString = String(id)
     setDepsSelecionadas(prev =>
-      prev.includes(id) ? prev.filter(d => d !== id) : [...prev, id]
+      prev.includes(idString) ? prev.filter(d => d !== idString) : [...prev, idString]
     );
   }
 
-  function toggleResp(id: string) {
+  function toggleResp(id: number) {
+    const idString = String(id)
     setRespSelecionados(prev =>
-      prev.includes(id) ? prev.filter(r => r !== id) : [...prev, id]
+      prev.includes(idString) ? prev.filter(d => d !== idString) : [...prev, idString]
     );
   }
 
@@ -61,8 +62,8 @@ export function TaskModal({ onSubmit, onCancel, projeto, taskParaEditar }: {
         id="name"
         type="text"
         placeholder="Ex: Medição in Loco"
-        required
         defaultValue={taskParaEditar?.name ?? ''}
+        required
       />
 
       <div className="form-row">
@@ -77,9 +78,20 @@ export function TaskModal({ onSubmit, onCancel, projeto, taskParaEditar }: {
           </select>
         </div>
 
-        <div className="form-group">
+        <div className="form-group position-relative">
           <label htmlFor="tipo">TIPO DA TAREFA</label>
-          <select id="tipo" name="tipo" className="form-select">
+          <select
+            id="tipo"
+            name="tipo"
+            className="form-select"
+            onChange={handleSelectChange}
+
+          >
+            <option value="">Selecione um tipo</option>
+
+            {/* Opção Especial sempre presente */}
+
+
             {Object.values(
               projeto?.etapas
                 .flatMap(e => e.tarefas)
@@ -89,11 +101,29 @@ export function TaskModal({ onSubmit, onCancel, projeto, taskParaEditar }: {
                   return acc;
                 }, {} as Record<string, ITypeTask>) ?? {}
             ).map((tipo) => (
-              <option key={(tipo as ITypeTask).id} value={(tipo as ITypeTask).id}>
-                {(tipo as ITypeTask).nome}
+              <option key={tipo.id} value={tipo.id}>
+                {tipo.nome}
               </option>
             ))}
+
+            <option value="NEW_TYPE_TRIGGER" >
+              + Criar novo tipo de tarefa
+            </option>
           </select>
+
+          {/* Aba de cadastro renderizada sobre o campo */}
+          {showCreateType && (
+            <div className="create-type-overlay">
+              <TypeTaskModal
+                onCancel={() => setShowCreateType(false)}
+                onSuccess={(novoTipo) => {
+                  // Aqui você deve atualizar a lista de tipos do seu projeto 
+                  // ou disparar um refetch dos dados do projeto
+                  setShowCreateType(false);
+                }}
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -148,7 +178,7 @@ export function TaskModal({ onSubmit, onCancel, projeto, taskParaEditar }: {
               <button
                 key={t.id}
                 type="button"
-                className={`form-chip ${depsSelecionadas.includes(t.id) ? 'active' : ''}`}
+                className={`form-chip ${depsSelecionadas.includes(String(t.id)) ? 'active' : ''}`}
                 onClick={() => toggleDep(t.id)}
               >
                 {t.name}
@@ -161,11 +191,11 @@ export function TaskModal({ onSubmit, onCancel, projeto, taskParaEditar }: {
       <div className="form-group">
         <label>RESPONSÁVEIS</label>
         <div className="form-chips-wrapper">
-          {arquitetosMock.map(arq => (
+          {projeto.arquitetos.map(arq => (
             <button
               key={arq.id}
               type="button"
-              className={`form-chip ${respSelecionados.includes(arq.id) ? 'active' : ''}`}
+              className={`form-chip ${respSelecionados.includes(String(arq.id)) ? 'active' : ''}`}
               onClick={() => toggleResp(arq.id)}
             >
               {arq.nome}
@@ -185,11 +215,11 @@ export function TaskModal({ onSubmit, onCancel, projeto, taskParaEditar }: {
       </div>
 
       <div className="button-group">
-        <Button type="button" className="btn-cancel" onClick={onCancel}>
-          CANCELAR
-        </Button>
         <Button type="submit" className="btn-save">
           {isEditing ? 'SALVAR ALTERAÇÕES' : 'CADASTRAR TAREFA'}
+        </Button>
+        <Button type="button" className="btn-cancel" onClick={onCancel}>
+          CANCELAR
         </Button>
       </div>
     </Form>

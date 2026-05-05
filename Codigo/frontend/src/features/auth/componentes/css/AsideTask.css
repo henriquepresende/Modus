@@ -59,6 +59,10 @@
     background-color: var(--cinza-fundo);
 }
 
+.modal-card-inner {
+    text-align: center;
+}
+
 .aside-body button {
     width: 90%;
     height: 30px;

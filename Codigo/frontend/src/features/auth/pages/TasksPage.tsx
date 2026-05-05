@@ -1,54 +1,56 @@
 import '../styles/TasksPage.css';
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
-import { GraphGantt } from "../componentes/GraphGantt";
+import { GraphGantt } from "../componentes/GraphGantt"; //grafico
 import { useEffect, useState } from 'react';
-import { AsideTasks } from '../componentes/AsideTasks';
+import { AsideTasks } from '../componentes/AsideTasks'; //barra da direita
 import { fetchProjeto, editarTarefa, cadastrarTarefa } from '../../services/tasksService';
-import type { IProject, ITask, ITypeTask } from '../../services/interfacesTasks';
-import { TaskModal } from '../componentes/TaskModal';
+import type { IProject, ITask } from '../../services/interfacesTasks'; //cliente de requisição
+import { TaskModal } from '../componentes/TaskModal'; //editar e cadastrar
+import { useNavigate, useParams } from 'react-router-dom';
+import { ModalWarning } from '../componentes/ModalWarning';
 
 export function Tasks() {
 
-    const [etapasColapsadas, setEtapasColapsadas] = useState<Set<string>>(new Set()); //implementando
+    const { id } = useParams()
+    const navigate = useNavigate()
+
+    const [etapasColapsadas, setEtapasColapsadas] = useState<Set<number>>(new Set()); //implementando
     const [asideTaskIsOpen, setAsideTaskIsOpen] = useState(false);
     const [editModalIsOpen, setEditModalIsOpen] = useState(false);
     const [registerModalIsOpen, setRegisterModalIsOpen] = useState(false);
     const [projeto, setProjeto] = useState<IProject | null>(null);
     const [taskSelecionada, setTaskSelecionada] = useState<ITask | null>(null);
     const [taskParaEditar, setTaskParaEditar] = useState<ITask | null>(null);
-
+    const [modalIsOpen, setModalIsOpen] = useState(false)
+    const [subtitle, setSubtitle] = useState('')
+    const [title, setTitle] = useState('')
     const [loading, setLoading] = useState(true);
 
     // Simula a requisição ao backend
     useEffect(() => {
-        fetchProjeto('1')
-            .then(data => setProjeto(data))
+        fetchProjeto(id)
+            .then(data => { setProjeto(data) })
+            .catch(err => {
+                setTitle(err.name)
+                setSubtitle(err.message)
+                setModalIsOpen(true)
+            })
             .finally(() => setLoading(false));
     }, []);
 
     function buscarTask(id: string): ITask | undefined {
         return projeto?.etapas
             .flatMap(e => e.tarefas)
-            .find(t => t.id === id);
+            .find(t => Number(t.id) === Number(id));
     }
 
-    function toggleEtapa(etapaId: string) {
+    function toggleEtapa(etapaId: number) {
         setEtapasColapsadas(prev => {
             const novo = new Set(prev);
             novo.has(etapaId) ? novo.delete(etapaId) : novo.add(etapaId);
             return novo;
         });
-    }
-
-    function progressoPorStatus(status?: string): number {
-        /*
-        switch (status) {
-            case 'Concluído': return 100;
-            default: return 0;
-        } 
-        */
-        return 0
     }
 
     // Atualiza a task no estado local
@@ -76,6 +78,25 @@ export function Tasks() {
         }
     }
 
+    function retornarStatus(status: string): string {
+        switch (status) {
+            case "em_andamento":
+                return "Em andamento"
+                break
+            case "concluido":
+                return "Concluído"
+                break
+            case "cancelado":
+                return "Cancelado"
+                break;
+            case "atrasado":
+                return "Atrasado"
+                break;
+            default:
+                return ""
+        }
+    }
+
     const tasksVisiveis = projeto?.etapas
         .filter(etapa => !etapasColapsadas.has(etapa.id))
         .flatMap(etapa =>
@@ -89,12 +110,14 @@ export function Tasks() {
                 type: t.type,
                 dependencies: t.dependencies ?? [],
                 responsible: t.responsaveis ?? [],
-                progress: progressoPorStatus(t.status),
+                progress: 0,
                 color: t.type?.[0]?.cor,
             }))
         ) ?? [];
 
     async function handleEdit(formData: any) {
+        console.log(formData)
+        /*
         try {
             const tarefaAtualizada = await editarTarefa(taskParaEditar!.id, {
                 name: formData.name,
@@ -123,9 +146,12 @@ export function Tasks() {
         } catch (err) {
             console.error('Erro ao editar:', err);
         }
+        */
     }
 
-    async function handleRegister(formData: any) {
+    async function handleRegister(formData: any) {7
+        console.log(formData)
+        /*
         try {
             const novaTarefa = await cadastrarTarefa(formData.etapa, {
                 name: formData.name,
@@ -153,6 +179,7 @@ export function Tasks() {
         } catch (err) {
             console.error('Erro ao cadastrar:', err);
         }
+        */
     }
 
     if (loading) return <p>Carregando...</p>;
@@ -164,7 +191,7 @@ export function Tasks() {
                 <Header />
                 <main className='content-wrapper'>
                     <div className='titulo-projeto'>
-                        <h2>{projeto.nome}</h2>
+                        <h2>Projeto {projeto?.nome}</h2>
                     </div>
                     <nav className='nav-graph'>
                         <h4 className='selected'>Cronograma do projeto</h4>
@@ -207,8 +234,8 @@ export function Tasks() {
                             tasks={tasksVisiveis}
                             click={(task: ITask) => {
                                 const taskCompleta = projeto?.etapas
-                                    .flatMap(e => e.tarefas)
-                                    .find(t => t.id === task.id);
+                                    ?.flatMap(e => e.tarefas)
+                                    .find(t => Number(t.id) === Number(task.id));
 
                                 setTaskSelecionada(taskCompleta ?? null);
                                 setAsideTaskIsOpen(true)
@@ -217,12 +244,11 @@ export function Tasks() {
 
                             contextMenu={(task: ITask) => {
                                 const taskCompleta = projeto?.etapas
-                                    .flatMap(e => e.tarefas)
-                                    .find(t => t.id === task.id);
+                                    ?.flatMap(e => e.tarefas)
+                                    .find(t => Number(t.id) === Number(task.id));
 
-                                setTaskParaEditar(taskCompleta ?? null);
+                                setTaskParaEditar(taskCompleta);
                                 setEditModalIsOpen(true);
-                                console.log(taskCompleta)
                             }}
 
                             onDateChange={handleDateChange}
@@ -252,14 +278,14 @@ export function Tasks() {
                                 <>
                                     {/* STATUS */}
                                     <div className="modal-card">
-                                        <p className="modal-card-label">Status Geral</p>
-                                        <p className="modal-card-value">{taskSelecionada?.status}</p>
+                                        <p className="modal-card-inner">Status Geral</p>
+                                        <p className="modal-card-inner">{retornarStatus(taskSelecionada?.status)}</p>
                                     </div>
 
                                     {/* DATA DE ENTREGA */}
                                     <div className="modal-card">
-                                        <p className="modal-card-label">Entrega</p>
-                                        <p className="modal-card-value">
+                                        <p className="modal-card-inner">Entrega</p>
+                                        <p className="modal-card-inner">
                                             {taskSelecionada?.end?.toLocaleDateString('pt-BR')}
                                         </p>
                                     </div>
@@ -305,7 +331,7 @@ export function Tasks() {
             </div>
             {/*MODAL EDIÇÃO*/}
             {editModalIsOpen && (
-                <div className="modal-overlay" onClick={() => setEditModalIsOpen(false)}>
+                <div className="modal-overlay" onClick={() => { setEditModalIsOpen(false) }}>
                     <TaskModal
                         projeto={projeto}
                         taskParaEditar={taskParaEditar}
@@ -328,6 +354,11 @@ export function Tasks() {
                     />
                 </div>
             )}
+
+            <ModalWarning isOpen={modalIsOpen} titulo={title} subtitulo={subtitle} onCancel={() => {
+                navigate('/projects')
+                setModalIsOpen(false)
+            }} />
 
         </div>
     )
