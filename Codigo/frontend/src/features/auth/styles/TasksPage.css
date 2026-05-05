@@ -109,7 +109,6 @@
 }
 
 /*ASIDE LEFT STYLE*/
-/* ─── Aside esquerda (etapas) ─────────────────────────── */
 .aside-graph-left {
     flex: 0 0 220px;
     display: flex;
@@ -118,10 +117,10 @@
     border-right: 1px solid #e0e0e0;
 }
 
-/* ─── Espaço que alinha com o header do Gantt ─────────── */
 .aside-header-spacer {
+    align-items: center;
+
     height: 85px;
-    /* upper(45) + lower(30) + gap(10) */
     min-height: 85px;
     flex-shrink: 0;
     border-bottom: 1px solid #e0e0e0;
@@ -131,6 +130,13 @@
     padding: 8px 12px;
     box-sizing: border-box;
 }
+
+.aside-header-spacer button {
+    height: 100%;
+    width: 100%;
+
+}
+
 
 /* ─── Etapa ───────────────────────────────────────────── */
 .etapa-group {
@@ -206,4 +212,15 @@
     height: 10px;
     border-radius: 50%;
     flex-shrink: 0;
+}
+
+/* esconde o texto que sai da barra */
+.bar {
+    overflow: hidden !important;
+    text-overflow: ellipsis;
+}
+
+/* limita o texto ao tamanho da barra */
+.gantt .bar-wrapper .bar-label {
+    clip-path: inset(0);
 }

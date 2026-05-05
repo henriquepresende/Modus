@@ -54,7 +54,7 @@ const router = createBrowserRouter([
         element: <UpdateClient />
       },
       {
-        path: '/projects/tasks/:id',
+        path: '/projects/:id/tasks',
         element: <Tasks />
       },
       {

@@ -1,17 +1,21 @@
 import './css/TaskModal.css'
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Form } from './Form';
 import { Input } from './Input';
 import { Button } from './Button';
 import type { IProject, ITask, ITypeTask } from '../../services/interfacesTasks';
 import { TypeTaskModal } from './TypeTaskModal';
+import { fetchTypesTasks } from '../../services/tasksService';
+import { ModalWarning } from './ModalWarning';
 
-export function TaskModal({ onSubmit, onCancel, projeto, taskParaEditar }: {
+export function TaskModal({ onSubmit, onCancel, onDelete, projeto, taskParaEditar }: {
   onSubmit: (data: any) => void;
   onCancel: () => void;
+  onDelete?: () => void;
   projeto: IProject | null;
   taskParaEditar?: ITask | null;
 }) {
+  const [allTypesTasks, setAllTypesTasks] = useState<ITypeTask[]>([])
   const isEditing = !!taskParaEditar;
 
   const todasTasks = projeto?.etapas
@@ -23,6 +27,9 @@ export function TaskModal({ onSubmit, onCancel, projeto, taskParaEditar }: {
   );
   const [respSelecionados, setRespSelecionados] = useState<string[]>([]);
   const [showCreateType, setShowCreateType] = useState(false);
+  const [modalIsOpen, setModalIsOpen] = useState(false)
+  const [subtitle, setSubtitle] = useState('')
+  const [title, setTitle] = useState('')
 
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     if (e.target.value === "NEW_TYPE_TRIGGER") {
@@ -45,6 +52,15 @@ export function TaskModal({ onSubmit, onCancel, projeto, taskParaEditar }: {
       prev.includes(idString) ? prev.filter(d => d !== idString) : [...prev, idString]
     );
   }
+
+  useEffect(() => {
+    fetchTypesTasks().then(setAllTypesTasks).catch(err => {
+      setTitle(err.name)
+      setSubtitle(err.message)
+      setModalIsOpen(true)
+    })
+
+  }, []);
 
   return (
     <Form
@@ -91,23 +107,14 @@ export function TaskModal({ onSubmit, onCancel, projeto, taskParaEditar }: {
 
             {/* Opção Especial sempre presente */}
 
-
-            {Object.values(
-              projeto?.etapas
-                .flatMap(e => e.tarefas)
-                .flatMap(t => t.type)
-                .reduce((acc, tipo) => {
-                  acc[tipo.id] = tipo;
-                  return acc;
-                }, {} as Record<string, ITypeTask>) ?? {}
-            ).map((tipo) => (
+            {allTypesTasks.map((tipo) => (
               <option key={tipo.id} value={tipo.id}>
                 {tipo.nome}
               </option>
             ))}
 
             <option value="NEW_TYPE_TRIGGER" >
-              + Criar novo tipo de tarefa
+              +Criar novo tipo de tarefa
             </option>
           </select>
 
@@ -116,11 +123,7 @@ export function TaskModal({ onSubmit, onCancel, projeto, taskParaEditar }: {
             <div className="create-type-overlay">
               <TypeTaskModal
                 onCancel={() => setShowCreateType(false)}
-                onSuccess={(novoTipo) => {
-                  // Aqui você deve atualizar a lista de tipos do seu projeto 
-                  // ou disparar um refetch dos dados do projeto
-                  setShowCreateType(false);
-                }}
+                onSuccess={() => setShowCreateType(false)}
               />
             </div>
           )}
@@ -148,10 +151,10 @@ export function TaskModal({ onSubmit, onCancel, projeto, taskParaEditar }: {
         <div className="form-group">
           <label htmlFor="status">STATUS ATUAL</label>
           <select id="status" name="status" className="form-select" defaultValue={taskParaEditar?.status ?? 'Em Progresso'}>
-            <option>Em Progresso</option>
-            <option>Concluído</option>
-            <option>Aguardando</option>
-            <option>Atrasado</option>
+            <option value={'em_andamento'}>Em andamento</option>
+            <option value={'concluido'}>Concluído</option>
+            <option value={'cancelado'}>Cancelado</option>
+            <option value={'atrasado'}>Atrasado</option>
           </select>
         </div>
 
@@ -218,10 +221,21 @@ export function TaskModal({ onSubmit, onCancel, projeto, taskParaEditar }: {
         <Button type="submit" className="btn-save">
           {isEditing ? 'SALVAR ALTERAÇÕES' : 'CADASTRAR TAREFA'}
         </Button>
+        
+        {isEditing && (
+          <Button type="button" className="btn-cancel" onClick={onDelete}>
+            Deletar
+          </Button>
+        )}
+        
         <Button type="button" className="btn-cancel" onClick={onCancel}>
           CANCELAR
         </Button>
       </div>
+
+      <ModalWarning isOpen={modalIsOpen} titulo={title} subtitulo={subtitle} onCancel={() => {
+        setModalIsOpen(false)
+      }} />
     </Form>
   );
 }

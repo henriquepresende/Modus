@@ -2,9 +2,8 @@ import '../../../../node_modules/frappe-gantt/dist/frappe-gantt.css';
 import './css/GraphGantt.css';
 import Gantt from 'frappe-gantt';
 import { useEffect, useRef } from 'react';
-import type { ITask } from '../../services/interfacesTasks'
 
-export function GraphGantt({ tasks, click, contextMenu, onDateChange }: { tasks: ITask[]; click: any; contextMenu: any; onDateChange?: (task: any, start: Date, end: Date) => void }) {
+export function GraphGantt({ tasks, click, contextMenu, onDateChange }: { tasks: any; click: any; contextMenu: any; onDateChange?: (task: any, start: Date, end: Date) => void }) {
 
     const ganttRef = useRef<any>(null);
 
@@ -20,9 +19,9 @@ export function GraphGantt({ tasks, click, contextMenu, onDateChange }: { tasks:
 
         ganttRef.current = new Gantt("#gantt-chart", tasks, {
             arrow_curve: 20,
-            bar_height: 30,         
-            padding: 18,              
-            upper_header_height: 45, 
+            bar_height: 30,
+            padding: 18,
+            upper_header_height: 45,
             lower_header_height: 30,
             bar_corner_radius: 0,
             container_height: altura,
@@ -32,7 +31,7 @@ export function GraphGantt({ tasks, click, contextMenu, onDateChange }: { tasks:
             on_click: click,
             on_data_change: onDateChange,
         });
-        
+
 
         // limpa o conteúdo ao desmontar o componente
         return () => {
@@ -40,6 +39,11 @@ export function GraphGantt({ tasks, click, contextMenu, onDateChange }: { tasks:
             if (container) container.innerHTML = '';
         };
     }, []);
+
+    useEffect(() => {
+        if (!ganttRef.current) return;
+        ganttRef.current.refresh(tasks);
+    }, [tasks]);
 
     function handleContextMenu(e: React.MouseEvent) {
         const barWrapper = (e.target as Element).closest('.bar-wrapper');

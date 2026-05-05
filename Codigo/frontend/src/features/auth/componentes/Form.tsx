@@ -10,6 +10,7 @@ interface FormProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Form({ children, onSubmit, titulo, subtitulo, ...props }: FormProps) {
 
     const handleSubmit = (e) => {
+        console.log('form submitted');
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
         onSubmit(Object.fromEntries(formData.entries()));

@@ -51,7 +51,12 @@ export function AsideTasks({
 
                 <section className="aside-body">
                     {verOrcamentos
-                        ? orcamentos
+                        ? (
+                            <>
+                            {orcamentos}
+                            <Button>ADICIONAR ORÇAMENTO</Button>
+                            </>
+                        )
                         : (
                             <>
                                 {infoBasica}

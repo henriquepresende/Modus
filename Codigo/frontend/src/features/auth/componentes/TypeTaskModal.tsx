@@ -30,10 +30,10 @@ export function TypeTaskModal({ onSuccess, onCancel }: CriarTipoFormProps) {
                 color
             };
 
-            await axiosIns.post('/type-task', payload)
+            await axiosIns.post('/type-tasks', payload)
 
-            setTitle('Cliente atualizado com sucesso!')
-            setSubtitle("As novas informações editadas foram salvas com sucesso")
+            setTitle('Tipo cadastrado com sucesso!')
+            setSubtitle("O tipo de tarefa foi armazenado no sistema")
             setModalIsOpen(true)
 
         } catch (err: unknown) {
@@ -43,7 +43,7 @@ export function TypeTaskModal({ onSuccess, onCancel }: CriarTipoFormProps) {
                     err.response?.data?.message ||
                     "Tente novamente daqui a um tempo";
 
-                setTitle("O cliente não pôde ser editado")
+                setTitle("O tipo não pôde ser cadasatrado")
                 setSubtitle(mensagem)
                 setModalIsOpen(true)
 
@@ -52,6 +52,8 @@ export function TypeTaskModal({ onSuccess, onCancel }: CriarTipoFormProps) {
                 setSubtitle("Tente novamente daqui a um tempo")
                 setModalIsOpen(true)
             }
+        }finally{
+            setLoading(false)
         }
     };
 
@@ -76,7 +78,10 @@ export function TypeTaskModal({ onSuccess, onCancel }: CriarTipoFormProps) {
                 <button onClick={onCancel} className="btn-cancel">Cancelar</button>
             </div>
 
-            <ModalWarning isOpen={modalIsOpen} titulo={title} subtitulo={subtitle} onCancel={() => setModalIsOpen(false)} />
+            <ModalWarning isOpen={modalIsOpen} titulo={title} subtitulo={subtitle} onCancel={() => {
+                onSuccess
+                setModalIsOpen(false)
+            }} />
 
         </div>
 

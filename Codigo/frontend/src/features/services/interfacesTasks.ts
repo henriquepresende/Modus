@@ -37,3 +37,14 @@ export interface IArquiteto {
   email: string;
   CAU: string;
 }
+
+
+const GANTT_CONFIG = {
+  bar_height: 30,
+  padding: 18,
+  upper_header_height: 45,
+  lower_header_height: 30,
+} as const;
+
+export const GANTT_ROW_HEIGHT = GANTT_CONFIG.bar_height + GANTT_CONFIG.padding;         // 48px — bate com .etapa-header e .tarefa-item
+export const GANTT_HEADER_HEIGHT = GANTT_CONFIG.upper_header_height + GANTT_CONFIG.lower_header_height + 10; // 85px — bate com .aside-header-spacer
