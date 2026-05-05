@@ -61,44 +61,11 @@ export interface Architect {
   };
 }
 
-// Etapas existentes (vindas do backend)
-export interface ExistingTask {
-  id: number;
-  name: string;
-  date_start: string;
-  date_end: string;
-  status?: string;
-}
-
-export interface ExistingStep {
-  id: number;
-  name: string;
-  tasks: ExistingTask[];
-}
-
-// Etapa (Step) — criada localmente no form antes de salvar
-export interface StepDraft {
-  key: string;       // id local temporário (uuid)
-  name: string;
-  tasks: TaskDraft[];
-}
-
-export interface TaskDraft {
-  key: string;
-  name: string;
-  date_start: string;
-  date_end: string;
-}
-
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const AVATAR_COLORS = ['#1a3a5c','#0369a1','#374151','#4f46e5','#0d9488','#7c3aed','#b45309','#065f46'];
 const getColor = (id: number) => AVATAR_COLORS[id % AVATAR_COLORS.length];
 const getInitials = (name: string) => name.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
-const uid = () => Math.random().toString(36).slice(2);
-function avatarUrl(seed: string) {
-  return `https://api.dicebear.com/7.x/thumbs/svg?seed=${encodeURIComponent(seed)}&backgroundColor=0369a1,4f46e5,0d9488,7c3aed&backgroundType=gradientLinear&shapeColor=ffffff`;
-}
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -112,17 +79,6 @@ const IcoTrash = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
     <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
-  </svg>
-);
-const IcoChevron = ({ open }: { open: boolean }) => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-    style={{ transform: open ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}>
-    <polyline points="9 18 15 12 9 6"/>
-  </svg>
-);
-const IcoPlus = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
   </svg>
 );
 
@@ -159,6 +115,7 @@ export function Projects() {
   const [currentPage,    setCurrentPage]    = useState(1);
   const [isMock,         setIsMock]         = useState(false);
   const navigate = useNavigate();
+
   // delete confirm
   const [modalIsOpen,    setModalIsOpen]    = useState(false);
   const [selectedId,     setSelectedId]     = useState<number | null>(null);
@@ -178,18 +135,6 @@ export function Projects() {
 
   // form state — team
   const [selectedTeam, setSelectedTeam] = useState<number[]>([]);
-
-  // etapas existentes do backend (somente no edit)
-  const [existingSteps,  setExistingSteps]  = useState<ExistingStep[]>([]);
-  const [loadingSteps,   setLoadingSteps]   = useState(false);
-
-  // form state — steps/tasks drafts (novas etapas a criar)
-  const [steps, setSteps] = useState<StepDraft[]>([]);
-  const [newStepName, setNewStepName] = useState('');
-  const [expandedStep, setExpandedStep] = useState<string | null>(null);
-  const [newTaskName,  setNewTaskName]  = useState('');
-  const [newTaskStart, setNewTaskStart] = useState('');
-  const [newTaskEnd,   setNewTaskEnd]   = useState('');
 
   const fileRef = useRef<HTMLInputElement>(null);
   const [fotoName, setFotoName] = useState<string | null>(null);
@@ -226,63 +171,16 @@ export function Projects() {
     setEditingProject(null);
     setAddr({ logradouro:'', numero:'', complemento:'', bairro:'', cidade:'', estado:'', cep:'' });
     setSelectedTeam([]);
-    setExistingSteps([]);
-    setSteps([]);
-    setNewStepName('');
-    setExpandedStep(null);
     setFotoName(null);
     setShowModal(true);
   }
 
-  async function openEdit(p: Project) {
-    // resetar estado antes de abrir
+  function openEdit(p: Project) {
     setEditingProject(p);
     setAddr(p.address ?? { logradouro:'', numero:'', complemento:'', bairro:'', cidade:'', estado:'', cep:'' });
     setSelectedTeam(p.architects?.map(a => a.id) ?? []);
-    setSteps([]);
-    setNewStepName('');
-    setExpandedStep(null);
-    setExistingSteps([]);
     setFotoName(null);
-    setLoadingSteps(true);
     setShowModal(true);
-
-    // buscar etapas do projeto no backend
-    try {
-      const h = { Authorization: `Bearer ${localStorage.getItem('token')}` };
-
-      const sr = await fetch(`${API_BASE_URL}/projects/${p.id}/steps`, { headers: h });
-      if (!sr.ok) {
-        console.warn('[Steps] falhou:', sr.status, await sr.text());
-        return;
-      }
-      const sd = await sr.json();
-      const rawSteps: Array<{ id: number; name: string }> = sd.steps || [];
-
-      if (rawSteps.length === 0) {
-        setExistingSteps([]);
-        return;
-      }
-
-      // buscar tarefas de cada etapa em paralelo
-      const stepsWithTasks: ExistingStep[] = await Promise.all(
-        rawSteps.map(async (step) => {
-          try {
-            const tr = await fetch(`${API_BASE_URL}/steps/${step.id}/tasks`, { headers: h });
-            const td = tr.ok ? await tr.json() : { tasks: [] };
-            return { id: step.id, name: step.name, tasks: td.tasks || [] };
-          } catch {
-            return { id: step.id, name: step.name, tasks: [] };
-          }
-        })
-      );
-      setExistingSteps(stepsWithTasks);
-    } catch (e) {
-      console.error('[Steps] erro:', e);
-      setExistingSteps([]);
-    } finally {
-      setLoadingSteps(false);
-    }
   }
 
   function closeModal() {
@@ -290,138 +188,73 @@ export function Projects() {
     setEditingProject(null);
   }
 
-  // ── Steps helpers ────────────────────────────────────────────────────────────
-  function addStep() {
-    const name = newStepName.trim();
-    if (!name) return;
-    const s: StepDraft = { key: uid(), name, tasks: [] };
-    setSteps(prev => [...prev, s]);
-    setNewStepName('');
-    setExpandedStep(s.key);
-  }
-
-  function removeStep(key: string) {
-    setSteps(prev => prev.filter(s => s.key !== key));
-    if (expandedStep === key) setExpandedStep(null);
-  }
-
-  function addTask(stepKey: string) {
-    const name = newTaskName.trim();
-    if (!name || !newTaskStart || !newTaskEnd) return;
-    const task: TaskDraft = { key: uid(), name, date_start: newTaskStart, date_end: newTaskEnd };
-    setSteps(prev => prev.map(s => s.key === stepKey ? { ...s, tasks: [...s.tasks, task] } : s));
-    setNewTaskName(''); setNewTaskStart(''); setNewTaskEnd('');
-  }
-
-  function removeTask(stepKey: string, taskKey: string) {
-    setSteps(prev => prev.map(s => s.key === stepKey ? { ...s, tasks: s.tasks.filter(t => t.key !== taskKey) } : s));
-  }
-
-  async function deleteExistingStep(stepId: number) {
-    if (!editingProject) return;
-    try {
-      await axiosIns.delete(`/projects/${editingProject.id}/steps/${stepId}`);
-      setExistingSteps(prev => prev.filter(s => s.id !== stepId));
-      if (expandedStep === `existing-${stepId}`) setExpandedStep(null);
-    } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        setWarnTitle('Erro ao excluir etapa');
-        setWarnSub(err.response?.data?.message || 'Tente novamente.');
-        setWarnOpen(true);
-      }
-    }
-  }
-
   // ── Submit ───────────────────────────────────────────────────────────────────
-async function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
-  e.preventDefault();
+  async function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
 
-  if (selectedTeam.length === 0) {
-    setWarnTitle('Atenção');
-    setWarnSub('Selecione ao menos um arquiteto.');
-    setWarnOpen(true);
-    return;
-  }
-
-  setSubmitting(true);
-
-  try {
-    const form = e.currentTarget;
-    const fd = new FormData();
-
-    // dados básicos
-    fd.append('name', (form.elements.namedItem('name') as HTMLInputElement).value);
-    fd.append('client_id', (form.elements.namedItem('client_id') as HTMLSelectElement).value);
-
-    // endereço
-    fd.append('logradouro', addr.logradouro);
-    fd.append('numero', addr.numero);
-    fd.append('complemento', addr.complemento ?? '');
-    fd.append('bairro', addr.bairro);
-    fd.append('cidade', addr.cidade);
-    fd.append('estado', addr.estado);
-    fd.append('cep', addr.cep);
-
-    // arquitetos
-    selectedTeam.forEach(id => {
-      fd.append('architects[]', String(id));
-    });
-
-    const fotoFile = fileRef.current?.files?.[0];
-    if (fotoFile) {
-      fd.append('foto', fotoFile);
+    if (selectedTeam.length === 0) {
+      setWarnTitle('Atenção');
+      setWarnSub('Selecione ao menos um arquiteto.');
+      setWarnOpen(true);
+      return;
     }
 
-    let res;
+    setSubmitting(true);
 
-    if (editingProject) {
-      fd.append('_method', 'PUT');
+    try {
+      const form = e.currentTarget;
+      const fd = new FormData();
 
-      res = await axiosIns.post(`/projects/${editingProject.id}`, fd);
-      setWarnTitle('Projeto atualizado!');
-      setWarnSub('Dados atualizados com sucesso.');
-    } else {
-      res = await axiosIns.post('/projects', fd);
-      setWarnTitle('Projeto criado!');
-      setWarnSub('Novo projeto salvo com sucesso.');
-    }
+      // dados básicos
+      fd.append('name', (form.elements.namedItem('name') as HTMLInputElement).value);
+      fd.append('client_id', (form.elements.namedItem('client_id') as HTMLSelectElement).value);
 
-    const projectId = res.data.project.id;
+      // endereço
+      fd.append('logradouro', addr.logradouro);
+      fd.append('numero', addr.numero);
+      fd.append('complemento', addr.complemento ?? '');
+      fd.append('bairro', addr.bairro);
+      fd.append('cidade', addr.cidade);
+      fd.append('estado', addr.estado);
+      fd.append('cep', addr.cep);
 
-    // criar etapas
-    for (const step of steps) {
-      const stepRes = await axiosIns.post(`/projects/${projectId}/steps`, {
-        name: step.name,
+      // arquitetos
+      selectedTeam.forEach(id => {
+        fd.append('architects[]', String(id));
       });
 
-      const stepId = stepRes.data.step.id;
-
-      for (const task of step.tasks) {
-        await axiosIns.post(`/steps/${stepId}/tasks`, {
-          name: task.name,
-          date_start: task.date_start,
-          date_end: task.date_end,
-          type_id: 1,
-        });
+      const fotoFile = fileRef.current?.files?.[0];
+      if (fotoFile) {
+        fd.append('foto', fotoFile);
       }
+
+      if (editingProject) {
+        fd.append('_method', 'PUT');
+        await axiosIns.post(`/projects/${editingProject.id}`, fd);
+        setWarnTitle('Projeto atualizado!');
+        setWarnSub('Dados atualizados com sucesso.');
+      } else {
+        await axiosIns.post('/projects', fd);
+        setWarnTitle('Projeto criado!');
+        setWarnSub('Novo projeto salvo com sucesso.');
+      }
+
+      setWarnOpen(true);
+      closeModal();
+      setTimeout(() => window.location.reload(), 1500);
+
+    } catch (err: any) {
+      setWarnTitle('Erro ao salvar');
+      setWarnSub(
+        err.response?.data?.message ||
+        JSON.stringify(err.response?.data?.errors) ||
+        'Tente novamente.'
+      );
+      setWarnOpen(true);
+    } finally {
+      setSubmitting(false);
     }
-
-    setWarnOpen(true);
-    closeModal();
-    setTimeout(() => window.location.reload(), 1500);
-
-  } catch (err: any) {
-    setWarnTitle('Erro ao salvar');
-    setWarnSub(
-      err.response?.data?.message ||
-      JSON.stringify(err.response?.data?.errors) ||
-      'Tente novamente.'
-    );
-    setWarnOpen(true);
-  } finally {
-    setSubmitting(false);
   }
-}
 
   // ── Delete ───────────────────────────────────────────────────────────────────
   async function handleDelete(id: number) {
@@ -444,16 +277,13 @@ async function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
   const filtered = useMemo(() => {
     let result = [...projects];
 
-    // filtro por texto
     const q = search.toLowerCase();
     if (q) result = result.filter(p =>
       p.name.toLowerCase().includes(q) || (p.client?.name ?? '').toLowerCase().includes(q)
     );
 
-    // filtro por cliente
     if (filterClient !== '') result = result.filter(p => p.client_id === filterClient);
 
-    // ordenação
     result.sort((a, b) => {
       if (sortOrder === 'recent') return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
       if (sortOrder === 'oldest') return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
@@ -469,7 +299,6 @@ async function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
   const pageStart  = (currentPage - 1) * PAGE_SIZE;
   const pageItems  = filtered.slice(pageStart, pageStart + PAGE_SIZE);
 
-  // ── Derived address label for card ───────────────────────────────────────────
   function cardLocation(p: Project) {
     if (p.address) return `${p.address.cidade.toUpperCase()}, ${p.address.estado.toUpperCase()}`;
     return 'SOMEWHERE';
@@ -581,7 +410,6 @@ async function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
                 <div className="card-meta">
                   <div className="avatars">
                     {(() => {
-                      // usa architects do projeto se o backend retornar, senão mostra vazio
                       const archs = project.architects ?? [];
                       const visible = archs.slice(0, 3);
                       const extra   = archs.length - visible.length;
@@ -598,7 +426,6 @@ async function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
                                 : null;
                               return (
                                 <div key={a.id} className="av" title={a.name} style={{ zIndex: visible.length - i }}>
-                                  {/* foto real se existir */}
                                   {fotoUrl && (
                                     <img
                                       src={fotoUrl}
@@ -607,7 +434,6 @@ async function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
                                       onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
                                     />
                                   )}
-                                  {/* iniciais como fallback */}
                                   <div className="av-initials" style={{ background: getColor(a.id), position: 'absolute', inset: 0, zIndex: fotoUrl ? -1 : 0 }}>
                                     {getInitials(a.name)}
                                   </div>
@@ -765,125 +591,7 @@ async function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
                 </div>
               </div>
 
-              {/* ── Etapas ──────────────────────────────────────────────── */}
-              <div>
-                <div className="form-section-title" style={{ marginBottom: 10 }}>ETAPAS DO PROJETO</div>
-
-                {/* ── Etapas existentes (backend) ── */}
-                {loadingSteps && (
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', padding: '8px 0 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span className="spinner"/> Carregando etapas...
-                  </div>
-                )}
-
-                {!loadingSteps && editingProject && existingSteps.length === 0 && steps.length === 0 && (
-                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', padding: '4px 0 10px', margin: 0 }}>
-                    Nenhuma etapa cadastrada ainda.
-                  </p>
-                )}
-
-                {existingSteps.map(step => {
-                  const eKey = `existing-${step.id}`;
-                  return (
-                    <div key={eKey} className="step-block step-block--existing">
-                      <div className="step-header" onClick={() => setExpandedStep(k => k === eKey ? null : eKey)}>
-                        <IcoChevron open={expandedStep === eKey}/>
-                        <span className="step-name">{step.name}</span>
-                        <span className="step-badge-existing">salvo</span>
-                        <span className="step-task-count">{step.tasks.length} tarefa{step.tasks.length !== 1 ? 's' : ''}</span>
-                        <button
-                          type="button"
-                          className="step-remove-btn"
-                          title="Excluir etapa"
-                          onClick={e => { e.stopPropagation(); deleteExistingStep(step.id); }}
-                        >×</button>
-                      </div>
-
-                      {expandedStep === eKey && (
-                        <div className="step-body">
-                          {step.tasks.length === 0 ? (
-                            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0 }}>Nenhuma tarefa cadastrada.</p>
-                          ) : (
-                            <div className="task-list">
-                              {step.tasks.map(task => (
-                                <div key={task.id} className="task-item">
-                                  <span className="task-dot"/>
-                                  <span className="task-name">{task.name}</span>
-                                  <span className="task-dates">{task.date_start} → {task.date_end}</span>
-                                  {task.status && <span className={`task-status task-status--${task.status}`}>{task.status.replace('_',' ')}</span>}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-                {steps.map(step => (
-                  <div key={step.key} className="step-block step-block--new">
-                    <div className="step-header" onClick={() => setExpandedStep(k => k === step.key ? null : step.key)}>
-                      <IcoChevron open={expandedStep === step.key}/>
-                      <span className="step-name">{step.name}</span>
-                      <span className="step-badge-new">nova</span>
-                      <span className="step-task-count">{step.tasks.length} tarefa{step.tasks.length !== 1 ? 's' : ''}</span>
-                      <button type="button" className="step-remove-btn" onClick={e => { e.stopPropagation(); removeStep(step.key); }}>×</button>
-                    </div>
-
-                    {expandedStep === step.key && (
-                      <div className="step-body">
-                        {step.tasks.length > 0 && (
-                          <div className="task-list">
-                            {step.tasks.map(task => (
-                              <div key={task.key} className="task-item">
-                                <span className="task-dot"/>
-                                <span className="task-name">{task.name}</span>
-                                <span className="task-dates">{task.date_start} → {task.date_end}</span>
-                                <button type="button" className="task-remove" onClick={() => removeTask(step.key, task.key)}>×</button>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        <div className="add-task-form">
-                          <input
-                            className="form-input"
-                            placeholder="Nome da tarefa"
-                            value={newTaskName}
-                            onChange={e => setNewTaskName(e.target.value)}
-                          />
-                          <div className="row-two" style={{ marginTop: 6 }}>
-                            <div className="form-group">
-                              <label className="form-label">INÍCIO</label>
-                              <input type="date" className="form-input" value={newTaskStart} onChange={e => setNewTaskStart(e.target.value)}/>
-                            </div>
-                            <div className="form-group">
-                              <label className="form-label">FIM</label>
-                              <input type="date" className="form-input" value={newTaskEnd} onChange={e => setNewTaskEnd(e.target.value)}/>
-                            </div>
-                          </div>
-                          <button type="button" className="btn-add-task" onClick={() => addTask(step.key)}>
-                            <IcoPlus/> Adicionar tarefa
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ))}
-
-                {/* Add step row */}
-                <div className="steps-row" style={{ marginTop: (existingSteps.length + steps.length) > 0 ? 10 : 0 }}>
-                  <input
-                    className="form-input"
-                    placeholder="Nome da nova etapa..."
-                    value={newStepName}
-                    onChange={e => setNewStepName(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addStep(); } }}
-                  />
-                  <button type="button" className="steps-add-btn" onClick={addStep}>+</button>
-                </div>
-              </div>
-
+              {/* ── Equipe ──────────────────────────────────────────────── */}
               <div>
                 <div className="team-header">
                   <span className="section-label-sm" style={{ marginBottom:0 }}>ALOCAÇÃO DE EQUIPE</span>
