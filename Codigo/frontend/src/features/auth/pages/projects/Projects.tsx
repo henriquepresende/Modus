@@ -96,7 +96,6 @@ const AVATAR_COLORS = ['#1a3a5c','#0369a1','#374151','#4f46e5','#0d9488','#7c3ae
 const getColor = (id: number) => AVATAR_COLORS[id % AVATAR_COLORS.length];
 const getInitials = (name: string) => name.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
 const uid = () => Math.random().toString(36).slice(2);
-const navigate = useNavigate();
 function avatarUrl(seed: string) {
   return `https://api.dicebear.com/7.x/thumbs/svg?seed=${encodeURIComponent(seed)}&backgroundColor=0369a1,4f46e5,0d9488,7c3aed&backgroundType=gradientLinear&shapeColor=ffffff`;
 }
@@ -159,7 +158,7 @@ export function Projects() {
   const [showFilters,    setShowFilters]    = useState(false);
   const [currentPage,    setCurrentPage]    = useState(1);
   const [isMock,         setIsMock]         = useState(false);
-
+  const navigate = useNavigate();
   // delete confirm
   const [modalIsOpen,    setModalIsOpen]    = useState(false);
   const [selectedId,     setSelectedId]     = useState<number | null>(null);
