@@ -16,11 +16,11 @@ class ProjectContoller extends Controller
      */
     public function index()
     {
-        $projetos = Project::with(['client', 'address'])->get();
+        $projetos = Project::with(['client', 'address', 'architects.user'])->get();
 
         return response()->json([
             'message' => 'Lista de projetos.',
-            'clients' => $projetos,
+            'projects' => $projetos,
         ]);
     }
 
