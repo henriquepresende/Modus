@@ -1,13 +1,18 @@
 import '../styles/Sidebar.css';
 import { LayoutDashboard, Users, PencilRuler, Settings, LogOut } from 'lucide-react';
 import { API_BASE_URL } from '../../../config/api.config';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { ModalConfirm } from '../componentes/ModalConfirm';
 
 export function Sidebar() {
     const navigate = useNavigate();
+    const location = useLocation();
     const [modalIsOpen, setModalIsOpen] = useState(false);
+
+    const path = location.pathname;
+    const isPainel = path === '/';
+    const isClientes = path.startsWith('/clients');
 
     async function handleLogout() {
         
@@ -34,15 +39,27 @@ export function Sidebar() {
         <aside className="sidebar">
             <div className='logo'>MODUS</div>
             <nav className='menu-items'>
-                <div className='menu-item active'>
-                    <div className='icon active-icon'>
-                        <LayoutDashboard size={20} color='#ffffff' />
+                <div
+                    className={`menu-item${isPainel ? ' active' : ''}`}
+                    onClick={() => navigate('/')}
+                    onKeyDown={(e) => e.key === 'Enter' && navigate('/')}
+                    role="button"
+                    tabIndex={0}
+                >
+                    <div className={`icon${isPainel ? ' active-icon' : ''}`}>
+                        <LayoutDashboard size={20} color={isPainel ? '#ffffff' : '#666666'} />
                     </div>
                     Painel
                 </div>
-                <div className='menu-item'>
-                    <div className='icon'>
-                        <Users size={20} color='#666666' />
+                <div
+                    className={`menu-item${isClientes ? ' active' : ''}`}
+                    onClick={() => navigate('/clients')}
+                    onKeyDown={(e) => e.key === 'Enter' && navigate('/clients')}
+                    role="button"
+                    tabIndex={0}
+                >
+                    <div className={`icon${isClientes ? ' active-icon' : ''}`}>
+                        <Users size={20} color={isClientes ? '#ffffff' : '#666666'} />
                     </div>
                     Clientes
                 </div>

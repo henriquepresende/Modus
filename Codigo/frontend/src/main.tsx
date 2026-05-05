@@ -10,7 +10,7 @@ import { UpdateClient } from './features/auth/pages/UpdateClient';
 import { ResetPassword } from './features/auth/pages/ResetPassword';
 import { Profile } from './features/auth/pages/Profile';
 import PrivateRoute from './features/services/PrivateRoute'
-import App from './App';
+import { Dashboard } from './features/auth/pages/Dashboard';
 
 //gambiarra para tornar as rotas privadas
 //criar um token invalido permite o acesso
@@ -32,7 +32,7 @@ const router = createBrowserRouter([
     children: [
       {
         path: "/",
-        element: <App />,
+        element: <Dashboard />,
       },
       {
         path: "/profile",

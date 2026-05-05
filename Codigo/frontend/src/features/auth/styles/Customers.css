@@ -21,6 +21,7 @@
   --dot-blue: #2563eb;
   --dot-orange: #ea580c;
   --dot-green: #16a34a;
+  --dot-violet: #7c3aed;
 
   --sidebar-width: 200px;
   --topbar-height: 60px;
@@ -414,6 +415,7 @@
 .dot-blue   { background: var(--dot-blue); }
 .dot-orange { background: var(--dot-orange); }
 .dot-green  { background: var(--dot-green); }
+.dot-violet { background: var(--dot-violet); }
 
 /* ─── Action buttons ─────────────────────────────────────────────────────── */
 .actions-cell {

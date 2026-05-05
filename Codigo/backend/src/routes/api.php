@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\TaskController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -35,4 +36,5 @@ Route::middleware('auth:sanctum')->group(function ($router) {
     $router->apiResource('users', UserController::class);
     $router->apiResource('clients', ClientController::class);
     $router->post('clients/{client}/foto', [ClientController::class, 'updateFoto']);
+    $router->get('tasks', [TaskController::class, 'index'])->name('tasks.index');
 });
