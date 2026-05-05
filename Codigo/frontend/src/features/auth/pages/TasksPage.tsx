@@ -111,6 +111,9 @@ export function Tasks() {
 
     async function handleDelete(tarefaId: number, etapaId: number) {
         setLoading(true);
+        console.log(tarefaId)
+        console.log(etapaId)
+
         try {
             await deletarTarefa(tarefaId, etapaId);
             carregarProjeto();
@@ -133,7 +136,6 @@ export function Tasks() {
 
         const etapaId = Number(formData.etapa);
         const taskId = Number(taskParaEditar.id)
-        console.log("payload: ", payload);
         setLoading(true);
         try {
             const tarefaAtualizada = await editarTarefa(taskId, etapaId, payload);
@@ -273,6 +275,7 @@ export function Tasks() {
                             }
 
                             contextMenu={(task: ITask) => {
+                                console.log("TAREFA MENU:", task)
                                 const etapa = projeto?.etapas
                                     .find(e => e.tarefas
                                         .some(t => Number(t.id) === Number(task.id))
@@ -376,7 +379,7 @@ export function Tasks() {
                             setTaskParaEditar(null);
                         }}
                         onDelete={() => {
-                            if (taskParaEditar) handleDelete(taskParaEditar.id);
+                            if (taskParaEditar) handleDelete(taskParaEditar.id, etapaDoTaskParaEditar);
                             setEditModalIsOpen(false);
                         }}
                     />
