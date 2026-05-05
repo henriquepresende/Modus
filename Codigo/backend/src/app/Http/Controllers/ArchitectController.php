@@ -84,7 +84,7 @@ class ArchitectController extends Controller
             'document_cau' => ['sometimes', 'string', 'unique:architects,document_cau,' . $architect->id],
         ]);
         
-        ActionsUser::updateUser($architect->user_id, $validated);
+        ActionsUser::updateUser($architect->user, $validated);
 
         $architect->update([
             'name'     => $validated['name']     ?? $architect->name,
