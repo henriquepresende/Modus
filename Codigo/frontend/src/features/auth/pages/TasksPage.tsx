@@ -115,7 +115,7 @@ export function Tasks() {
         console.log(etapaId)
 
         try {
-            await deletarTarefa(tarefaId, etapaId);
+            await deletarTarefa(etapaId, tarefaId);
             carregarProjeto();
         } catch (err: any) {
             setTitle(err.name);
