@@ -109,7 +109,7 @@ export function Tasks() {
         }
     }
 
-    async function handleDelete(tarefaId: number, etapaId: number) {
+    async function handleDelete(etapaId: number, tarefaId: number) {
         setLoading(true);
         console.log(tarefaId)
         console.log(etapaId)
