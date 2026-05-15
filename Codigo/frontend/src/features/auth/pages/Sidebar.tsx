@@ -1,5 +1,5 @@
 import '../styles/Sidebar.css';
-import { LayoutDashboard, Users, PencilRuler, Settings, LogOut, User } from 'lucide-react';
+import { LayoutDashboard, Users, PencilRuler, Settings, LogOut, User, Mail } from 'lucide-react';
 import { API_BASE_URL } from '../../../config/api.config';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
@@ -74,6 +74,16 @@ export function Sidebar() {
                         <User size={20} color={isActive('/team') ? '#ffffff' : '#666666'} />
                     </div>
                     Equipe
+                </div>
+
+                <div 
+                    className={`menu-item ${isActive('/mailbox') ? 'active' : ''}`} 
+                    onClick={() => navigate('/mailbox')}
+                >
+                    <div className={`icon ${isActive('/mailbox') ? 'active-icon' : ''}`}>
+                        <Mail size={20} color={isActive('/mailbox') ? '#ffffff' : '#666666'} />
+                    </div>
+                    MailBox
                 </div>
 
                 <div 
