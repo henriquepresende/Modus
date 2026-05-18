@@ -1,3 +1,4 @@
+
 .login-page-shell {
   min-height: 100svh;
   display: grid;
@@ -115,6 +116,12 @@
   outline-offset: 2px;
 }
 
+.button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
 .forgot-link {
   margin-top: -2px;
   justify-self: end;
@@ -157,6 +164,12 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.erro-mensagem {
+   color: #dc2626;
+   font-size: 0.8rem; 
+   margin:0;
 }
 
 @media (max-width: 900px) {

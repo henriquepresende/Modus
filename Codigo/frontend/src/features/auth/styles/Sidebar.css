@@ -1,3 +1,4 @@
+
 .sidebar {
     width: 250px;
     background-color: #ffffff;
@@ -15,10 +16,10 @@
 }
 
 .menu-items {
-     display: flex;
-     flex: 1;
-     flex-direction: column;
-     gap: 15px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 15px;
 }
 
 .menu-item {
@@ -33,7 +34,7 @@
 }
 
 .menu-item.active {
-    background-color:#D0DCE6;
+    background-color: #D0DCE6;
     color: #275594;
     font-weight: 600;
 }
@@ -49,7 +50,7 @@
 }
 
 .icon.active-icon {
-  background-color: #275594; 
+    background-color: #275594;
 }
 
 .logout {
@@ -63,5 +64,5 @@
 }
 
 .icon.logout-icon {
-  background-color: #FFEBEE;
+    background-color: #FFEBEE;
 }

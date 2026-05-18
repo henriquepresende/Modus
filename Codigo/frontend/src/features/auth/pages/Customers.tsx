@@ -1,7 +1,9 @@
+import '../styles/Customers.css';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Sidebar } from './Sidebar';
-//import { EditClientModal } from './EditClientModal';
-import '../styles/Customers.css';
+import { Header } from './Header';
+import { useNavigate } from 'react-router-dom';
+import { ModalConfirm } from '../componentes/ModalConfirm';
 import { API_BASE_URL } from '../../../config/api.config';
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -30,19 +32,6 @@ export interface Client {
   projectStatus?: 'EM PROJETO' | 'EM OBRA' | 'FINALIZADO';
 }
 
-// ─── Mock data ────────────────────────────────────────────────────────────────
-
-const MOCK_CLIENTS: Client[] = [
-  { id: 1, user_id: 1, name: 'Jonas Marcos',    email: 'jonas@modus.com',    document: '111.111.111-11', phone: '31991111111', created_at: '', updated_at: '', deleted_at: null, projectType: 'RESIDENCIAL', projectName: 'Projeto casa de luxo',    projectStatus: 'EM PROJETO', user: { id: 1, name: 'Jonas Marcos',    email: 'jonas@modus.com',    status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-  { id: 2, user_id: 2, name: 'Marcos Oliveira', email: 'marcos@modus.com',   document: '222.222.222-22', phone: '31992222222', created_at: '', updated_at: '', deleted_at: null, projectType: 'COMERCIAL',   projectName: 'Projeto casa de luxo',    projectStatus: 'EM OBRA',    user: { id: 2, name: 'Marcos Oliveira', email: 'marcos@modus.com',   status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-  { id: 3, user_id: 3, name: 'João Silva',      email: 'joao@modus.com',     document: '333.333.333-33', phone: '31993333333', created_at: '', updated_at: '', deleted_at: null, projectType: 'RESIDENCIAL', projectName: 'Projeto casa',            projectStatus: 'FINALIZADO', user: { id: 3, name: 'João Silva',      email: 'joao@modus.com',     status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-  { id: 4, user_id: 4, name: 'Oliver Coutinho', email: 'oliver@modus.com',   document: '444.444.444-44', phone: '31994444444', created_at: '', updated_at: '', deleted_at: null, projectType: 'COMERCIAL',   projectName: 'Projeto prédio de luxo',  projectStatus: 'EM PROJETO', user: { id: 4, name: 'Oliver Coutinho', email: 'oliver@modus.com',   status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-  { id: 5, user_id: 5, name: 'Matheus Souza',   email: 'matheus@modus.com',  document: '555.555.555-55', phone: '31995555555', created_at: '', updated_at: '', deleted_at: null, projectType: 'RESIDENCIAL', projectName: 'Projeto condomínio',      projectStatus: 'EM OBRA',    user: { id: 5, name: 'Matheus Souza',   email: 'matheus@modus.com',  status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-  { id: 6, user_id: 6, name: 'Fernanda Lima',   email: 'fernanda@modus.com', document: '666.666.666-66', phone: '31996666666', created_at: '', updated_at: '', deleted_at: null, projectType: 'RESIDENCIAL', projectName: 'Projeto cobertura',       projectStatus: 'EM PROJETO', user: { id: 6, name: 'Fernanda Lima',   email: 'fernanda@modus.com', status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-  { id: 7, user_id: 7, name: 'Ricardo Alves',   email: 'ricardo@modus.com',  document: '777.777.777-77', phone: '31997777777', created_at: '', updated_at: '', deleted_at: null, projectType: 'COMERCIAL',   projectName: 'Projeto galpão',          projectStatus: 'FINALIZADO', user: { id: 7, name: 'Ricardo Alves',   email: 'ricardo@modus.com',  status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-  { id: 8, user_id: 8, name: 'Camila Rocha',    email: 'camila@modus.com',   document: '888.888.888-88', phone: '31998888888', created_at: '', updated_at: '', deleted_at: null, projectType: 'RESIDENCIAL', projectName: 'Projeto villa',           projectStatus: 'EM OBRA',    user: { id: 8, name: 'Camila Rocha',    email: 'camila@modus.com',   status: true, email_verified_at: null, created_at: '', updated_at: '', deleted_at: null } },
-];
-
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const AVATAR_COLORS = [
@@ -62,10 +51,10 @@ type StatusType = 'EM PROJETO' | 'EM OBRA' | 'FINALIZADO';
 
 function getStatusInfo(status?: StatusType) {
   switch (status) {
-    case 'EM PROJETO': return { dotClass: 'dot-blue',   label: 'Em Projeto' };
-    case 'EM OBRA':    return { dotClass: 'dot-orange', label: 'Em Obra' };
-    case 'FINALIZADO': return { dotClass: 'dot-green',  label: 'Finalizado' };
-    default:           return { dotClass: 'dot-blue',   label: status ?? '—' };
+    case 'EM PROJETO': return { dotClass: 'dot-blue', label: 'Em Projeto' };
+    case 'EM OBRA': return { dotClass: 'dot-orange', label: 'Em Obra' };
+    case 'FINALIZADO': return { dotClass: 'dot-green', label: 'Finalizado' };
+    default: return { dotClass: 'dot-blue', label: status ?? '—' };
   }
 }
 
@@ -136,11 +125,12 @@ function StatCard({ iconBg, icon, label, value, badge, badgeVariant }: StatCardP
 const PAGE_SIZE = 5;
 
 export function Customers() {
-  const [clients, setClients]             = useState<Client[]>([]);
-  const [loading, setLoading]             = useState(true);
-  const [search, setSearch]               = useState('');
-  const [currentPage, setCurrentPage]     = useState(1);
-  const [editingClient, setEditingClient] = useState<Client | null>(null);
+  const [clients, setClients] = useState<Client[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [modalIsOpen, setModalIsOpen] = useState(false);
+  const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
   const [error, setError] = useState('');
   // ── Fetch ─────────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -152,14 +142,14 @@ export function Customers() {
         const res = await fetch(`${API_BASE_URL}/clients`, {
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         });
- 
+
         const data = await res.json();
- 
+
         if (!res.ok) {
           setError(data.message ?? 'Erro ao carregar clientes.');
           return;
         }
- 
+
         setClients(data.clients);
       } catch (err) {
         console.error('Erro ao carregar clientes:', err);
@@ -182,8 +172,8 @@ export function Customers() {
     );
   }, [clients, search]);
 
-  const totalPages  = Math.ceil(filtered.length / PAGE_SIZE);
-  const pageStart   = (currentPage - 1) * PAGE_SIZE;
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const pageStart = (currentPage - 1) * PAGE_SIZE;
   const pageClients = filtered.slice(pageStart, pageStart + PAGE_SIZE);
 
   function handleSearch(e: React.ChangeEvent<HTMLInputElement>) {
@@ -191,22 +181,40 @@ export function Customers() {
     setCurrentPage(1);
   }
 
-  function handleEdit(id: number) {
-    setEditingClient(clients.find((c) => c.id === id) ?? null);
-  }
+  async function handleDelete(id: number) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/clients/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+      });
 
-  function handleSave(updated: Client) {
-    setClients((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
-  }
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Erro ao excluir o cliente.');
+      }
 
-  function handleDelete(id: number) {
-    if (window.confirm('Tem certeza que deseja excluir este cliente?')) {
       setClients((prev) => prev.filter((c) => c.id !== id));
+      alert('Cliente excluído com sucesso!');
+    } catch (err: any) {
+      alert(err.message);
     }
   }
 
+  function handleEdit(id: number) {
+    navigate(`/clients/${id}`);
+  }
+
+  function openDeleteModal(id: number) {
+    setSelectedClientId(id); // Guarda o ID do cliente que queremos apagar
+    setModalIsOpen(true);    // Abre o modal
+  }
+
   function handleNewClient() {
-    alert('Abrir modal de novo cliente');
+    navigate('/clients/register');
   }
 
   function handleExport() {
@@ -215,12 +223,13 @@ export function Customers() {
       ...clients.map((c) => [c.id, c.name, c.email, c.document, c.phone].join(',')),
     ].join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
     a.href = url; a.download = 'clientes.csv'; a.click();
     URL.revokeObjectURL(url);
   }
 
+  const navigate = useNavigate();
   // ── Render ────────────────────────────────────────────────────────────────
   return (
     <div className="customers-layout">
@@ -228,24 +237,7 @@ export function Customers() {
 
       <main className="customers-main">
         {/* Topbar */}
-        <header className="customers-topbar">
-          <div className="topbar-actions">
-            <button className="topbar-icon-btn" aria-label="Notificações">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="20" height="20">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-              </svg>
-            </button>
-            <button className="topbar-icon-btn" aria-label="Ajuda">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="20" height="20">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-                <line x1="12" y1="17" x2="12.01" y2="17" />
-              </svg>
-            </button>
-            <div className="topbar-avatar">MG</div>
-          </div>
-        </header>
+        <Header />
 
         <div className="customers-content">
           {/* Page header */}
@@ -264,17 +256,17 @@ export function Customers() {
           <div className="stats-row">
             <StatCard
               iconBg="#e0f7f4"
-              icon={<svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" strokeWidth="2" width="22" height="22"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>}
+              icon={<svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" strokeWidth="2" width="22" height="22"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>}
               label="Clientes Ativos" value={124} badge="+3.2%" badgeVariant="green"
             />
             <StatCard
               iconBg="#dbeafe"
-              icon={<svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" width="22" height="22"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>}
+              icon={<svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" width="22" height="22"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" y1="8" x2="19" y2="14" /><line x1="22" y1="11" x2="16" y2="11" /></svg>}
               label="Novos Clientes/Mês" value={8} badge="+12%" badgeVariant="green"
             />
             <StatCard
               iconBg="#fef9c3"
-              icon={<svg viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2" width="22" height="22"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>}
+              icon={<svg viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2" width="22" height="22"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>}
               label="Projetos em Andamento" value={42} badge="Estável" badgeVariant="gray"
             />
           </div>
@@ -351,7 +343,7 @@ export function Customers() {
                               <button className="action-btn" title="Editar" onClick={() => handleEdit(client.id)}>
                                 <IconEdit />
                               </button>
-                              <button className="action-btn action-btn--del" title="Excluir" onClick={() => handleDelete(client.id)}>
+                              <button className="action-btn action-btn--del" title="Excluir" onClick={() => openDeleteModal(client.id)}>
                                 <IconTrash />
                               </button>
                             </div>
@@ -388,16 +380,27 @@ export function Customers() {
           </div>
         </div>
       </main>
-
-      {/* Modal de edição */}
-      {/* <EditClientModal
-        client={editingClient}
-        isOpen={editingClient !== null}
-        onClose={() => setEditingClient(null)}
-        onSave={handleSave}
-      /> */}
+      <ModalConfirm
+        isOpen={modalIsOpen}
+        onCancel={() => {
+          setModalIsOpen(false);
+          setSelectedClientId(null); // Limpa o ID ao cancelar
+        }}
+        onConfirm={() => {
+          if (selectedClientId) {
+            handleDelete(selectedClientId);
+            setModalIsOpen(false);
+          }
+        }}
+        titulo="Deseja realmente excluir este cliente?"
+      />
     </div>
   );
 }
 
 export default Customers;
+
+/*melhorar:
+*usar icones lucide-react
+*eliminar alerts e confirms
+*/

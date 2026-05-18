@@ -1,12 +1,43 @@
 import '../styles/login-page.css'
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { API_BASE_URL } from '../../../config/api.config';
 
 export function ForgetPassword() {
   const navigate = useNavigate();
-
-  const handleRecuperarSenha = (e: React.FormEvent) => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  
+  async function handleRecuperarSenha(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    navigate('/ResetPassword');
+    const formData = new FormData(e.currentTarget);
+    const email = formData.get('email') as string;
+
+    try {
+      setLoading(true);
+      setError('');
+
+      const response = await fetch(`${API_BASE_URL}/auth/forget-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.message || 'Erro ao solicitar recuperação de senha.');
+        setLoading(false);
+        return;
+      }
+
+      if (response.status === 200) {
+        navigate('/reset-password', { state: { email } });
+      }
+    } catch (error) {
+      setError('Erro ao conectar com o servidor.');
+      setLoading(false);
+    }
   };
 
   return (
@@ -36,9 +67,11 @@ export function ForgetPassword() {
                 autoComplete="email"
               />
 
-              <Link to="/LoginPage" className='forgot-link'>VOLTAR PARA LOGIN</Link>
+              <Link to="/login" className='forgot-link'>VOLTAR PARA LOGIN</Link>
 
-              <button type="submit">RECUPERAR SENHA</button>
+              <button type="submit" disabled={loading}>
+                 {loading ? 'AGUARDE...' : 'RECUPERAR SENHA'}
+              </button>
             </form>
           </div>
         </section>

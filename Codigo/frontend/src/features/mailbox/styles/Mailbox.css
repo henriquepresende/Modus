@@ -52,10 +52,6 @@
 }
 
 .write-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
     background-color: #275594;
     color: white;
     border: none;

@@ -1,16 +1,9 @@
 import './App.css';
-import { useState } from 'react';
-import { CustomerList } from './features/auth/pages/CustomerList';
-import { LoginPage } from './features/auth/pages/LoginPage';
 
 function App() {
-  const [isLoggedIn] = useState(true); // false para ver login
 
-  if (!isLoggedIn) {
-    return <LoginPage />;
-  }
+  return <h1>Homepage</h1>
 
-  return <CustomerList />;
 }
 
 export default App;
