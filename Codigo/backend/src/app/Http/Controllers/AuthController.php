@@ -203,4 +203,63 @@ class AuthController extends Controller
             'message' => 'Senha alterada com sucesso.',
         ]);
     }
+
+
+    /**
+     * Atualiza o perfil do usuário autenticado.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function updateProfile(Request $request)
+    {
+        $user = $request->user(); // usuário autenticado interceptado pelo middleware 'auth:sanctum'
+
+        $validated = $request->validate([
+            'name'  => ['sometimes', 'string', 'max:255'],
+            'email' => ['sometimes', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
+        ]);
+
+        $updatedUser = ActionsUser::updateUser($user, $validated);
+
+        // Atualiza o registro espelho conforme a role do usuário
+        $roleNames = $user->roles->pluck('name');
+
+        if ($roleNames->contains('cliente')) {
+            $user->cliente()->update([
+                'name'  => $validated['name']  ?? $user->name,
+                'email' => $validated['email'] ?? $user->email,
+            ]);
+        }
+
+        // if ($roleNames->contains('arquiteto')) {
+        //     $user->arquiteto()->update([
+        //         'name'  => $validated['name']  ?? $user->name,
+        //         'email' => $validated['email'] ?? $user->email,
+        //     ]);
+        // }
+        return response()->json([
+            'message' => 'Perfil atualizado com sucesso.',
+            'user'    => $updatedUser,
+        ]);
+    }
+
+    /**
+     * Atualiza a foto do usuário autenticado.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */    
+    public function updateFoto(Request $request)
+    {
+        $request->validate([
+            'foto' => ['required', 'image', 'max:2048'],
+        ]);
+        $user = $request->user();  // usuário autenticado interceptado pelo middleware 'auth:sanctum'
+        $updatedUser = ActionsUser::updateFoto($user, $request->file('foto'));
+        return response()->json([
+            'message' => 'Foto atualizada com sucesso.',
+            'user'    => $updatedUser,
+        ]);
+    }        
 }

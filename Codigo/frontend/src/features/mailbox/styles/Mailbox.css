@@ -1,0 +1,82 @@
+.app-container {
+    display: flex;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+}
+
+.mailbox-main-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #E8EDF5;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.mailbox-container {
+    flex: 1;
+    padding: 32px 36px 48px;
+    background-color: #E8EDF5;
+    overflow-y: auto;
+    height: 100%;
+}
+
+.mailbox-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 32px;
+    gap: 20px;
+}
+
+.mailbox-title-section {
+    flex: 1;
+}
+
+.mailbox-title {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: #1A1A2E;
+    margin: 0 0 4px 0;
+    line-height: 1.1;
+}
+
+.mailbox-subtitle {
+    font-size: 0.66rem;
+    color: #6B7280;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 500;
+    margin: 0 0 16px 0;
+}
+
+.write-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background-color: #275594;
+    color: white;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: background-color 0.3s ease;
+    white-space: nowrap;
+    margin-top: 8px;
+}
+
+.write-btn:hover {
+    background-color: #1e3f6f;
+}
+
+.emails-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}

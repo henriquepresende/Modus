@@ -1,7 +1,14 @@
 <?php
 
+use App\Http\Controllers\ArchitectController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\ProjectContoller;
+use App\Http\Controllers\StepController;
+use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TypeTaskController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -26,10 +33,49 @@ Route::prefix('auth')->name('auth.')->group(function ($router) {
         $router->post('logout', [AuthController::class, 'logout'])->name('logout');
         $router->post('reset-password', [AuthController::class, 'resetPassword'])->name('reset-password');
         $router->get('me', [AuthController::class, 'me'])->name('me');
+        $router->put('me', [AuthController::class, 'updateProfile'])->name('me.update-profile');
+        $router->post('me/foto', [AuthController::class, 'updateFoto'])->name('me.update-foto');
     });
 });
 
 Route::middleware('auth:sanctum')->group(function ($router) {
     $router->apiResource('users', UserController::class);
     $router->apiResource('clients', ClientController::class);
+    $router->apiResource('architects', ArchitectController::class);
+    $router->apiResource('projects', ProjectContoller::class);
+    $router->apiResource('type-tasks', TypeTaskController::class);
 });
+
+Route::prefix('projects')->name('project.')->middleware(['auth:sanctum'])->group(function ($router) { 
+    $router->get('{project}/steps', [StepController::class, 'index'])->name('steps.index');
+    $router->post('{project}/steps', [StepController::class, 'store'])->name('steps.store');
+    $router->get('{project}/steps/{step}', [StepController::class, 'show'])->name('steps.show');
+    $router->put('{project}/steps/{step}', [StepController::class, 'update'])->name('steps.update');
+    $router->delete('{project}/steps/{step}', [StepController::class, 'destroy'])->name('steps.destroy');
+});
+
+Route::prefix('steps')->name('step.')->middleware(['auth:sanctum'])->group(function ($router) {
+    // Rotas para tarefas relacionadas a uma etapa
+    $router->get('{step}/tasks', [TaskController::class, 'index'])->name('tasks.index');
+    $router->post('{step}/tasks', [TaskController::class, 'store'])->name('tasks.store');
+    $router->get('{step}/tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');
+    $router->put('{step}/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
+    $router->delete('{step}/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+});
+
+Route::prefix('tasks')->name('task.')->middleware(['auth:sanctum'])->group(function ($router) {
+    // Rotas para orçamentos relacionados a uma tarefa
+    $router->get('{task}/budgets', [BudgetController::class, 'index'])->name('budgets.index');
+    $router->post('{task}/budgets', [BudgetController::class, 'store'])->name('budgets.store');
+    $router->get('{task}/budgets/{budget}', [BudgetController::class, 'show'])->name('budgets.show');
+    $router->put('{task}/budgets/{budget}', [BudgetController::class, 'update'])->name('budgets.update');
+    $router->delete('{task}/budgets/{budget}', [BudgetController::class, 'destroy'])->name('budgets.destroy');
+
+    // Rotas para comentários relacionados a uma tarefa
+    $router->get('tasks/{task}/comments', [CommentController::class, 'index'])->name('comments.index');
+    $router->post('tasks/{task}/comments', [CommentController::class, 'store'])->name('comments.store');
+    $router->get('tasks/{task}/comments/{comment}', [CommentController::class, 'show'])->name('comments.show');
+    $router->put('tasks/{task}/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
+    $router->delete('tasks/{task}/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+});
+
