@@ -3,6 +3,7 @@ import { Bell, CircleHelp } from 'lucide-react';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { BASE_URL, API_BASE_URL } from '../../../config/api.config';
 import { useNavigate } from 'react-router-dom';
+import { NotificationDropdown } from '../componentes/NotificationDropdown'; // <-- 1. Importando o componente
 
 interface User {
   name: string;
@@ -12,8 +13,15 @@ interface User {
 export function Header() {
   const [user, setUser] = useState<User | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  
+  // Estados para os menus
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isNotifOpen, setIsNotifOpen] = useState(false); // <-- 2. Estado da notificação
+
+  // Refs para fechar ao clicar fora
   const menuRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null); // <-- 3. Ref da notificação
+  
   const navigate = useNavigate();
 
   const fetchMe = useCallback(async () => {
@@ -48,10 +56,16 @@ export function Header() {
     };
   }, [fetchMe]);
 
+  // 4. Aproveitando o seu hook de clique fora para fechar ambos os menus
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
+      // Fecha o menu do perfil se clicar fora dele
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuOpen(false);
+      }
+      // Fecha o dropdown de notificações se clicar fora dele
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setIsNotifOpen(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -85,11 +99,29 @@ export function Header() {
   return (
     <header className='top-header'>
       <div className='header-actions'>
-        <Bell size={22} color='#555555' className='header-icon' />
-        <CircleHelp size={22} color='#555555' className='header-icon' />
+        
+        {/* 5. Sininho embrulhado com o ref e o estado */}
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }} ref={notifRef}>
+          <Bell 
+            size={22} 
+            color='#555555' 
+            className='header-icon' 
+            style={{ cursor: 'pointer' }}
+            onClick={() => {
+              setIsNotifOpen(prev => !prev);
+              setMenuOpen(false); // Fecha o menu do avatar se abrir a notificação
+            }} 
+          />
+          {isNotifOpen && <NotificationDropdown />}
+        </div>
+
+        <CircleHelp size={22} color='#555555' className='header-icon' style={{ cursor: 'pointer' }} />
 
         <div className='avatar-wrapper' ref={menuRef}>
-          <div className='avatar' onClick={() => setMenuOpen(prev => !prev)}>
+          <div className='avatar' onClick={() => {
+            setMenuOpen(prev => !prev);
+            setIsNotifOpen(false); // Fecha a notificação se abrir o menu do avatar
+          }}>
             <img src={fotoUrl} alt={user?.name ?? 'Perfil de usuário'} />
           </div>
 
