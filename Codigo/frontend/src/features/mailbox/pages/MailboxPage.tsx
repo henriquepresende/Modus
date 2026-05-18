@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Sidebar } from '../../auth/pages/Sidebar';
 import { Header } from '../../auth/pages/Header';
 import { ClientSelector } from '../componentes/ClientSelector';
@@ -97,9 +98,9 @@ export function MailboxPage() {
                         clients={clients}
                     />
                 </div>
-                <button className="write-btn">
+                <Link to="/mailbox/write" className="write-btn">
                     + Escrever
-                </button>
+                </Link>
             </div>
 
             <div className="emails-list">

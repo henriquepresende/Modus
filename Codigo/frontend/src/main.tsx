@@ -12,7 +12,7 @@ import { Profile } from './features/auth/pages/Profile';
 import { Tasks } from './features/auth/pages/TasksPage'; //tasks em desenvolvimento
 import { Projects } from './features/auth/pages/projects';
 import { Team } from './features/auth/pages/team/Team';
-import { MailboxPage } from './features/mailbox';
+import { MailboxPage, WriteEmailPage } from './features/mailbox';
 import PrivateRoute from './features/services/PrivateRoute'
 import App from './App';
 
@@ -69,6 +69,10 @@ const router = createBrowserRouter([
       {
         path: '/mailbox',
         element: <MailboxPage />
+      },
+      {
+        path: '/mailbox/write',
+        element: <WriteEmailPage />
       },
     ]
   }
