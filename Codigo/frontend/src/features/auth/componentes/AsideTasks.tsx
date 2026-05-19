@@ -11,12 +11,14 @@ export function AsideTasks({
     onCancel,
     infoBasica,
     orcamentos,
+    status,
 }: {
     nomeTask: string;
     isOpen: boolean;
     onCancel: () => void;
     infoBasica: React.ReactNode;
     orcamentos: React.ReactNode;
+    status: React.ReactNode;
 }) {
     const [verOrcamentos, setVerOrcamentos] = useState(false);
     const [animState, setAnimState] = useState<AnimState>('fora');
@@ -44,6 +46,7 @@ export function AsideTasks({
                 <header className="aside-header">
                     <h3>{verOrcamentos ? 'Orçamentos' : 'Informações'}</h3>
                     <p>{nomeTask}</p>
+                    
                     {verOrcamentos && (
                         <a onClick={() => setVerOrcamentos(false)}>Voltar</a>
                     )}
@@ -59,6 +62,7 @@ export function AsideTasks({
                         )
                         : (
                             <>
+                                {status}
                                 {infoBasica}
                                 <Button
                                     className='btn-save'
