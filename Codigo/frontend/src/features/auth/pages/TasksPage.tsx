@@ -1,4 +1,5 @@
 import '../styles/TasksPage.css';
+import { Check } from 'lucide-react';
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
 import { GraphGantt } from "../componentes/GraphGantt"; //grafico
@@ -23,17 +24,24 @@ export function Tasks() {
     const navigate = useNavigate()
 
     const [etapasColapsadas, setEtapasColapsadas] = useState<Set<number>>(new Set()); //implementando
+
+    //modais
     const [asideTaskIsOpen, setAsideTaskIsOpen] = useState(false);
     const [editModalIsOpen, setEditModalIsOpen] = useState(false);
     const [registerModalIsOpen, setRegisterModalIsOpen] = useState(false);
+
+    //projeto salvo
     const [projeto, setProjeto] = useState<IProject | null>(null);
+    const [etapaDaTaskSelecionada, setEtapaDaTaskSelecionada] = useState<number | null>(null);
     const [taskSelecionada, setTaskSelecionada] = useState<ITask | null>(null);
     const [taskParaEditar, setTaskParaEditar] = useState<ITask | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [etapaDoTaskParaEditar, setEtapaDoTaskParaEditar] = useState<number | null>(null);
+
+    //modal warning
     const [modalIsOpen, setModalIsOpen] = useState(false)
     const [subtitle, setSubtitle] = useState('')
     const [title, setTitle] = useState('')
-    const [loading, setLoading] = useState(true);
-    const [etapaDoTaskParaEditar, setEtapaDoTaskParaEditar] = useState<number | null>(null);
 
     // --- ESTADOS REAIS DE ORÇAMENTO ---
     const [budgets, setBudgets] = useState<any[]>([]);
@@ -70,8 +78,7 @@ export function Tasks() {
         });
     }
 
-    /*
-    // Atualiza a task no estado local
+
     function atualizarTaskLocal(tarefaAtualizada: Partial<ITask>) {
         setProjeto(prev => {
             if (!prev) return prev;
@@ -81,14 +88,15 @@ export function Tasks() {
                     ...etapa,
                     tarefas: etapa.tarefas.map(t =>
                         t.id === tarefaAtualizada.id
-                            ? { ...t, ...tarefaAtualizada } // merge — mantém o que não veio
+                            ? { ...t, ...tarefaAtualizada }
                             : t
                     ),
                 })),
             };
         });
     }
-    
+
+    /*
     async function handleDateChange(ganttTask: any, start: Date, end: Date) {
         try {
             const tarefaAtualizada = await editarTarefa(ganttTask.id, { start, end });
@@ -188,13 +196,28 @@ export function Tasks() {
         }
     }
 
-    async function handleDelete(etapaId: number, tarefaId: number) {
-        setLoading(true);
-        console.log(tarefaId)
-        console.log(etapaId)
+    async function atualizarStatus(novoStatus: string) {
+        if (!taskSelecionada) return;
+
+        const payload = {
+            status: novoStatus
+        }
 
         try {
-            await deletarTarefa(etapaId, tarefaId);
+            const tarefaAtualizada = await editarTarefa(taskSelecionada.id, etapaDaTaskSelecionada, payload);
+
+            atualizarTaskLocal(tarefaAtualizada);
+            setTaskSelecionada(tarefaAtualizada);
+        } catch (err) {
+            console.error('Erro ao salvar', err);
+        }
+    }
+
+    async function handleDelete(etapaId: number, tarefaId: number) {
+        setLoading(true);   
+
+        try {
+            await deletarTarefa(tarefaId, etapaId);
             carregarProjeto();
         } catch (err: any) {
             setTitle(err.name);
@@ -228,6 +251,7 @@ export function Tasks() {
             setModalIsOpen(true);
         } finally {
             setLoading(false);
+            console.log(payload)
         }
     }
 
@@ -299,9 +323,6 @@ export function Tasks() {
             <div className="main-content">
                 <Header />
                 <main className='content-wrapper'>
-                    <div className='titulo-projeto'>
-                        <h2>Projeto {projeto?.nome}</h2>
-                    </div>
                     <nav className='nav-graph'>
                         <h4 className='selected'>Cronograma do projeto</h4>
                         {/*adicionar depois um Link para a pagina de indicador*/}
@@ -311,8 +332,9 @@ export function Tasks() {
 
                         <aside className="aside-graph-left">
 
-                            <div className="aside-header-spacer">
-                                <Button className='btn-save' onClick={() => setRegisterModalIsOpen(true)} >CADASTRAR</Button>
+                            <div className='title-group'>
+                                <h3 className='title-project'>{projeto?.nome}</h3>
+                                <h5 className='title-project'>{projeto?.endereco.logradouro + "," + projeto?.endereco.numero + " - " + projeto?.endereco.bairro}</h5>
                             </div>
 
                             {projeto?.etapas?.flatMap(etapa => {
@@ -334,7 +356,7 @@ export function Tasks() {
                                                 className="tarefa-bolinha"
                                                 style={{ backgroundColor: tarefa.type?.[0]?.cor ?? '#ccc' }}
                                             />
-                                            <span>{tarefa.type[0].nome}</span>
+                                            <span>{tarefa.type?.[0]?.nome}</span>
                                         </div>
                                     )) : []),
 
@@ -349,7 +371,13 @@ export function Tasks() {
                                     ?.flatMap(e => e.tarefas)
                                     .find(t => Number(t.id) === Number(task.id));
 
+                                const etapa = projeto?.etapas
+                                    .find(e => e.tarefas
+                                        .some(t => Number(t.id) === Number(task.id))
+                                    );
+
                                 setTaskSelecionada(taskCompleta ?? null);
+                                setEtapaDaTaskSelecionada(etapa?.id ?? null);
                                 setAsideTaskIsOpen(true)
                             }}
 
@@ -433,6 +461,27 @@ export function Tasks() {
                                     )}
                                 </>
                             }
+                            status={
+                                <>
+                                    <label className="check-button">
+                                        <input
+                                            type="checkbox"
+                                            checked={taskSelecionada?.status === 'concluido'}  // ← valor do backend
+                                            onChange={() => atualizarStatus('concluido')}
+                                        />
+                                        <span>Concluída</span>
+                                    </label>
+
+                                    <label className="check-button">
+                                        <input
+                                            type="checkbox"
+                                            checked={taskSelecionada?.status === 'cancelado'}  // ← valor do backend
+                                            onChange={() => atualizarStatus('cancelado')}
+                                        />
+                                        <span>Cancelada</span>
+                                    </label>
+                                </>
+                            }
                         />
                     </div>
                     <section className='notification-section'>
@@ -503,7 +552,6 @@ export function Tasks() {
             )}
 
             <ModalWarning isOpen={modalIsOpen} titulo={title} subtitulo={subtitle} onCancel={() => {
-                navigate('/projects')
                 setModalIsOpen(false)
             }} />
 

@@ -1,8 +1,7 @@
 // services/tasksService.ts
 import axios from 'axios';
 import axiosIns from './axios';
-import type { IProject, ITask, IArquiteto, ITypeTask } from './interfacesTasks';
-
+import type { IProject, ITask, IArquiteto, ITypeTask, IAddress } from './interfacesTasks';
 
 export async function fetchProjeto(id: string): Promise<IProject> {
     try {
@@ -31,7 +30,7 @@ export async function fetchProjeto(id: string): Promise<IProject> {
             archsResults.map(r => r.data)
         );
 
-        console.log("TAREFAS: ", tasksResults)
+        console.log("PROJETO:" , fullProject)
         return fullProject;
     } catch (err: unknown) {
         if (axios.isAxiosError(err)) {
@@ -105,7 +104,7 @@ export async function editarTarefa(taskId: number, etapaId: number, payload): Pr
 }
 
 export async function deletarTarefa(etapaId: number, taskId: number): Promise<void> {
-    try {
+    try {   
         const response = await axiosIns.delete(`/steps/${etapaId}/tasks/${taskId}`);
         const data = response.data
         return data.message
@@ -149,12 +148,23 @@ const mapTask = (raw: any, allTypes: ITypeTask[]): ITask => {
     };
 };
 
+const mapAddress = (raw: any): IAddress => {
+    return {
+        logradouro: raw.logradouro,
+        numero: raw.numero,
+        bairro: raw.bairro,
+        cidade: raw.cidade,
+        estado: raw.estado,
+        cep: raw.cep,
+    };
+};
+
 export function getFullProject(
     resProject: any,
     resSteps: any,
     resTasks: any[],
     resTypes: any,
-    resArchitects: any[]
+    resArchitects: any[],
 ): IProject {
     const projectData = resProject.project;
     const allTypes = (resTypes.types ?? []).map(mapTypeTask);
@@ -162,6 +172,7 @@ export function getFullProject(
     return {
         id: projectData.id,
         nome: projectData.name,
+        endereco: mapAddress(projectData.address),
         etapas: (resSteps.steps ?? []).map((step: any, index: number) => ({
             id: step.id,
             nome: step.name,

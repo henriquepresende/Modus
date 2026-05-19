@@ -12,6 +12,7 @@ export function AsideTasks({
     infoBasica,
     orcamentos,
     onAddBudget, // <-- MUDANÇA 1: Avisamos que vamos receber essa função
+    status,
 }: {
     nomeTask: string;
     isOpen: boolean;
@@ -19,6 +20,7 @@ export function AsideTasks({
     infoBasica: React.ReactNode;
     orcamentos: React.ReactNode;
     onAddBudget?: () => void; // <-- MUDANÇA 2: Dizemos pro TypeScript que é uma função opcional
+    status: React.ReactNode;
 }) {
     const [verOrcamentos, setVerOrcamentos] = useState(false);
     const [animState, setAnimState] = useState<AnimState>('fora');
@@ -46,6 +48,7 @@ export function AsideTasks({
                 <header className="aside-header">
                     <h3>{verOrcamentos ? 'Orçamentos' : 'Informações'}</h3>
                     <p>{nomeTask}</p>
+                    
                     {verOrcamentos && (
                         <a style={{cursor: 'pointer'}} onClick={() => setVerOrcamentos(false)}>Voltar</a>
                     )}
@@ -62,6 +65,7 @@ export function AsideTasks({
                         )
                         : (
                             <>
+                                {status}
                                 {infoBasica}
                                 <Button
                                     className='btn-save'
