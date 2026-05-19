@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\EmailController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProjectContoller;
 use App\Http\Controllers\StepController;
@@ -89,3 +90,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy']);
     Route::get('/tasks/{task}/notifications', [NotificationController::class, 'byTask']);
 });
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/emails', [EmailController::class, 'index']);
+    Route::get('/emails/{email}', [EmailController::class, 'show']);
+    Route::post('/emails', [EmailController::class, 'store']);
+    Route::delete('/emails/{email}', [EmailController::class, 'destroy']);
+    Route::get('/emails/attachments/{fileEmail}', [EmailController::class, 'downloadAttachment']);
+});
+ 

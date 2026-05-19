@@ -1,86 +1,89 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Sidebar } from '../../auth/pages/Sidebar';
 import { Header } from '../../auth/pages/Header';
 import { ClientSelector } from '../componentes/ClientSelector';
 import { EmailThread } from '../componentes/EmailThread';
+import axiosIns from '../../services/axios';
 import '../styles/Mailbox.css';
 
+interface Client {
+    id: number;
+    name: string;
+    email: string;
+}
+
+interface FileEmail {
+    id: number;
+    name: string;
+    path: string;
+    mime_type: string;
+    size: number;
+}
+
+interface Email {
+    id: number;
+    id_client: number;
+    id_architect: number;
+    subject: string;
+    body: string;
+    created_at: string;
+    client: Client;
+    files: FileEmail[];
+}
+
 export function MailboxPage() {
-    const [selectedClient, setSelectedClient] = useState('carlos-jose');
+    const [clients, setClients] = useState<Client[]>([]);
+    const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
+    const [emails, setEmails] = useState<Email[]>([]);
+    const [loadingClients, setLoadingClients] = useState(true);
+    const [loadingEmails, setLoadingEmails] = useState(false);
 
-    const clients = [
-        { id: 'carlos-jose', name: 'Carlos José Almeida Junior' },
-        { id: 'client-2', name: 'Cliente 2' },
-        { id: 'client-3', name: 'Cliente 3' },
-    ];
-
-    const emails = [
-        {
-            id: 1,
-            sender: 'Ricardo Menezes',
-            senderLabel: 'ARQ. RICARDO MENEZES',
-            subject: 'Atualização: Plantas do Pavimento Superior',
-            date: '10 Outubro 2023, 10:45 AM',
-            greeting: 'Prezados,',
-            body: 'Espero que este e-mail os encontre bem.\n\nConforme discutido em nossa última reunião técnica presencial, estamos enviando as revisões detalhadas das plantas estruturais do pavimento superior. As alterações focam na otimização do vão da sala de estar e na inclusão da claraboia técnica solicitada para o corredor dos quartos.',
-            highlightsTitle: 'Pontos principais da revisão:',
-            highlights: [
-                'Ampliação da área útil da suite master em 4.5m².',
-                'Ajuste no pé-direito duplo para acomodação do sistema de climatização central.',
-                'Detalhamento de pontos elétricos para o novo projeto de iluminação editorial.'
-            ],
-            additionalInfo: 'Em anexo, você encontrará os arquivos em PDF e o link para visualização do modelo 3D no BIM Cloud.',
-            signature: {
-                name: 'Ricardo Menezes',
-                title: 'Arquiteto Sênior | MODUS Gestão Arquitetônica'
-            },
-            attachments: [
-                { name: 'planta_pav_rev02.pdf', size: '2.3 MB' },
-                { name: 'render_vão_central.jpg', size: '1.8 MB' }
-            ],
-            viewedBy: {
-                text: 'Visualizado por 2 destinatários',
-                avatars: [
-                    { initials: 'CJ', name: 'Carlos José', color: '#E8EDF5' },
-                    { initials: 'RM', name: 'Ricardo Menezes', color: '#F5E8ED' }
-                ]
-            },
-            actions: []
-        },
-        {
-            id: 2,
-            sender: 'Coordenação Hídrica',
-            senderLabel: 'COORDENAÇÃO HÍDRICA',
-            subject: 'Aprovação de Cronograma - Etapa 2',
-            date: 'Ontem, 04:30 PM',
-            greeting: null,
-            body: null,
-            highlightsTitle: null,
-            highlights: [],
-            additionalInfo: null,
-            signature: null,
-            attachments: [],
-            viewedBy: null,
-            actions: []
-        },
-        {
-            id: 3,
-            sender: 'Ricardo Menezes',
-            senderLabel: 'ARQ. RICARDO MENEZES',
-            subject: 'Relatório de Materiais e Orçamentos',
-            date: '12 Out 2023',
-            greeting: null,
-            body: null,
-            highlightsTitle: null,
-            highlights: [],
-            additionalInfo: null,
-            signature: null,
-            attachments: [],
-            viewedBy: null,
-            actions: []
+    // Busca lista de clientes
+    useEffect(() => {
+        async function fetchClients() {
+            try {
+                const res = await axiosIns.get('/clients');
+                const list: Client[] = res.data.clients.map((c: any) => ({
+                    id: c.id,
+                    name: c.name,
+                    email: c.email,
+                }));
+                setClients(list);
+                if (list.length > 0) setSelectedClientId(list[0].id);
+            } catch (err) {
+                console.error('Erro ao buscar clientes:', err);
+            } finally {
+                setLoadingClients(false);
+            }
         }
-    ];
+
+        fetchClients();
+    }, []);
+
+    // Busca emails do arquiteto e filtra pelo cliente selecionado
+    useEffect(() => {
+        if (!selectedClientId) return;
+
+        async function fetchEmails() {
+            setLoadingEmails(true);
+            try {
+                const res = await axiosIns.get('/emails');
+                const filtered = res.data.filter(
+                    (email: Email) => email.id_client === selectedClientId
+                );
+                setEmails(filtered);
+            } catch (err) {
+                console.error('Erro ao buscar emails:', err);
+            } finally {
+                setLoadingEmails(false);
+            }
+        }
+
+        fetchEmails();
+    }, [selectedClientId]);
+
+    const selectedClient = clients.find(c => c.id === selectedClientId);
 
     return (
         <div className="app-container">
@@ -88,26 +91,42 @@ export function MailboxPage() {
             <main className="mailbox-main-container">
                 <Header />
                 <div className="mailbox-container">
-            <div className="mailbox-header">
-                <div className="mailbox-title-section">
-                    <h1 className="mailbox-title">Histórico de Emails com {clients.find(c => c.id === selectedClient)?.name}</h1>
-                    <p className="mailbox-subtitle">Gerencie a comunicação com seus clientes</p>
-                    <ClientSelector 
-                        selectedClient={selectedClient}
-                        onClientChange={setSelectedClient}
-                        clients={clients}
-                    />
-                </div>
-                <Link to="/mailbox/write" className="write-btn">
-                    + Escrever
-                </Link>
-            </div>
+                    <div className="mailbox-header">
+                        <div className="mailbox-title-section">
+                            <h1 className="mailbox-title">
+                                Histórico de Emails com {selectedClient?.name ?? '...'}
+                            </h1>
+                            <p className="mailbox-subtitle">Gerencie a comunicação com seus clientes</p>
 
-            <div className="emails-list">
-                {emails.map((email) => (
-                    <EmailThread key={email.id} email={email} />
-                ))}
-            </div>
+                            {!loadingClients && (
+                                <ClientSelector
+                                    selectedClient={String(selectedClientId)}
+                                    onClientChange={(id) => setSelectedClientId(Number(id))}
+                                    clients={clients.map(c => ({ id: String(c.id), name: c.name }))}
+                                />
+                            )}
+                        </div>
+
+                        <Link
+                            to="/mailbox/write"
+                            state={{ clients, selectedClientId }}
+                            className="write-btn"
+                        >
+                            + Escrever
+                        </Link>
+                    </div>
+
+                    <div className="emails-list">
+                        {loadingEmails ? (
+                            <p style={{ padding: '20px', color: '#888' }}>Carregando emails...</p>
+                        ) : emails.length === 0 ? (
+                            <p style={{ padding: '20px', color: '#888' }}>Nenhum email encontrado para este cliente.</p>
+                        ) : (
+                            emails.map((email) => (
+                                <EmailThread key={email.id} email={email} />
+                            ))
+                        )}
+                    </div>
                 </div>
             </main>
         </div>

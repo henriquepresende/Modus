@@ -11,11 +11,27 @@ use Illuminate\Validation\Rules\Enum;
 
 class NotificationController extends Controller
 {
+    /**
+     * Retorna o architect do usuário logado ou aborta com 403.
+     */
+    private function getArchitect(Request $request)
+    {
+        $architect = $request->user()->architect;
+
+        if (!$architect) {
+            abort(403, 'Usuário não possui perfil de architect.');
+        }
+
+        return $architect;
+    }
+
     public function index(Request $request): JsonResponse
     {
-        $notifications = Notification::whereHas('task', function ($query) use ($request) {
-                $query->whereHas('architects', function ($q) use ($request) {
-                    $q->where('architects.id', $request->user()->id);
+        $architect = $this->getArchitect($request);
+
+        $notifications = Notification::whereHas('task', function ($query) use ($architect) {
+                $query->whereHas('architects', function ($q) use ($architect) {
+                    $q->where('architects.id', $architect->id);
                 });
             })
             ->with(['task:id,name'])
@@ -27,7 +43,9 @@ class NotificationController extends Controller
 
     public function byTask(Request $request, Task $task): JsonResponse
     {
-        if (!$request->user()->tasks()->where('tasks.id', $task->id)->exists()) {
+        $architect = $this->getArchitect($request);
+
+        if (!$architect->tasks()->where('tasks.id', $task->id)->exists()) {
             return response()->json(['message' => 'Acesso negado.'], 403);
         }
 
@@ -38,7 +56,9 @@ class NotificationController extends Controller
 
     public function show(Request $request, Notification $notification): JsonResponse
     {
-        if (!$request->user()->tasks()->where('tasks.id', $notification->task_id)->exists()) {
+        $architect = $this->getArchitect($request);
+
+        if (!$architect->tasks()->where('tasks.id', $notification->task_id)->exists()) {
             return response()->json(['message' => 'Acesso negado.'], 403);
         }
 
@@ -47,6 +67,8 @@ class NotificationController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        $architect = $this->getArchitect($request);
+
         $validated = $request->validate([
             'title'   => 'nullable|string|max:255',
             'message' => 'nullable|string',
@@ -54,7 +76,7 @@ class NotificationController extends Controller
             'type'    => ['required', new Enum(NotificationType::class)],
         ]);
 
-        if (!$request->user()->tasks()->where('tasks.id', $validated['task_id'])->exists()) {
+        if (!$architect->tasks()->where('tasks.id', $validated['task_id'])->exists()) {
             return response()->json(['message' => 'Acesso negado.'], 403);
         }
 
@@ -63,7 +85,9 @@ class NotificationController extends Controller
 
     public function markAsRead(Request $request, Notification $notification): JsonResponse
     {
-        if (!$request->user()->tasks()->where('tasks.id', $notification->task_id)->exists()) {
+        $architect = $this->getArchitect($request);
+
+        if (!$architect->tasks()->where('tasks.id', $notification->task_id)->exists()) {
             return response()->json(['message' => 'Acesso negado.'], 403);
         }
 
@@ -74,7 +98,9 @@ class NotificationController extends Controller
 
     public function markAllAsRead(Request $request): JsonResponse
     {
-        $taskIds = $request->user()->tasks()->pluck('tasks.id');
+        $architect = $this->getArchitect($request);
+
+        $taskIds = $architect->tasks()->pluck('tasks.id');
 
         Notification::whereIn('task_id', $taskIds)
             ->where('is_read', false)
@@ -85,7 +111,9 @@ class NotificationController extends Controller
 
     public function destroy(Request $request, Notification $notification): JsonResponse
     {
-        if (!$request->user()->tasks()->where('tasks.id', $notification->task_id)->exists()) {
+        $architect = $this->getArchitect($request);
+
+        if (!$architect->tasks()->where('tasks.id', $notification->task_id)->exists()) {
             return response()->json(['message' => 'Acesso negado.'], 403);
         }
 
