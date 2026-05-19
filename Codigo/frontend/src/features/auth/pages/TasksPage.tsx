@@ -1,4 +1,5 @@
 import '../styles/TasksPage.css';
+import { Check } from 'lucide-react';
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
 import { GraphGantt } from "../componentes/GraphGantt"; //grafico
@@ -11,25 +12,41 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ModalWarning } from '../componentes/ModalWarning';
 import { Button } from '../componentes/Button';
 
+// IMPORTAÇÕES NOVAS PARA ORÇAMENTO
+import { BudgetModal } from '../componentes/BudgetModal';
+import { ChevronRight } from 'lucide-react';
+import { API_BASE_URL } from '../../../config/api.config';
+import axiosIns from '../../services/axios';
+
 export function Tasks() {
 
     const { id } = useParams()
     const navigate = useNavigate()
 
     const [etapasColapsadas, setEtapasColapsadas] = useState<Set<number>>(new Set()); //implementando
+
+    //modais
     const [asideTaskIsOpen, setAsideTaskIsOpen] = useState(false);
     const [editModalIsOpen, setEditModalIsOpen] = useState(false);
     const [registerModalIsOpen, setRegisterModalIsOpen] = useState(false);
+
+    //projeto salvo
     const [projeto, setProjeto] = useState<IProject | null>(null);
+    const [etapaDaTaskSelecionada, setEtapaDaTaskSelecionada] = useState<number | null>(null);
     const [taskSelecionada, setTaskSelecionada] = useState<ITask | null>(null);
     const [taskParaEditar, setTaskParaEditar] = useState<ITask | null>(null);
-    const [modalIsOpen, setModalIsOpen] = useState(false)
-    const [subtitle, setSubtitle] = useState('')
-    const [title, setTitle] = useState('')
     const [loading, setLoading] = useState(true);
     const [etapaDoTaskParaEditar, setEtapaDoTaskParaEditar] = useState<number | null>(null);
 
+    //modal warning
+    const [modalIsOpen, setModalIsOpen] = useState(false)
+    const [subtitle, setSubtitle] = useState('')
+    const [title, setTitle] = useState('')
 
+    // --- ESTADOS REAIS DE ORÇAMENTO ---
+    const [budgets, setBudgets] = useState<any[]>([]);
+    const [budgetModalIsOpen, setBudgetModalIsOpen] = useState(false);
+    const [budgetParaEditar, setBudgetParaEditar] = useState<any | null>(null);
 
     const carregarProjeto = useCallback(() => {
         setLoading(true);
@@ -61,8 +78,7 @@ export function Tasks() {
         });
     }
 
-    /*
-    // Atualiza a task no estado local
+
     function atualizarTaskLocal(tarefaAtualizada: Partial<ITask>) {
         setProjeto(prev => {
             if (!prev) return prev;
@@ -72,14 +88,15 @@ export function Tasks() {
                     ...etapa,
                     tarefas: etapa.tarefas.map(t =>
                         t.id === tarefaAtualizada.id
-                            ? { ...t, ...tarefaAtualizada } // merge — mantém o que não veio
+                            ? { ...t, ...tarefaAtualizada }
                             : t
                     ),
                 })),
             };
         });
     }
-    
+
+    /*
     async function handleDateChange(ganttTask: any, start: Date, end: Date) {
         try {
             const tarefaAtualizada = await editarTarefa(ganttTask.id, { start, end });
@@ -89,6 +106,76 @@ export function Tasks() {
         }
     }
     */
+
+    // --- FUNÇÕES DE INTEGRAÇÃO DO ORÇAMENTO ---
+    const loadBudgets = useCallback(async (taskId: number) => {
+        try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_BASE_URL}/tasks/${taskId}/budgets`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                setBudgets(data.budgets || []);
+            }
+        } catch (error) {
+            console.error('Erro ao carregar orçamentos:', error);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (taskSelecionada) {
+            loadBudgets(Number(taskSelecionada.id));
+        }
+    }, [taskSelecionada, loadBudgets]);
+
+    function handleOpenAddBudget() {
+        setBudgetParaEditar(null);
+        setBudgetModalIsOpen(true);
+    }
+
+    function handleOpenEditBudget(budget: any) {
+        setBudgetParaEditar(budget);
+        setBudgetModalIsOpen(true);
+    }
+
+    async function handleSaveBudget(formData: FormData) {
+        if (!taskSelecionada) return;
+        setLoading(true);
+        try {
+            if (budgetParaEditar) {
+                formData.append('_method', 'PUT');
+                await axiosIns.post(`/tasks/${taskSelecionada.id}/budgets/${budgetParaEditar.id}`, formData);
+            } else {
+                await axiosIns.post(`/tasks/${taskSelecionada.id}/budgets`, formData);
+            }
+            await loadBudgets(Number(taskSelecionada.id));
+            setBudgetModalIsOpen(false);
+        } catch (error: any) {
+            setTitle('Erro no orçamento');
+            setSubtitle(error.response?.data?.message || 'Tente novamente.');
+            setModalIsOpen(true);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    async function handleDeleteBudget(budgetId: number) {
+        if (!taskSelecionada) return;
+        setLoading(true);
+        try {
+            await axiosIns.delete(`/tasks/${taskSelecionada.id}/budgets/${budgetId}`);
+            await loadBudgets(Number(taskSelecionada.id));
+            setBudgetModalIsOpen(false);
+        } catch (error: any) {
+            setTitle('Erro ao deletar');
+            setSubtitle(error.response?.data?.message || 'Tente novamente.');
+            setModalIsOpen(true);
+        } finally {
+            setLoading(false);
+        }
+    }
+    // -----------------------------------------
 
     function retornarStatus(status: string): string {
         switch (status) {
@@ -109,13 +196,28 @@ export function Tasks() {
         }
     }
 
-    async function handleDelete(tarefaId: number, etapaId: number) {
-        setLoading(true);
-        console.log(tarefaId)
-        console.log(etapaId)
+    async function atualizarStatus(novoStatus: string) {
+        if (!taskSelecionada) return;
+
+        const payload = {
+            status: novoStatus
+        }
 
         try {
-            await deletarTarefa(etapaId, tarefaId);
+            const tarefaAtualizada = await editarTarefa(taskSelecionada.id, etapaDaTaskSelecionada, payload);
+
+            atualizarTaskLocal(tarefaAtualizada);
+            setTaskSelecionada(tarefaAtualizada);
+        } catch (err) {
+            console.error('Erro ao salvar', err);
+        }
+    }
+
+    async function handleDelete(etapaId: number, tarefaId: number) {
+        setLoading(true);   
+
+        try {
+            await deletarTarefa(tarefaId, etapaId);
             carregarProjeto();
         } catch (err: any) {
             setTitle(err.name);
@@ -135,7 +237,7 @@ export function Tasks() {
         }
 
         const etapaId = Number(formData.etapa);
-        const taskId = Number(taskParaEditar.id)
+        const taskId = Number(taskParaEditar?.id)
         setLoading(true);
         try {
             const tarefaAtualizada = await editarTarefa(taskId, etapaId, payload);
@@ -149,6 +251,7 @@ export function Tasks() {
             setModalIsOpen(true);
         } finally {
             setLoading(false);
+            console.log(payload)
         }
     }
 
@@ -212,7 +315,7 @@ export function Tasks() {
         ];
     });
 
-    if (loading) return <p>Carregando...</p>;
+    if (loading && !projeto) return <p>Carregando...</p>;
 
     return (
         <div className="app-container">
@@ -220,9 +323,6 @@ export function Tasks() {
             <div className="main-content">
                 <Header />
                 <main className='content-wrapper'>
-                    <div className='titulo-projeto'>
-                        <h2>Projeto {projeto?.nome}</h2>
-                    </div>
                     <nav className='nav-graph'>
                         <h4 className='selected'>Cronograma do projeto</h4>
                         {/*adicionar depois um Link para a pagina de indicador*/}
@@ -232,8 +332,9 @@ export function Tasks() {
 
                         <aside className="aside-graph-left">
 
-                            <div className="aside-header-spacer">
-                                <Button className='btn-save' onClick={() => setRegisterModalIsOpen(true)} >CADASTRAR</Button>
+                            <div className='title-group'>
+                                <h3 className='title-project'>{projeto?.nome}</h3>
+                                <h5 className='title-project'>{projeto?.endereco.logradouro + "," + projeto?.endereco.numero + " - " + projeto?.endereco.bairro}</h5>
                             </div>
 
                             {projeto?.etapas?.flatMap(etapa => {
@@ -243,6 +344,7 @@ export function Tasks() {
                                     <button
                                         key={`etapa-${etapa.id}`}
                                         className={`etapa-header ${!colapsada ? 'aberta' : ''}`}
+                                        onClick={() => toggleEtapa(etapa.id)} // Funcionalidade de clique real adicionada aqui
                                     >
                                         <span className="chevron">›</span>
                                         <span>{etapa.nome}</span>
@@ -254,7 +356,7 @@ export function Tasks() {
                                                 className="tarefa-bolinha"
                                                 style={{ backgroundColor: tarefa.type?.[0]?.cor ?? '#ccc' }}
                                             />
-                                            <span>{tarefa.type[0].nome}</span>
+                                            <span>{tarefa.type?.[0]?.nome}</span>
                                         </div>
                                     )) : []),
 
@@ -269,10 +371,15 @@ export function Tasks() {
                                     ?.flatMap(e => e.tarefas)
                                     .find(t => Number(t.id) === Number(task.id));
 
+                                const etapa = projeto?.etapas
+                                    .find(e => e.tarefas
+                                        .some(t => Number(t.id) === Number(task.id))
+                                    );
+
                                 setTaskSelecionada(taskCompleta ?? null);
+                                setEtapaDaTaskSelecionada(etapa?.id ?? null);
                                 setAsideTaskIsOpen(true)
-                            }
-                            }
+                            }}
 
                             contextMenu={(task: ITask) => {
                                 console.log("TAREFA MENU:", task)
@@ -311,33 +418,68 @@ export function Tasks() {
                                 setAsideTaskIsOpen(false);
                                 setTaskSelecionada(null);
                             }}
+                            onAddBudget={handleOpenAddBudget}
                             //GERAR INFO BASICA E ORCAMENTOS DINAMICAMENTE
                             infoBasica={
                                 <>
                                     {/* STATUS */}
                                     <div className="modal-card">
                                         <p className="modal-card-inner">Status Geral</p>
-                                        <p className="modal-card-inner">{retornarStatus(taskSelecionada?.status)}</p>
+                                        <p className="modal-card-inner">{retornarStatus(taskSelecionada?.status ?? '')}</p>
                                     </div>
 
                                     {/* DATA DE ENTREGA */}
                                     <div className="modal-card">
                                         <p className="modal-card-inner">Entrega</p>
                                         <p className="modal-card-inner">
-                                            {taskSelecionada?.end?.toLocaleDateString('pt-BR')}
+                                            {taskSelecionada?.end ? new Date(taskSelecionada.end).toLocaleDateString('pt-BR') : ''}
                                         </p>
                                     </div>
                                 </>
                             }
                             orcamentos={
                                 <>
-                                    <div className='modal-card'>
-                                        ORÇAMENTO 1
-                                    </div>
-                                    <div className='modal-card'>
-                                        ORÇAMENTO 1
-                                    </div>
+                                    {budgets.length === 0 ? (
+                                        <p style={{fontSize: '0.85rem', color: '#888', textAlign: 'center', margin: '20px 0'}}>Nenhum orçamento cadastrado.</p>
+                                    ) : (
+                                        budgets.map((budget, index) => (
+                                            <div 
+                                                key={budget.id} 
+                                                className='budget-card' 
+                                                onClick={() => handleOpenEditBudget(budget)}
+                                            >
+                                                <div className="budget-card-content">
+                                                    <span className="budget-title">ORÇAMENTO {index + 1}</span>
+                                                    <span className="budget-supplier">{budget.supplier}</span>
+                                                    <span className="budget-value">
+                                                        {Number(budget.value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                                    </span>
+                                                </div>
+                                                <ChevronRight size={20} color="#B0BEC5" />
+                                            </div>
+                                        ))
+                                    )}
+                                </>
+                            }
+                            status={
+                                <>
+                                    <label className="check-button">
+                                        <input
+                                            type="checkbox"
+                                            checked={taskSelecionada?.status === 'concluido'}  // ← valor do backend
+                                            onChange={() => atualizarStatus('concluido')}
+                                        />
+                                        <span>Concluída</span>
+                                    </label>
 
+                                    <label className="check-button">
+                                        <input
+                                            type="checkbox"
+                                            checked={taskSelecionada?.status === 'cancelado'}  // ← valor do backend
+                                            onChange={() => atualizarStatus('cancelado')}
+                                        />
+                                        <span>Cancelada</span>
+                                    </label>
                                 </>
                             }
                         />
@@ -362,11 +504,20 @@ export function Tasks() {
                                 <h4>NOME DA NOTIFICAÇÃO</h4>
                                 <span>Corpo da notificação</span>
                             </article>
-
                         </div>
                     </section>
                 </main>
             </div>
+
+            {/* MODAL DE ORÇAMENTO */}
+            <BudgetModal
+                isOpen={budgetModalIsOpen}
+                onClose={() => setBudgetModalIsOpen(false)}
+                onSave={handleSaveBudget}
+                onDelete={handleDeleteBudget}
+                budgetParaEditar={budgetParaEditar}
+            />
+
             {/*MODAL EDIÇÃO*/}
             {editModalIsOpen && (
                 <div className="modal-overlay" onClick={() => { setEditModalIsOpen(false) }}>
@@ -379,7 +530,7 @@ export function Tasks() {
                             setTaskParaEditar(null);
                         }}
                         onDelete={() => {
-                            if (taskParaEditar) handleDelete(taskParaEditar.id, etapaDoTaskParaEditar);
+                            if (taskParaEditar && etapaDoTaskParaEditar) handleDelete(etapaDoTaskParaEditar, Number(taskParaEditar.id));
                             setEditModalIsOpen(false);
                         }}
                     />
@@ -392,7 +543,6 @@ export function Tasks() {
                     setTaskParaEditar(null)
                     setRegisterModalIsOpen(false)
                 }}>
-
                     <TaskModal
                         projeto={projeto}
                         onSubmit={handleRegister}
@@ -402,12 +552,9 @@ export function Tasks() {
             )}
 
             <ModalWarning isOpen={modalIsOpen} titulo={title} subtitulo={subtitle} onCancel={() => {
-                navigate('/projects')
                 setModalIsOpen(false)
             }} />
 
         </div>
     )
-
-
 }

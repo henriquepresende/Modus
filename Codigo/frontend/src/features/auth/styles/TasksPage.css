@@ -24,15 +24,6 @@
     overflow-y: hidden !important;
 }
 
-.titulo-projeto {
-    padding-left: 10px;
-    display: flex;
-    justify-content: start;
-    margin-bottom: 30px;
-    width: 100%;
-
-}
-
 .nav-graph {
     padding: 5px;
     width: 100%;
@@ -108,7 +99,41 @@
     text-align: center;
 }
 
-/*ASIDE LEFT STYLE*/
+/* ASIDE LEFT STYLE */
+.title-group {
+    height: 85px;
+    min-height: 85px;
+    border-bottom: 1px solid #e0e0e0;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.title-group h3,
+.title-group h5 {
+    width: 100%;
+    text-align: center;
+    margin: 0;
+    word-break: break-word;
+}
+
+.title-group h3 {
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 4px;
+    font-size: clamp(14px, 4vw, 18px);
+}
+
+.title-group h5 {
+    font-weight: 600;
+    color: #333333;
+    font-size: clamp(11px, 3vw, 14px);
+}
+
 .aside-graph-left {
     flex: 0 0 220px;
     display: flex;
@@ -117,24 +142,42 @@
     border-right: 1px solid #e0e0e0;
 }
 
-.aside-header-spacer {
-    align-items: center;
-
-    height: 85px;
-    min-height: 85px;
-    flex-shrink: 0;
-    border-bottom: 1px solid #e0e0e0;
-    background-color: #ffffff;
+/*CHECKBUTTON*/
+.check-button {
     display: flex;
-    align-items: flex-end;
-    padding: 8px 12px;
-    box-sizing: border-box;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    padding: 6px 0;
 }
 
-.aside-header-spacer button {
-    height: 100%;
-    width: 100%;
+.check-button input{
+    appearance: none;
+    width: 20px;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 2px solid #c0c4d6;
+    background-color: #f0f1f8;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
 
+.check-button input:checked {
+    background-color: #3b5bdb;
+    border-color: #3b5bdb;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.check-button span {
+    text-align: center;
+    font-size: 1rem;
+    color: #3b4a7a;
+    font-weight: 400;
 }
 
 

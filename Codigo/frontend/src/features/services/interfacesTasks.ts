@@ -26,10 +26,20 @@ export interface IStep {
 export interface IProject {
   id: number;
   nome: string;
+  endereco: IAddress;
   etapas?: IStep[];
   arquitetos?: IArquiteto[];
 }
 
+export interface IAddress{
+  logradouro: string,
+  numero: number,
+  complemento?: string,
+  bairro: string,
+  cidade: string,
+  estado: string,
+  cep: string,
+}
 
 export interface IArquiteto {
   id: number;
