@@ -11,12 +11,14 @@ export function AsideTasks({
     onCancel,
     infoBasica,
     orcamentos,
+    onAddBudget, // <-- MUDANÇA 1: Avisamos que vamos receber essa função
 }: {
     nomeTask: string;
     isOpen: boolean;
     onCancel: () => void;
     infoBasica: React.ReactNode;
     orcamentos: React.ReactNode;
+    onAddBudget?: () => void; // <-- MUDANÇA 2: Dizemos pro TypeScript que é uma função opcional
 }) {
     const [verOrcamentos, setVerOrcamentos] = useState(false);
     const [animState, setAnimState] = useState<AnimState>('fora');
@@ -45,7 +47,7 @@ export function AsideTasks({
                     <h3>{verOrcamentos ? 'Orçamentos' : 'Informações'}</h3>
                     <p>{nomeTask}</p>
                     {verOrcamentos && (
-                        <a onClick={() => setVerOrcamentos(false)}>Voltar</a>
+                        <a style={{cursor: 'pointer'}} onClick={() => setVerOrcamentos(false)}>Voltar</a>
                     )}
                 </header>
 
@@ -54,7 +56,8 @@ export function AsideTasks({
                         ? (
                             <>
                             {orcamentos}
-                            <Button>ADICIONAR ORÇAMENTO</Button>
+                            {/* MUDANÇA 3: Adicionamos o evento de clique no botão! */}
+                            <Button onClick={onAddBudget}>+ Adicionar orçamento</Button>
                             </>
                         )
                         : (
