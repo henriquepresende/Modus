@@ -1,5 +1,5 @@
 import '../styles/TasksPage.css';
-import { Check } from 'lucide-react';
+import { Check, Banknote, Plus, Hand, Pencil, FolderPlus, Ban } from 'lucide-react';
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
 import { GraphGantt } from "../componentes/GraphGantt"; //grafico
@@ -23,7 +23,7 @@ export function Tasks() {
     const { id } = useParams()
     const navigate = useNavigate()
 
-    const [etapasColapsadas, setEtapasColapsadas] = useState<Set<number>>(new Set()); //implementando
+    const [etapasColapsadas, setEtapasColapsadas] = useState<Set<number>>(new Set());
 
     //modais
     const [asideTaskIsOpen, setAsideTaskIsOpen] = useState(false);
@@ -43,10 +43,13 @@ export function Tasks() {
     const [subtitle, setSubtitle] = useState('')
     const [title, setTitle] = useState('')
 
-    // --- ESTADOS REAIS DE ORÇAMENTO ---
+    //budget
     const [budgets, setBudgets] = useState<any[]>([]);
     const [budgetModalIsOpen, setBudgetModalIsOpen] = useState(false);
     const [budgetParaEditar, setBudgetParaEditar] = useState<any | null>(null);
+
+    //tools bar
+
 
     const carregarProjeto = useCallback(() => {
         setLoading(true);
@@ -119,7 +122,7 @@ export function Tasks() {
                 setBudgets(data.budgets || []);
             }
         } catch (error) {
-            console.error('Erro ao carregar orçamentos:', error);
+            console.error('Erro ao carregar orçamentos: ', error);
         }
     }, []);
 
@@ -214,7 +217,7 @@ export function Tasks() {
     }
 
     async function handleDelete(etapaId: number, tarefaId: number) {
-        setLoading(true);   
+        setLoading(true);
 
         try {
             await deletarTarefa(tarefaId, etapaId);
@@ -440,12 +443,12 @@ export function Tasks() {
                             orcamentos={
                                 <>
                                     {budgets.length === 0 ? (
-                                        <p style={{fontSize: '0.85rem', color: '#888', textAlign: 'center', margin: '20px 0'}}>Nenhum orçamento cadastrado.</p>
+                                        <p style={{ fontSize: '0.85rem', color: '#888', textAlign: 'center', margin: '20px 0' }}>Nenhum orçamento cadastrado.</p>
                                     ) : (
                                         budgets.map((budget, index) => (
-                                            <div 
-                                                key={budget.id} 
-                                                className='budget-card' 
+                                            <div
+                                                key={budget.id}
+                                                className='budget-card'
                                                 onClick={() => handleOpenEditBudget(budget)}
                                             >
                                                 <div className="budget-card-content">
@@ -507,6 +510,35 @@ export function Tasks() {
                         </div>
                     </section>
                 </main>
+                <aside className="toolbar">
+                    <ul className="toolbar-list">
+                        <li>
+                            <button className="toolbar-btn active" aria-label="Selecionar/Mão">
+                                <Hand />
+                            </button>
+                        </li>
+                        <li>
+                            <button className="toolbar-btn add-btn" aria-label="Adicionar novo">
+                                <Plus />
+                            </button>
+                        </li>
+                        <li>
+                            <button className="toolbar-btn" aria-label="Editar">
+                                <Pencil />
+                            </button>
+                        </li>
+                        <li>
+                            <button className="toolbar-btn" aria-label="Financeiro">
+                                <Banknote />
+                            </button>
+                        </li>
+                        <li>
+                            <button className="toolbar-btn" aria-label="Arquivos">
+                                <FolderPlus />
+                            </button>
+                        </li>
+                    </ul>
+                </aside>
             </div>
 
             {/* MODAL DE ORÇAMENTO */}

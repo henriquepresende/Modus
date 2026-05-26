@@ -151,7 +151,7 @@
     padding: 6px 0;
 }
 
-.check-button input{
+.check-button input {
     appearance: none;
     width: 20px;
     min-width: 20px;
@@ -229,7 +229,6 @@
     transform: rotate(90deg);
 }
 
-/* ─── Item de tarefa — deve ter exatamente row_height ─── */
 .tarefa-item {
     display: flex;
     align-items: center;
@@ -257,13 +256,48 @@
     flex-shrink: 0;
 }
 
-/* esconde o texto que sai da barra */
 .bar {
     overflow: hidden !important;
     text-overflow: ellipsis;
 }
 
-/* limita o texto ao tamanho da barra */
 .gantt .bar-wrapper .bar-label {
     clip-path: inset(0);
+}
+
+/* BARRA DE FERRAMENTAS*/
+.toolbar {
+    background-color: var(--branco);
+    padding: 3px;
+    border-radius: 50px;
+    position: absolute;
+}
+
+.toolbar-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    /* Espaçamento igual entre os botões */
+    align-items: center;
+}
+
+.toolbar-btn {
+    background: none;
+    border: none;
+    padding: 12px;
+    border-radius: 30px;
+    /* Cantos arredondados internos */
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.toolbar-btn:hover {
+
+}
+
+.toolbar-btn.active {
+    background-color: var(--azul-saturado);
 }
