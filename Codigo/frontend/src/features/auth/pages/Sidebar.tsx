@@ -1,5 +1,5 @@
 import '../styles/Sidebar.css';
-import { LayoutDashboard, Users, PencilRuler, Settings, LogOut, User, Mail } from 'lucide-react';
+import { LayoutDashboard, Users, PencilRuler, Settings, LogOut, User, ReceiptText } from 'lucide-react';
 import { API_BASE_URL } from '../../../config/api.config';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
@@ -77,13 +77,13 @@ export function Sidebar() {
                 </div>
 
                 <div 
-                    className={`menu-item ${isActive('/mailbox') ? 'active' : ''}`} 
-                    onClick={() => navigate('/mailbox')}
+                    className={`menu-item ${isActive('/orcamentos') ? 'active' : ''}`} 
+                    onClick={() => navigate('/orcamentos')}
                 >
-                    <div className={`icon ${isActive('/mailbox') ? 'active-icon' : ''}`}>
-                        <Mail size={20} color={isActive('/mailbox') ? '#ffffff' : '#666666'} />
+                    <div className={`icon ${isActive('/orcamentos') ? 'active-icon' : ''}`}>
+                        <ReceiptText size={20} color={isActive('/orcamentos') ? '#ffffff' : '#666666'} />
                     </div>
-                    MailBox
+                    Orçamento
                 </div>
 
                 <div 
