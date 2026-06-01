@@ -268,9 +268,14 @@
 /* BARRA DE FERRAMENTAS*/
 .toolbar {
     background-color: var(--branco);
-    padding: 3px;
+    padding: 6px;
     border-radius: 50px;
-    position: absolute;
+    position: fixed;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 999;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
 .toolbar-list {
@@ -280,7 +285,6 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    /* Espaçamento igual entre os botões */
     align-items: center;
 }
 
@@ -288,16 +292,30 @@
     background: none;
     border: none;
     padding: 12px;
-    border-radius: 30px;
-    /* Cantos arredondados internos */
+    border-radius: 50%;
+    /* Garante que o hover/active fique perfeitamente circular */
     cursor: pointer;
-    transition: all 0.2s ease;
+    display: flex;
+    /* Centraliza o ícone do Lucide internamente */
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    color: var(--cinza-escuro, #555);
+    /* Cor padrão para os ícones desativados */
 }
 
-.toolbar-btn:hover {
-
+.toolbar-btn:hover:not(.active) {
+    background-color: var(--cinza-claro, #f0f2f5);
+    color: var(--branco, #fff);
+    transform: scale(1.05);
+    /* Leve pulsação ao passar o mouse */
 }
 
+/* Estado ativo do botão */
 .toolbar-btn.active {
     background-color: var(--azul-saturado);
+    color: var(--branco, #fff);
+    /* Altera a cor do ícone Lucide para branco quando ativo */
+    box-shadow: 0 4px 10px rgba(var(--azul-saturado-rgb), 0.3);
+    /* Sombra opcional no botão ativo */
 }

@@ -86,6 +86,7 @@ export async function cadastrarTarefa(etapaId: number, payload: any): Promise<IT
     }
 
 }
+
 export async function editarTarefa(taskId: number, etapaId: number, payload): Promise<ITask> {
     try {
         const response = await axiosIns.put(`/steps/${etapaId}/tasks/${taskId}`, payload);
@@ -181,3 +182,5 @@ export function getFullProject(
         arquitetos: resArchitects.map(data => mapArquiteto(data.architect)),
     };
 }
+
+
