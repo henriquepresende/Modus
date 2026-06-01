@@ -19,6 +19,7 @@ class Budget extends Model
         'description',
         'file_path',    
         'value',    
+        'status',
         'task_id',
     ];
 
@@ -34,6 +35,7 @@ class Budget extends Model
             'description' => 'string',  
             'file_path' => 'string',
             'value' => 'decimal:2',
+            'status' => 'string',
         ];
     }
 
