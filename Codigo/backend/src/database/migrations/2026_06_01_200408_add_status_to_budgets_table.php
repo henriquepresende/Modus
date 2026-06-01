@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('budgets', function (Blueprint $table) {
-            //
+            $table->enum('status', ['aprovado', 'recusado', 'pendente'])->default('pendente')->after('value');
         });
     }
 
@@ -22,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('budgets', function (Blueprint $table) {
-            //
+            $table->dropColumn('status');
         });
     }
 };
