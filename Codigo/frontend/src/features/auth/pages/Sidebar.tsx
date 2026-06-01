@@ -10,6 +10,8 @@ export function Sidebar() {
     const location = useLocation();
     const [modalIsOpen, setModalIsOpen] = useState(false);
 
+    // Identifica se estamos na página de tarefas lendo a URL
+    const isCollapsed = location.pathname.includes('/tasks');
     const isActive = (path: string) => location.pathname === path;
 
     async function handleLogout() {
@@ -32,76 +34,86 @@ export function Sidebar() {
     }
     
     return (
-        <aside className="sidebar">
-            <div className='logo'>MODUS</div>
+        <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
+            <div className='logo'>{isCollapsed ? 'M' : 'MODUS'}</div>
             <nav className='menu-items'>
                 
                 <div 
                     className={`menu-item ${isActive('/') ? 'active' : ''}`} 
                     onClick={() => navigate('/')}
+                    title={isCollapsed ? "Painel" : undefined}
                 >
                     <div className={`icon ${isActive('/') ? 'active-icon' : ''}`}>
                         <LayoutDashboard size={20} color={isActive('/') ? '#ffffff' : '#666666'} />
                     </div>
-                    Painel
+                    {!isCollapsed && <span>Painel</span>}
                 </div>
 
                 <div 
                     className={`menu-item ${isActive('/clients') ? 'active' : ''}`} 
                     onClick={() => navigate('/clients')}
+                    title={isCollapsed ? "Clientes" : undefined}
                 >
                     <div className={`icon ${isActive('/clients') ? 'active-icon' : ''}`}>
                         <Users size={20} color={isActive('/clients') ? '#ffffff' : '#666666'} />
                     </div>
-                    Clientes
+                    {!isCollapsed && <span>Clientes</span>}
                 </div>
 
                 <div 
                     className={`menu-item ${isActive('/projects') ? 'active' : ''}`} 
                     onClick={() => navigate('/projects')}
+                    title={isCollapsed ? "Projetos" : undefined}
                 >
                     <div className={`icon ${isActive('/projects') ? 'active-icon' : ''}`}>
                         <PencilRuler size={20} color={isActive('/projects') ? '#ffffff' : '#666666'} />
                     </div>
-                    Projetos
+                    {!isCollapsed && <span>Projetos</span>}
                 </div>
 
                 <div 
                     className={`menu-item ${isActive('/team') ? 'active' : ''}`} 
                     onClick={() => navigate('/team')}
+                    title={isCollapsed ? "Equipe" : undefined}
                 >
                     <div className={`icon ${isActive('/team') ? 'active-icon' : ''}`}>
                         <User size={20} color={isActive('/team') ? '#ffffff' : '#666666'} />
                     </div>
-                    Equipe
+                    {!isCollapsed && <span>Equipe</span>}
                 </div>
 
                 <div 
                     className={`menu-item ${isActive('/orcamentos') ? 'active' : ''}`} 
                     onClick={() => navigate('/orcamentos')}
+                    title={isCollapsed ? "Orçamento" : undefined}
                 >
                     <div className={`icon ${isActive('/orcamentos') ? 'active-icon' : ''}`}>
                         <ReceiptText size={20} color={isActive('/orcamentos') ? '#ffffff' : '#666666'} />
                     </div>
-                    Orçamento
+                    {!isCollapsed && <span>Orçamento</span>}
                 </div>
 
                 <div 
                     className={`menu-item ${isActive('/settings') ? 'active' : ''}`} 
                     onClick={() => navigate('/settings')}
+                    title={isCollapsed ? "Configurações" : undefined}
                 >
                     <div className={`icon ${isActive('/settings') ? 'active-icon' : ''}`}>
                         <Settings size={20} color={isActive('/settings') ? '#ffffff' : '#666666'} />
                     </div>
-                    Configurações
+                    {!isCollapsed && <span>Configurações</span>}
                 </div>
             </nav>
 
-            <div className="logout" onClick={() => setModalIsOpen(true)}>
+            <div 
+                className="logout" 
+                onClick={() => setModalIsOpen(true)}
+                title={isCollapsed ? "Sair" : undefined}
+            >
                 <div className="icon logout-icon">
                     <LogOut size={20} color="#BA1A1A" />
                 </div>
-                Sair
+                {!isCollapsed && <span>Sair</span>}
             </div>
 
             <ModalConfirm 
