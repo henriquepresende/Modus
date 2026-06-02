@@ -99,6 +99,7 @@ class BudgetController extends Controller
             'description' => ['nullable', 'string'],
             'file'        => ['nullable', 'file', 'mimes:pdf,jpeg,png,jpg', 'max:5120'],
             'value'       => ['sometimes', 'numeric', 'min:0'],
+            'status'      => ['sometimes', 'string', 'in:aprovado,recusado,pendente'],
         ]);
 
         $file_path = $budget->file_path;
@@ -111,6 +112,7 @@ class BudgetController extends Controller
             'description' => $validated['description'] ?? $budget->description,
             'file_path'   => $file_path,
             'value'       => $validated['value']       ?? $budget->value,
+            'status'      => $validated['status']      ?? $budget->status,
         ]);
 
         return response()->json([

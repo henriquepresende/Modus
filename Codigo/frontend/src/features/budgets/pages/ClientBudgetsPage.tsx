@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Sidebar } from '../../auth/pages/Sidebar';
 import { Header } from '../../auth/pages/Header';
 import axiosIns from '../../services/axios';
+import { fetchProjeto } from '../../services/tasksService';
+import { API_BASE_URL } from '../../../config/api.config';
 import '../styles/ClientBudgetsPage.css';
 
 interface ProjectItem {
@@ -12,72 +14,28 @@ interface ProjectItem {
 
 type BudgetCardStatus = 'pending' | 'approved' | 'rejected';
 
+interface BudgetApiItem {
+  id: number;
+  supplier?: string;
+  description?: string | null;
+  file_path?: string | null;
+  value?: string | number;
+  status?: string;
+  created_at?: string;
+  task_id?: number;
+}
+
 interface BudgetCardItem {
   id: number;
+  taskId: number;
   title: string;
   statusLabel: string;
   status: BudgetCardStatus;
   date: string;
   supplier: string;
   value: string;
+  documentUrl?: string | null;
 }
-
-const budgetCards: BudgetCardItem[] = [
-  {
-    id: 1,
-    title: 'Orçamento das\nPortas da Casinha',
-    statusLabel: 'Aguardando',
-    status: 'pending',
-    date: '18/06/2026',
-    supplier: 'Marcenaria do seu Carlos',
-    value: 'R$2034,76',
-  },
-  {
-    id: 2,
-    title: 'Orçamento das\nPortas da Casinha',
-    statusLabel: 'Aguardando',
-    status: 'pending',
-    date: '18/06/2026',
-    supplier: 'Marcenaria do seu Carlos',
-    value: 'R$2034,76',
-  },
-  {
-    id: 3,
-    title: 'Orçamento das\nPortas da Casinha',
-    statusLabel: 'Aprovado',
-    status: 'approved',
-    date: '18/06/2026',
-    supplier: 'Marcenaria do seu Carlos',
-    value: 'R$2034,76',
-  },
-  {
-    id: 4,
-    title: 'Orçamento das\nPortas da Casinha',
-    statusLabel: 'Aprovado',
-    status: 'approved',
-    date: '18/06/2026',
-    supplier: 'Marcenaria do seu Carlos',
-    value: 'R$2034,76',
-  },
-  {
-    id: 5,
-    title: 'Orçamento das\nPortas da Casinha',
-    statusLabel: 'Aprovado',
-    status: 'approved',
-    date: '18/06/2026',
-    supplier: 'Marcenaria do seu Carlos',
-    value: 'R$2034,76',
-  },
-  {
-    id: 6,
-    title: 'Orçamento das\nPortas da Casinha',
-    statusLabel: 'Recusado',
-    status: 'rejected',
-    date: '18/06/2026',
-    supplier: 'Marcenaria do seu Carlos',
-    value: 'R$2034,76',
-  },
-];
 
 function statusTone(status: BudgetCardStatus) {
   switch (status) {
@@ -90,14 +48,123 @@ function statusTone(status: BudgetCardStatus) {
   }
 }
 
+function normalizeBudgetStatus(status?: string): BudgetCardStatus {
+  switch ((status ?? 'pendente').toLowerCase()) {
+    case 'aprovado':
+    case 'approved':
+      return 'approved';
+    case 'recusado':
+    case 'rejected':
+      return 'rejected';
+    default:
+      return 'pending';
+  }
+}
+
+function statusLabel(status: BudgetCardStatus) {
+  switch (status) {
+    case 'approved':
+      return 'Aprovado';
+    case 'rejected':
+      return 'Recusado';
+    default:
+      return 'Aguardando';
+  }
+}
+
+function formatCurrency(value?: string | number) {
+  const numberValue = typeof value === 'string' ? Number(value) : value;
+
+  if (typeof numberValue !== 'number' || Number.isNaN(numberValue)) {
+    return 'R$ 0,00';
+  }
+
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  }).format(numberValue);
+}
+
+function formatDate(dateValue?: string) {
+  if (!dateValue) {
+    return 'Sem data';
+  }
+
+  const parsedDate = new Date(dateValue);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return 'Sem data';
+  }
+
+  return new Intl.DateTimeFormat('pt-BR').format(parsedDate);
+}
+
+function buildDocumentUrl(filePath?: string | null) {
+  if (!filePath) {
+    return null;
+  }
+
+  const baseUrl = API_BASE_URL?.replace(/\/api\/?$/, '') ?? '';
+  return `${baseUrl}/storage/${filePath}`;
+}
+
 export function ClientBudgetsPage() {
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  const [budgetCards, setBudgetCards] = useState<BudgetCardItem[]>([]);
+  const [loadingProjects, setLoadingProjects] = useState(true);
+  const [loadingBudgets, setLoadingBudgets] = useState(false);
+  const [savingBudgetId, setSavingBudgetId] = useState<number | null>(null);
+
+  const loadBudgets = useCallback(async (projectId: number | null) => {
+    if (!projectId) {
+      setBudgetCards([]);
+      return;
+    }
+
+    setLoadingBudgets(true);
+
+    try {
+      const project = await fetchProjeto(String(projectId));
+      const tasks = project.etapas.flatMap(etapa => etapa.tarefas);
+
+      const budgetsByTask = await Promise.all(
+        tasks.map(async task => {
+          const response = await axiosIns.get(`/tasks/${task.id}/budgets`);
+          const taskBudgets: BudgetApiItem[] = response.data.budgets ?? [];
+
+          return taskBudgets.map(budget => {
+            const normalizedStatus = normalizeBudgetStatus(budget.status);
+
+            return {
+              id: budget.id,
+              taskId: task.id,
+              title: `Orçamento de ${task.name}`,
+              status: normalizedStatus,
+              statusLabel: statusLabel(normalizedStatus),
+              date: formatDate(budget.created_at),
+              supplier: budget.supplier ?? 'Fornecedor não informado',
+              value: formatCurrency(budget.value),
+              documentUrl: buildDocumentUrl(budget.file_path),
+            };
+          });
+        })
+      );
+
+      setBudgetCards(budgetsByTask.flat());
+    } catch {
+      setBudgetCards([]);
+    } finally {
+      setLoadingBudgets(false);
+    }
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadProjects() {
+      setLoadingProjects(true);
+
       try {
         const response = await axiosIns.get('/projects');
         const nextProjects: ProjectItem[] = response.data.projects?.map((project: any) => ({
@@ -119,6 +186,10 @@ export function ClientBudgetsPage() {
         const fallbackProjects = [{ id: 1, name: 'Puxadinho no Fundo do Quintal' }];
         setProjects(fallbackProjects);
         setSelectedProjectId(fallbackProjects[0].id);
+      } finally {
+        if (isMounted) {
+          setLoadingProjects(false);
+        }
       }
     }
 
@@ -129,7 +200,55 @@ export function ClientBudgetsPage() {
     };
   }, []);
 
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadSelectedProjectBudgets() {
+      if (!selectedProjectId) {
+        setBudgetCards([]);
+        return;
+      }
+
+      await loadBudgets(selectedProjectId);
+      if (!isMounted) return;
+    }
+
+    loadSelectedProjectBudgets();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [selectedProjectId, loadBudgets]);
+
+  async function updateBudgetStatus(budgetId: number, taskId: number, status: 'aprovado' | 'recusado') {
+    setSavingBudgetId(budgetId);
+
+    try {
+      const formData = new FormData();
+      formData.append('_method', 'PUT');
+      formData.append('status', status);
+
+      await axiosIns.post(`/tasks/${taskId}/budgets/${budgetId}`, formData);
+      await loadBudgets(selectedProjectId);
+    } catch {
+      setBudgetCards(prev => prev.map(card => {
+        if (card.id !== budgetId) return card;
+
+        return {
+          ...card,
+          status: 'pending',
+          statusLabel: 'Aguardando',
+        };
+      }));
+    } finally {
+      setSavingBudgetId(null);
+    }
+  }
+
   const selectedProject = projects.find(project => project.id === selectedProjectId);
+  const hasBudgets = budgetCards.length > 0;
+  const selectedProjectName = selectedProject?.name ?? 'este projeto';
+  const isLoading = loadingProjects || loadingBudgets;
 
   return (
     <div className="budget-page-shell">
@@ -162,8 +281,10 @@ export function ClientBudgetsPage() {
             </div>
           </header>
 
+          {isLoading && <p className="budget-page-sr-only">Carregando orçamentos...</p>}
+
           <div className="budget-grid">
-            {budgetCards.map(card => (
+            {hasBudgets ? budgetCards.map(card => (
               <article key={card.id} className={`budget-card budget-card--${statusTone(card.status)}`}>
                 <div className="budget-card-top" />
 
@@ -178,17 +299,31 @@ export function ClientBudgetsPage() {
                   <p className="budget-card-date">{card.date}</p>
                   <span className="budget-card-chip">{card.supplier}</span>
                   <span className="budget-card-amount">{card.value}</span>
-                  <a href="#" className="budget-card-link" onClick={(event) => event.preventDefault()}>
-                    ↗ Visualizar o documento disponível
-                  </a>
+                  {card.documentUrl ? (
+                    <a href={card.documentUrl} target="_blank" rel="noreferrer" className="budget-card-link">
+                      ↗ Visualizar o documento disponível
+                    </a>
+                  ) : (
+                    <span className="budget-card-link">Documento não disponível</span>
+                  )}
                 </div>
 
                 {card.status === 'pending' ? (
                   <div className="budget-card-actions">
-                    <button type="button" className="budget-action-button budget-action-button--approve">
+                    <button
+                      type="button"
+                      className="budget-action-button budget-action-button--approve"
+                      onClick={() => updateBudgetStatus(card.id, card.taskId, 'aprovado')}
+                      disabled={savingBudgetId === card.id}
+                    >
                       APROVAR
                     </button>
-                    <button type="button" className="budget-action-button budget-action-button--reject">
+                    <button
+                      type="button"
+                      className="budget-action-button budget-action-button--reject"
+                      onClick={() => updateBudgetStatus(card.id, card.taskId, 'recusado')}
+                      disabled={savingBudgetId === card.id}
+                    >
                       RECUSAR
                     </button>
                   </div>
@@ -198,7 +333,17 @@ export function ClientBudgetsPage() {
                   </div>
                 )}
               </article>
-            ))}
+            )) : (
+              <article className="budget-card budget-card--gray">
+                <div className="budget-card-top" />
+                <div className="budget-card-inner">
+                  <h2 className="budget-card-title">Sem orçamentos</h2>
+                  <p className="budget-card-date">
+                    Ainda não existem orçamentos cadastrados para {selectedProjectName}.
+                  </p>
+                </div>
+              </article>
+            )}
           </div>
 
           {selectedProject && <span className="budget-page-sr-only">Projeto selecionado: {selectedProject.name}</span>}
