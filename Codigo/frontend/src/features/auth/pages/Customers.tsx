@@ -241,7 +241,7 @@ export function Customers() {
 
         <div className="customers-content">
           {/* Page header */}
-          <div className="page-header">
+          <div className="customers-page-header">
             <div>
               <h1 className="page-title">Clientes do escritório</h1>
               <p className="page-subtitle">Gerencie sua carteira de clientes e projetos ativos.</p>
