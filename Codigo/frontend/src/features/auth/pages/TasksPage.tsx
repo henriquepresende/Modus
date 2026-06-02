@@ -24,6 +24,7 @@ export function Tasks() {
 
     const { id } = useParams()
 
+    const [budgetTaskId, setBudgetTaskId] = useState<number | null>(null);
     //toolbar
     const [activeMode, setActiveMode] = useState<ToolbarMode>('info');
     //modalFile
@@ -105,6 +106,7 @@ export function Tasks() {
                 // Seleciona a tarefa e abre modal de orçamento
                 setTaskSelecionada(taskCompleta ?? null);
                 setEtapaDaTaskSelecionada(etapa?.id ?? null);
+                setBudgetTaskId(Number(taskCompleta?.id));
                 setBudgetParaEditar(null);
                 setBudgetModalIsOpen(true);
                 break;
@@ -180,6 +182,7 @@ export function Tasks() {
                 break;
             default:
                 return ""
+                break
         }
     }
 
@@ -324,28 +327,28 @@ export function Tasks() {
 
     function handleOpenAddBudget() {
         setBudgetParaEditar(null);
+        setBudgetTaskId(Number(taskSelecionada?.id));
         setBudgetModalIsOpen(true);
     }
 
     function handleOpenEditBudget(budget: any) {
         setBudgetParaEditar(budget);
+        setBudgetTaskId(Number(taskSelecionada?.id));
         setBudgetModalIsOpen(true);
     }
 
     async function handleSaveBudget(formData: FormData) {
-        if (!taskSelecionada) return;
+        if (!budgetTaskId) return;
+
         setLoading(true);
 
         try {
-            const taskId = Number(taskSelecionada.id);
-
             if (budgetParaEditar) {
-                await editarBudget(taskId, budgetParaEditar.id, formData);
+                await editarBudget(budgetTaskId, budgetParaEditar.id, formData);
             } else {
-                await cadastrarBudget(taskId, formData);
+                await cadastrarBudget(budgetTaskId, formData);
             }
-
-            await loadBudgets(taskId);
+            await loadBudgets(budgetTaskId);
             setBudgetModalIsOpen(false);
         } catch (error: any) {
             setTitle('Erro no orçamento');
@@ -357,11 +360,10 @@ export function Tasks() {
     }
 
     async function handleDeleteBudget(budgetId: number) {
-        if (!taskSelecionada) return;
+        if (!budgetTaskId) return;
         setLoading(true);
-
+        const taskId = budgetTaskId
         try {
-            const taskId = Number(taskSelecionada.id);
             await deletarBudget(taskId, budgetId);
             await loadBudgets(taskId);
             setBudgetModalIsOpen(false);
@@ -427,9 +429,9 @@ export function Tasks() {
                         <GraphGantt
                             tasks={ganttTasks}
                             click={handleGanttTaskClick}
-                            /*
-                            onDateChange={handleDateChange}
-                            */
+                        /*
+                        onDateChange={handleDateChange}
+                        */
                         />
                         <AsideTasks
                             nomeTask={taskSelecionada?.name ?? ''}
