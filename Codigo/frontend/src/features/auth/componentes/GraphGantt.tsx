@@ -3,9 +3,14 @@ import './css/GraphGantt.css';
 import Gantt from 'frappe-gantt';
 import { useEffect, useRef } from 'react';
 
-export function GraphGantt({ tasks, click, contextMenu, onDateChange }: { tasks: any; click: any; contextMenu: any; onDateChange?: (task: any, start: Date, end: Date) => void }) {
+export function GraphGantt({ tasks, click, onDateChange }: { tasks: any; click: any; onDateChange?: (task: any, start: Date, end: Date) => void }) {
 
     const ganttRef = useRef<any>(null);
+    const clickRef = useRef(click);
+
+    useEffect(() => {
+        clickRef.current = click;
+    }, [click]);
 
     useEffect(() => {
 
@@ -28,7 +33,7 @@ export function GraphGantt({ tasks, click, contextMenu, onDateChange }: { tasks:
             //view_mode_select: true,
             readonly_progress: true,
             popup: false,
-            on_click: click,
+            on_click: (task: any) => clickRef.current?.(task),
             on_data_change: onDateChange,
         });
 
@@ -45,18 +50,5 @@ export function GraphGantt({ tasks, click, contextMenu, onDateChange }: { tasks:
         ganttRef.current.refresh(tasks);
     }, [tasks]);
 
-    function handleContextMenu(e: React.MouseEvent) {
-        const barWrapper = (e.target as Element).closest('.bar-wrapper');
-        if (!barWrapper) return;
-
-        e.preventDefault();
-
-        const taskId = barWrapper.getAttribute('data-id');
-        const task = ganttRef.current?.get_task(taskId);
-
-        contextMenu(task);
-    }
-
-
-    return <div id="gantt-chart" className="chart" onContextMenu={handleContextMenu} />;
+    return <div id="gantt-chart" className="chart" />;
 }

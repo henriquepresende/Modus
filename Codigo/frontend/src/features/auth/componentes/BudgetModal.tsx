@@ -9,26 +9,23 @@ interface BudgetModalProps {
   onClose: () => void;
   onSave: (data: FormData) => void;
   onDelete?: (id: number) => void;
-  budgetParaEditar?: any | null; 
+  budgetParaEditar?: any | null;
 }
 
 export function BudgetModal({ isOpen, onClose, onSave, onDelete, budgetParaEditar }: BudgetModalProps) {
   const isEditing = !!budgetParaEditar;
   const fileRef = useRef<HTMLInputElement>(null);
-  
-  // Estados dos campos
+
   const [supplier, setSupplier] = useState('');
   const [valueStr, setValueStr] = useState('');
   const [description, setDescription] = useState('');
   const [fileName, setFileName] = useState<string | null>(null);
 
-  // Preenche os campos se for edição
   useEffect(() => {
     if (isOpen) {
       if (budgetParaEditar) {
         setSupplier(budgetParaEditar.supplier ?? '');
         setDescription(budgetParaEditar.description ?? '');
-        // Formata o valor numérico (ex: 2154.67) para string "2154,67" (para exibição inicial limpa)
         setValueStr(budgetParaEditar.value ? budgetParaEditar.value.replace('.', ',') : '');
       } else {
         setSupplier('');
@@ -42,42 +39,41 @@ export function BudgetModal({ isOpen, onClose, onSave, onDelete, budgetParaEdita
 
   if (!isOpen) return null;
 
-  // Lógica simples para permitir números e vírgula/ponto
   const handleValueChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let val = e.target.value.replace(/[^0-9.,]/g, '');
+    const val = e.target.value.replace(/[^0-9.,]/g, '');
     setValueStr(val);
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
     const fd = new FormData();
     fd.append('supplier', supplier);
     fd.append('description', description);
-    
-    // Converte a string "2154,67" para numérico "2154.67" pro Laravel aceitar
-    const numericValue = valueStr.replace(',', '.');
-    fd.append('value', numericValue);
-
+    fd.append('value', valueStr.replace(',', '.'));
     const file = fileRef.current?.files?.[0];
-    if (file) {
-        fd.append('file', file);
-    }
+    if (file) fd.append('file', file);
+    onSave(fd);
+  };
 
-    onSave(fd); 
+  // ← captura o id no momento do render, quando budgetParaEditar ainda existe
+  const handleDelete = () => {
+    if (onDelete && budgetParaEditar?.id != null) {
+      onDelete(budgetParaEditar.id);
+    }
   };
 
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-card budget-modal" onClick={e => e.stopPropagation()}>
-        <button type="button" className="modal-close" onClick={onClose}><X size={20} /></button>
-        
+        <button type="button" className="modal-close" onClick={onClose}>
+          <X size={20} />
+        </button>
+
         <h2 className="modal-heading" style={{ marginBottom: '24px', fontSize: '1.3rem' }}>
           {isEditing ? 'Editar orçamento' : 'Cadastrar orçamento'}
         </h2>
 
         <form className="modal-form" onSubmit={handleSubmit}>
-          
           <div className="form-row">
             <Input
               label="FORNECEDOR"
@@ -118,8 +114,10 @@ export function BudgetModal({ isOpen, onClose, onSave, onDelete, budgetParaEdita
                 <span style={{ color: 'var(--accent)', fontWeight: 600 }}>✓ {fileName}</span>
               ) : isEditing && budgetParaEditar?.file_path ? (
                 <span style={{ color: 'var(--text-muted)', fontSize: '0.82rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-                  <span style={{color: '#333'}}>Documento salvo ↘</span>
-                  <span style={{color: '#D32F2F', cursor: 'pointer'}}>× DELETAR ATUAL E ADICIONAR UM NOVO DOCUMENTO</span>
+                  <span style={{ color: '#333' }}>Documento salvo ↘</span>
+                  <span style={{ color: '#D32F2F', cursor: 'pointer' }}>
+                    × DELETAR ATUAL E ADICIONAR UM NOVO DOCUMENTO
+                  </span>
                 </span>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
@@ -143,12 +141,8 @@ export function BudgetModal({ isOpen, onClose, onSave, onDelete, budgetParaEdita
               CANCELAR
             </Button>
 
-            {isEditing && (
-              <Button 
-                type="button" 
-                style={{ backgroundColor: '#BA1A1A', color: '#FFF' }}
-                onClick={() => onDelete && onDelete(budgetParaEditar.id)}
-              >
+            {isEditing && onDelete && (
+              <Button type="button" className="btn-delete" onClick={handleDelete}>
                 DELETAR ORÇAMENTO
               </Button>
             )}
@@ -157,7 +151,6 @@ export function BudgetModal({ isOpen, onClose, onSave, onDelete, budgetParaEdita
               {isEditing ? 'EDITAR ORÇAMENTO' : 'CADASTRAR ORÇAMENTO'}
             </Button>
           </div>
-
         </form>
       </div>
     </div>

@@ -151,7 +151,7 @@
     padding: 6px 0;
 }
 
-.check-button input{
+.check-button input {
     appearance: none;
     width: 20px;
     min-width: 20px;
@@ -229,7 +229,6 @@
     transform: rotate(90deg);
 }
 
-/* ─── Item de tarefa — deve ter exatamente row_height ─── */
 .tarefa-item {
     display: flex;
     align-items: center;
@@ -257,13 +256,66 @@
     flex-shrink: 0;
 }
 
-/* esconde o texto que sai da barra */
 .bar {
     overflow: hidden !important;
     text-overflow: ellipsis;
 }
 
-/* limita o texto ao tamanho da barra */
 .gantt .bar-wrapper .bar-label {
     clip-path: inset(0);
+}
+
+/* BARRA DE FERRAMENTAS*/
+.toolbar {
+    background-color: var(--branco);
+    padding: 6px;
+    border-radius: 50px;
+    position: fixed;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 999;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.toolbar-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+}
+
+.toolbar-btn {
+    background: none;
+    border: none;
+    padding: 12px;
+    border-radius: 50%;
+    /* Garante que o hover/active fique perfeitamente circular */
+    cursor: pointer;
+    display: flex;
+    /* Centraliza o ícone do Lucide internamente */
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    color: var(--cinza-escuro, #555);
+    /* Cor padrão para os ícones desativados */
+}
+
+.toolbar-btn:hover:not(.active) {
+    background-color: var(--cinza-claro, #f0f2f5);
+    color: var(--branco, #fff);
+    transform: scale(1.05);
+    /* Leve pulsação ao passar o mouse */
+}
+
+/* Estado ativo do botão */
+.toolbar-btn.active {
+    background-color: var(--azul-saturado);
+    color: var(--branco, #fff);
+    /* Altera a cor do ícone Lucide para branco quando ativo */
+    box-shadow: 0 4px 10px rgba(var(--azul-saturado-rgb), 0.3);
+    /* Sombra opcional no botão ativo */
 }
