@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Sidebar } from '../../auth/pages/Sidebar';
 import { Header } from '../../auth/pages/Header';
 import axiosIns from '../../services/axios';
@@ -109,6 +110,7 @@ function buildDocumentUrl(filePath?: string | null) {
 }
 
 export function ClientBudgetsPage() {
+  const navigate = useNavigate();
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
   const [budgetCards, setBudgetCards] = useState<BudgetCardItem[]>([]);
@@ -285,7 +287,20 @@ export function ClientBudgetsPage() {
 
           <div className="budget-grid">
             {hasBudgets ? budgetCards.map(card => (
-              <article key={card.id} className={`budget-card budget-card--${statusTone(card.status)}`}>
+              <article
+                key={card.id}
+                className={`budget-card budget-card--${statusTone(card.status)}`}
+                role="button"
+                tabIndex={0}
+                aria-label={`Abrir historico do orcamento ${card.title}`}
+                onClick={() => navigate(`/orcamentos/logs/${card.id}`)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    navigate(`/orcamentos/logs/${card.id}`);
+                  }
+                }}
+              >
                 <div className="budget-card-top" />
 
                 <div className="budget-card-inner">
@@ -300,7 +315,13 @@ export function ClientBudgetsPage() {
                   <span className="budget-card-chip">{card.supplier}</span>
                   <span className="budget-card-amount">{card.value}</span>
                   {card.documentUrl ? (
-                    <a href={card.documentUrl} target="_blank" rel="noreferrer" className="budget-card-link">
+                    <a
+                      href={card.documentUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="budget-card-link"
+                      onClick={(event) => event.stopPropagation()}
+                    >
                       ↗ Visualizar o documento disponível
                     </a>
                   ) : (
@@ -313,7 +334,10 @@ export function ClientBudgetsPage() {
                     <button
                       type="button"
                       className="budget-action-button budget-action-button--approve"
-                      onClick={() => updateBudgetStatus(card.id, card.taskId, 'aprovado')}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        updateBudgetStatus(card.id, card.taskId, 'aprovado');
+                      }}
                       disabled={savingBudgetId === card.id}
                     >
                       APROVAR
@@ -321,7 +345,10 @@ export function ClientBudgetsPage() {
                     <button
                       type="button"
                       className="budget-action-button budget-action-button--reject"
-                      onClick={() => updateBudgetStatus(card.id, card.taskId, 'recusado')}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        updateBudgetStatus(card.id, card.taskId, 'recusado');
+                      }}
                       disabled={savingBudgetId === card.id}
                     >
                       RECUSAR

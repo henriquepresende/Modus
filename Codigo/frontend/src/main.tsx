@@ -13,6 +13,7 @@ import { Tasks } from './features/auth/pages/TasksPage'; //tasks em desenvolvime
 import { Projects } from './features/auth/pages/projects';
 import { Team } from './features/auth/pages/team/Team';
 import { ClientBudgetsPage } from './features/budgets/pages/ClientBudgetsPage';
+import { BudgetLogsPage } from './features/budgets/pages/BudgetLogsPage';
 import { MailboxPage, WriteEmailPage } from './features/mailbox';
 import PrivateRoute from './features/services/PrivateRoute'
 import App from './App';
@@ -70,6 +71,10 @@ const router = createBrowserRouter([
       {
         path: '/orcamentos',
         element: <ClientBudgetsPage />
+      },
+      {
+        path: '/orcamentos/logs/:budgetId',
+        element: <BudgetLogsPage />
       },
       {
         path: '/mailbox',

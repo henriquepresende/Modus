@@ -13,6 +13,7 @@ export function Sidebar() {
     // Identifica se estamos na página de tarefas lendo a URL
     const isCollapsed = location.pathname.includes('/tasks');
     const isActive = (path: string) => location.pathname === path;
+    const isBudgetRoute = location.pathname.startsWith('/orcamentos');
 
     async function handleLogout() {
         const token = localStorage.getItem('token');
@@ -83,12 +84,12 @@ export function Sidebar() {
                 </div>
 
                 <div 
-                    className={`menu-item ${isActive('/orcamentos') ? 'active' : ''}`} 
+                    className={`menu-item ${isBudgetRoute ? 'active' : ''}`} 
                     onClick={() => navigate('/orcamentos')}
                     title={isCollapsed ? "Orçamento" : undefined}
                 >
-                    <div className={`icon ${isActive('/orcamentos') ? 'active-icon' : ''}`}>
-                        <ReceiptText size={20} color={isActive('/orcamentos') ? '#ffffff' : '#666666'} />
+                    <div className={`icon ${isBudgetRoute ? 'active-icon' : ''}`}>
+                        <ReceiptText size={20} color={isBudgetRoute ? '#ffffff' : '#666666'} />
                     </div>
                     {!isCollapsed && <span>Orçamento</span>}
                 </div>
