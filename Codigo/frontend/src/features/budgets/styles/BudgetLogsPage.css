@@ -134,16 +134,20 @@
 }
 
 .budget-log-avatar {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #cad7ec 0%, #9db7e1 100%);
-  color: #1f3251;
+  background: linear-gradient(135deg, #3b6fc9 0%, #6a9fd8 100%);
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: 0 1px 4px rgba(47, 94, 157, 0.25);
+  text-transform: uppercase;
 }
 
 .budget-log-action {

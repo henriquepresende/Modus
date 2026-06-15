@@ -1,5 +1,5 @@
 import '../styles/Sidebar.css';
-import { LayoutDashboard, Users, PencilRuler, Settings, LogOut, User, ReceiptText } from 'lucide-react';
+import { LayoutDashboard, Users, PencilRuler, Settings, LogOut, User, ReceiptText, ScrollText } from 'lucide-react';
 import { API_BASE_URL } from '../../../config/api.config';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
@@ -14,6 +14,7 @@ export function Sidebar() {
     const isCollapsed = location.pathname.includes('/tasks');
     const isActive = (path: string) => location.pathname === path;
     const isBudgetRoute = location.pathname.startsWith('/orcamentos');
+    const isLogsRoute = location.pathname.startsWith('/logs');
 
     async function handleLogout() {
         const token = localStorage.getItem('token');
@@ -92,6 +93,17 @@ export function Sidebar() {
                         <ReceiptText size={20} color={isBudgetRoute ? '#ffffff' : '#666666'} />
                     </div>
                     {!isCollapsed && <span>Orçamento</span>}
+                </div>
+
+                <div 
+                    className={`menu-item ${isLogsRoute ? 'active' : ''}`} 
+                    onClick={() => navigate('/logs')}
+                    title={isCollapsed ? "Historico" : undefined}
+                >
+                    <div className={`icon ${isLogsRoute ? 'active-icon' : ''}`}>
+                        <ScrollText size={20} color={isLogsRoute ? '#ffffff' : '#666666'} />
+                    </div>
+                    {!isCollapsed && <span>Histórico de Atividades</span>}
                 </div>
 
                 <div 
