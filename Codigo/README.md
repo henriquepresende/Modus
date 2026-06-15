@@ -41,8 +41,13 @@ frontend/
 │-- public/          # Arquivos estáticos
 │-- src/             # Código fonte da aplicação
 │   │-- assets/      # Imagens e arquivos
+    |-- config/      # API rotas config
+    |-- services/    # Faz as requisições para o backend
 │   │-- components/  # Componentes reutilizáveis
-│   │-- pages/       # Páginas da aplicação
+│   │-- pages/       # Uma pasta por página
+    |-- styles       # pagina para estilo das paginas e globais
+    |-- features/    # Componentes específicos de uma feature
+    |-- hooks/       # Hooks personalizados
 │   │-- App.tsx      # Componente principal
 │   │-- main.tsx     # Ponto de entrada
 │
