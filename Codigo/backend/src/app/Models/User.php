@@ -66,4 +66,9 @@ class User extends Authenticatable
     {
         return $this->hasOne(Architect::class, 'user_id');
     }
+
+    public function logs()
+    {
+        return $this->hasMany(ProjectLog::class);
+    }
 }

@@ -54,4 +54,9 @@ class Project extends Model
     {
         return $this->hasMany(Step::class);
     }
+
+    public function logs()
+    {
+        return $this->hasMany(ProjectLog::class);
+    }
 }

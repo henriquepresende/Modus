@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Architect;
 use App\Models\Step;
 use App\Models\Task;
+use App\Services\ProjectLogService;
 use Illuminate\Http\Request;
 
 class TaskController extends Controller
@@ -50,6 +52,12 @@ class TaskController extends Controller
         if (!empty($validated['architects'])) {
             $task->architects()->sync($validated['architects']);
         }
+
+        ProjectLogService::log(
+            action: "Criou a tarefa: {$task->name}",
+            projectId: $step->project_id,
+        );
+
         return response()->json([
             'message' => 'Tarefa criada com sucesso.',
             'task'    => $task->load('type'),
@@ -78,13 +86,13 @@ class TaskController extends Controller
     }
 
     /**
-     * Atualiza uma tarefa específica de uma etapa.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  App\Models\Step  $step
-     * @param  App\Models\Task  $task
-     * @return \Illuminate\Http\JsonResponse
-     */
+    * Atualiza uma tarefa específica de uma etapa.
+    *
+    * @param  \Illuminate\Http\Request  $request
+    * @param  \App\Models\Step  $step
+    * @param  \App\Models\Task  $task
+    * @return \Illuminate\Http\JsonResponse
+    */
     public function update(Request $request, Step $step, Task $task)
     {
         if ($task->step_id !== $step->id) {
@@ -102,19 +110,44 @@ class TaskController extends Controller
             'type_id'        => ['sometimes', 'integer', 'exists:type_task,id'],
             'dependencies'   => ['nullable', 'array'],
             'dependencies.*' => ['string'],
-            'architects'   => ['nullable', 'array'],
-            'architects.*' => ['integer', 'exists:architects,id'],
-            
+            'architects'     => ['nullable', 'array'],
+            'architects.*'   => ['integer', 'exists:architects,id'],
         ]);
 
-        if (!empty($validated['architects'])) {
-            $task->architects()->sync($validated['architects']);
+        $task->fill($validated);
+
+        $changes = [];
+
+        foreach ($task->getDirty() as $field => $newValue) {
+            $oldValue = $task->getOriginal($field);
+
+            $changes[] = "{$field}: '{$oldValue}' → '{$newValue}'";
         }
-        $task->update($validated);
+
+        $task->save();
+
+        if ($request->has('architects')) {
+            $oldArchitects = $task->architects()->pluck('name')->sort()->values()->toArray();
+
+            $task->architects()->sync($validated['architects'] ?? []);
+
+            $newArchitects = $task->architects()->pluck('name')->sort()->values()->toArray();
+
+            if ($oldArchitects !== $newArchitects) {
+                $changes[] = "architects: [" . implode(', ', $oldArchitects) . "] → [" . implode(', ', $newArchitects) . "]";
+            }
+        }
+
+        if (!empty($changes)) {
+            ProjectLogService::log(
+                action: "Atualizou a tarefa '{$task->name}': " . implode(', ', $changes),
+                projectId: $step->project_id,
+            );
+        }
 
         return response()->json([
             'message' => 'Tarefa atualizada com sucesso.',
-            'task'    => $task->load('type'),
+            'task' => $task->load(['type', 'architects']),
         ]);
     }
 
@@ -135,6 +168,11 @@ class TaskController extends Controller
 
         $task->delete();
 
+        ProjectLogService::log(
+            action: "Removeu a tarefa: {$task->name}",
+            projectId: $step->project_id,
+        );
+        
         return response()->json([
             'message' => 'Tarefa removida com sucesso.',
         ]);

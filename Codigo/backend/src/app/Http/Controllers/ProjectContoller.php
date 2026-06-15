@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Address;
+use App\Models\Architect;
+use App\Models\Client;
 use App\Models\Project;
+use App\Services\ProjectLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -73,7 +76,11 @@ class ProjectContoller extends Controller
             ]);
 
             $project->architects()->sync($validated['architects']);
-
+            
+            ProjectLogService::log(
+                action: "Criou o projeto: {$project->name}",
+                projectId: $project->id,
+            );
             DB::commit();
 
             return response()->json([
@@ -105,26 +112,19 @@ class ProjectContoller extends Controller
         ]);
     }
 
-     /**
-     * Atualiza um projeto específico.
-     *
-      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Project  $project
-     * @return \Illuminate\Http\JsonResponse
-     */
     public function update(Request $request, Project $project)
     {
         $validated = $request->validate([
-            'name'        => ['sometimes', 'string', 'max:255'],
-            'client_id'   => ['sometimes', 'integer', 'exists:clients,id'],
-            'foto'        => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
-            'logradouro'  => ['sometimes', 'string'],
-            'numero'      => ['sometimes', 'string'],
-            'complemento' => ['nullable', 'string'],
-            'bairro'      => ['sometimes', 'string'],
-            'cidade'      => ['sometimes', 'string'],
-            'estado'      => ['sometimes', 'string'],
-            'cep'         => ['sometimes', 'string'],
+            'name'         => ['sometimes', 'string', 'max:255'],
+            'client_id'    => ['sometimes', 'integer', 'exists:clients,id'],
+            'foto'         => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
+            'logradouro'   => ['sometimes', 'string'],
+            'numero'       => ['sometimes', 'string'],
+            'complemento'  => ['nullable', 'string'],
+            'bairro'       => ['sometimes', 'string'],
+            'cidade'       => ['sometimes', 'string'],
+            'estado'       => ['sometimes', 'string'],
+            'cep'          => ['sometimes', 'string'],
             'architects'   => ['sometimes', 'array'],
             'architects.*' => ['integer', 'exists:architects,id'],
         ]);
@@ -132,10 +132,13 @@ class ProjectContoller extends Controller
         try {
             DB::beginTransaction();
 
-            $project->load('address');
+            $project->load(['address', 'client', 'architects']);
+
+            $changes = [];
 
             if ($project->address) {
-                $project->address->update([
+
+                $project->address->fill([
                     'logradouro'  => $validated['logradouro']  ?? $project->address->logradouro,
                     'numero'      => $validated['numero']      ?? $project->address->numero,
                     'complemento' => $validated['complemento'] ?? $project->address->complemento,
@@ -144,8 +147,18 @@ class ProjectContoller extends Controller
                     'estado'      => $validated['estado']      ?? $project->address->estado,
                     'cep'         => $validated['cep']         ?? $project->address->cep,
                 ]);
+
+                foreach ($project->address->getDirty() as $field => $newValue) {
+                    $oldValue = $project->address->getOriginal($field);
+
+                    $changes[] = "endereço.{$field}: '{$oldValue}' para '{$newValue}'";
+                }
+
+                $project->address->save();
+
                 $address = $project->address;
             } else {
+
                 $address = Address::create([
                     'logradouro'  => $validated['logradouro'],
                     'numero'      => $validated['numero'],
@@ -155,23 +168,88 @@ class ProjectContoller extends Controller
                     'estado'      => $validated['estado'],
                     'cep'         => $validated['cep'],
                 ]);
+
+                $changes[] = 'endereço criado';
             }
 
-            $foto_path = $project->foto_path;
+            $fotoPath = $project->foto_path;
+
             if ($request->hasFile('foto')) {
-                $foto_path = $request->file('foto')->store('fotos', 'public');
+                $fotoPath = $request->file('foto')->store('fotos', 'public');
             }
 
-            $project->update([
-                'name'       => $validated['name']      ?? $project->name,
+            $project->fill([
+                'name'       => $validated['name'] ?? $project->name,
                 'client_id'  => $validated['client_id'] ?? $project->client_id,
-                'foto_path'  => $foto_path,
+                'foto_path'  => $fotoPath,
                 'address_id' => $address->id,
             ]);
 
+            foreach ($project->getDirty() as $field => $newValue) {
+
+                if ($field === 'client_id') {
+
+                    $oldClientName = $project->client?->name ?? 'Nenhum';
+
+                    $newClientName = Client::find($newValue)?->name ?? 'Nenhum';
+
+                    $changes[] = "cliente: '{$oldClientName}' para '{$newClientName}'";
+
+                    continue;
+                }
+
+                if ($field === 'foto_path') {
+                    $changes[] = 'foto alterada';
+                    continue;
+                }
+
+                $oldValue = $project->getOriginal($field);
+
+                $changes[] = "{$field}: '{$oldValue}' para '{$newValue}'";
+            }
+
+            $project->save();
+
             if (isset($validated['architects'])) {
+
+                $oldArchitectNames = $project->architects
+                    ->pluck('name')
+                    ->sort()
+                    ->values()
+                    ->toArray();
+
+                $newArchitectNames = Architect::whereIn(
+                    'id',
+                    $validated['architects']
+                )
+                    ->pluck('name')
+                    ->sort()
+                    ->values()
+                    ->toArray();
+
+                if ($oldArchitectNames !== $newArchitectNames) {
+
+                    $changes[] =
+                        "arquitetos: [" .
+                        implode(', ', $oldArchitectNames) .
+                        "] para [" .
+                        implode(', ', $newArchitectNames) .
+                        "]";
+                }
+
                 $project->architects()->sync($validated['architects']);
             }
+
+            $action = 'Projeto atualizado';
+
+            if (!empty($changes)) {
+                $action .= ' (' . implode(', ', $changes) . ')';
+            }
+
+            ProjectLogService::log(
+                $action,
+                $project->id
+            );
 
             DB::commit();
 
@@ -189,7 +267,6 @@ class ProjectContoller extends Controller
             ], 500);
         }
     }
-
     /**
      * Remove um project (soft delete).
      *
@@ -198,11 +275,16 @@ class ProjectContoller extends Controller
      */
     public function destroy(Project $project)
     {
+
+        ProjectLogService::log(
+            action: "Excluiu o projeto: {$project->name}",
+            projectId: $project->id,
+        );    
         $project->address->delete();
         $project->delete();
 
         return response()->json([
-            'message' => 'Cliente removido com sucesso.',
+            'message' => 'Projeto removido com sucesso.',
         ]);
     }
 }

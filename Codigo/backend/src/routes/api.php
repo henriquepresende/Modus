@@ -46,6 +46,8 @@ Route::middleware('auth:sanctum')->group(function ($router) {
     $router->apiResource('architects', ArchitectController::class);
     $router->apiResource('projects', ProjectContoller::class);
     $router->apiResource('type-tasks', TypeTaskController::class);
+
+    $router->post('projects/{project}', [ProjectContoller::class, 'update']);
 });
 
 Route::prefix('projects')->name('project.')->middleware(['auth:sanctum'])->group(function ($router) { 
