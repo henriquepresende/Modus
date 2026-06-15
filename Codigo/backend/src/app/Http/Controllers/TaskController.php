@@ -166,6 +166,12 @@ class TaskController extends Controller
             ], 404);
         }
 
+        if($task->dependencies) {
+            return response()->json([
+                'message' => 'Não é possível excluir a tarefa porque ela possui dependências.',
+            ], 400);
+        }
+        
         $task->delete();
 
         ProjectLogService::log(
