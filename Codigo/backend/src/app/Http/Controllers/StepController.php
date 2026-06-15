@@ -4,12 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\Step;
+use App\Services\ProjectLogService;
 use Illuminate\Http\Request;
 
 class StepController extends Controller
 {
     /**
-     * Lista todos os passos de um projeto.
+     * Lista todos os etapas de um projeto.
      *
      * @param  App\Models\Project  $project
      * @return \Illuminate\Http\JsonResponse
@@ -17,13 +18,13 @@ class StepController extends Controller
     public function index(Project $project)
         {
             return response()->json([
-                'message' => 'Lista de passos do projeto.',
+                'message' => 'Lista de etapas do projeto.',
                 'steps'   => $project->steps,
             ]);
         }
 
     /**
-     * Cria um novo passo para um projeto.
+     * Cria um novo etapa para um projeto.
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  App\Models\Project  $project
@@ -38,14 +39,18 @@ class StepController extends Controller
         $validated['project_id'] = $project->id;
         $step = Step::create($validated);
 
+        ProjectLogService::log(
+            action: "Criou a etapa: {$step->name}",
+            projectId: $project->id,
+        );
         return response()->json([
-            'message' => 'Passo criado com sucesso.',
+            'message' => 'Etapa criada com sucesso.',
             'step' => $step,
         ], 201);
     }
 
     /**
-    * Exibe um passo específico de um projeto.
+    * Exibe um etapa específico de um projeto.
     *
     * @param  App\Models\Project  $project
     * @param  App\Models\Step  $step
@@ -55,18 +60,18 @@ class StepController extends Controller
     {
         if ($step->project_id !== $project->id) {
             return response()->json([
-                'message' => 'Passo não encontrado para este projeto.',
+                'message' => 'Etapa não encontrada para este projeto.',
             ], 404);    
         };
          return response()->json([
-            'message' => 'Detalhes do passo.',
+            'message' => 'Detalhes do etapa.',
             'step' => $step,
         ]);
     }
 
 
     /**
-     * Atualiza um passo específico de um projeto.
+     * Atualiza um etapa específico de um projeto.
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  App\Models\Project  $project
@@ -80,18 +85,36 @@ class StepController extends Controller
                 'message' => 'Passo não encontrado para este projeto.',
             ], 404);    
         };
+
         $validated = $request->validate([
             'name' => ['sometimes', 'string', 'max:255'],
         ]);
-        $step->update($validated);
+
+        $step->fill($validated);
+
+        $changes = [];
+
+        if ($step->isDirty('name')) {
+            $changes[] = "nome: '{$step->getOriginal('name')}' → '{$step->name}'";
+        }
+
+        $step->save();
+
+        if (!empty($changes)) {
+            ProjectLogService::log(
+                action: "Atualizou a etapa '{$step->name}': " . implode(', ', $changes),
+                projectId: $project->id,
+            );
+        }
+
         return response()->json([
             'message' => 'Passo atualizado com sucesso.',
-            'step' => $step,
+            'step'    => $step,
         ]);
     }
 
     /**
-    * Remove um passo específico de um projeto.
+    * Remove um etapa específico de um projeto.
     *
     * @param  App\Models\Project  $project
     * @param  App\Models\Step  $step
@@ -101,14 +124,18 @@ class StepController extends Controller
     {
         if ($step->project_id !== $project->id) {
             return response()->json([
-                'message' => 'Passo não encontrado para este projeto.',
+                'message' => 'Etapa não encontrada para este projeto.',
             ], 404);
         }
 
+        ProjectLogService::log(
+            action: "Excluiu a etapa: {$step->name}",
+            projectId: $project->id,
+        );
         $step->delete();
 
         return response()->json([
-            'message' => 'Passo removido com sucesso.',
+            'message' => 'Etapa removida com sucesso.',
         ]);
     }
 }

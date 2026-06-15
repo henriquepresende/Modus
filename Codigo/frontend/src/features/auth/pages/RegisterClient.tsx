@@ -17,6 +17,46 @@ export function RegisterClient() {
   const [modalIsOpen, setModalIsOpen] = useState(false)
   const [subtitle, setSubtitle] = useState('')
   const [title, setTitle] = useState('')
+  const [cepLoading, setCepLoading] = useState(false)
+  const [addressFields, setAddressFields] = useState({
+    logradouro: '',
+    bairro: '',
+    cidade: '',
+    estado: '',
+    complemento: '',
+    numero: '',
+    cep: '',
+  })
+
+  async function handleCepBlur(cep: string) {
+    const cleaned = cep.replace(/\D/g, '')
+    if (cleaned.length !== 8) return
+
+    setCepLoading(true)
+    try {
+      const res = await axios.get(`https://viacep.com.br/ws/${cleaned}/json/`)
+      if (res.data.erro) {
+        setTitle('CEP não encontrado')
+        setSubtitle('Verifique o CEP informado e tente novamente.')
+        setModalIsOpen(true)
+        return
+      }
+      setAddressFields(prev => ({
+        ...prev,
+        logradouro: res.data.logradouro || '',
+        bairro: res.data.bairro || '',
+        cidade: res.data.localidade || '',
+        estado: res.data.uf || '',
+        cep: cleaned,
+      }))
+    } catch {
+      setTitle('Erro ao buscar CEP')
+      setSubtitle('Não foi possível consultar o CEP. Preencha manualmente.')
+      setModalIsOpen(true)
+    } finally {
+      setCepLoading(false)
+    }
+  }
 
   async function handleRegisterSubmit(data: {
     name: string;
@@ -25,19 +65,35 @@ export function RegisterClient() {
     password_confirmation: string;
     document: string;
     phone: string;
+    logradouro: string;
+    numero: string;
+    complemento: string;
+    bairro: string;
+    cidade: string;
+    estado: string;
+    cep: string;
   }) {
 
     try {
-      const payload = {
-        ...data,
-        role_id: 2
-      }
+      const { logradouro, numero, complemento, bairro, cidade, estado, cep, ...clientData } = data
 
+      const payload = {
+        ...clientData,
+        role_id: 2,
+        logradouro,
+        numero,
+        complemento,
+        bairro,
+        cidade,
+        estado,
+        cep,
+      }
       await axiosIns.post('/clients', payload)
 
       setTitle('Cliente registrado com sucesso!')
       setSubtitle("O novo cliente foi salvo com sucesso")
       setModalIsOpen(true)
+      navigate('/clients');
 
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
@@ -45,7 +101,7 @@ export function RegisterClient() {
           err.response?.data?.message ||
           "Tente novamente daqui a um tempo";
 
-        setTitle("O cliente não pôde ser editado")
+        setTitle("O cliente não pôde ser registrado")
         setSubtitle(mensagem)
         setModalIsOpen(true)
 
@@ -58,16 +114,18 @@ export function RegisterClient() {
   }
 
   return (
-    <div className="app-container">
+    <div className="app-container client">
       <Sidebar />
       <div className="main-content">
         <Header />
         <Form onSubmit={handleRegisterSubmit} titulo={"Cadastrar cliente"} subtitulo={"Adicione os dados do novo cliente"}>
+
+          {/* ── Dados pessoais ── */}
           <Input
             label={"NOME"}
             id={"name"}
             type="text"
-            placeholder="Digite o novo nome completo"
+            placeholder="Digite o nome completo"
             required
           />
 
@@ -80,7 +138,7 @@ export function RegisterClient() {
           />
 
           <Input
-            label={"DOCUMENTO (CPF OU CPNJ)"}
+            label={"DOCUMENTO (CPF OU CNPJ)"}
             id={"document"}
             type="text"
             placeholder="000.000.000-00"
@@ -91,12 +149,12 @@ export function RegisterClient() {
             label={"TELEFONE"}
             id={"phone"}
             type="text"
-            placeholder="(31)999001123"
+            placeholder="(31) 99900-1123"
             required
           />
 
           <Input
-            label={"CHAVE DE ACESSO (SENHA)"}
+            label={"SENHA"}
             id={"password"}
             type="password"
             placeholder="********"
@@ -111,29 +169,98 @@ export function RegisterClient() {
             required
           />
 
+          {/* ── Endereço ── */}
+          <Input
+            label={cepLoading ? "CEP (buscando...)" : "CEP"}
+            id={"cep"}
+            type="text"
+            placeholder="00000-000"
+            value={addressFields.cep}
+            onChange={e => setAddressFields(prev => ({ ...prev, cep: e.target.value }))}
+            onBlur={e => handleCepBlur(e.target.value)}
+            required
+          />
+
+          <Input
+            label={"LOGRADOURO"}
+            id={"logradouro"}
+            type="text"
+            placeholder="Rua, Avenida..."
+            value={addressFields.logradouro}
+            onChange={e => setAddressFields(prev => ({ ...prev, logradouro: e.target.value }))}
+            required
+          />
+
+          <Input
+            label={"NÚMERO"}
+            id={"numero"}
+            type="text"
+            placeholder="123"
+            value={addressFields.numero}
+            onChange={e => setAddressFields(prev => ({ ...prev, numero: e.target.value }))}
+            required
+          />
+
+          <Input
+            label={"COMPLEMENTO"}
+            id={"complemento"}
+            type="text"
+            placeholder="Apto, Bloco... (opcional)"
+            value={addressFields.complemento}
+            onChange={e => setAddressFields(prev => ({ ...prev, complemento: e.target.value }))}
+          />
+
+          <Input
+            label={"BAIRRO"}
+            id={"bairro"}
+            type="text"
+            placeholder="Nome do bairro"
+            value={addressFields.bairro}
+            onChange={e => setAddressFields(prev => ({ ...prev, bairro: e.target.value }))}
+            required
+          />
+
+          <Input
+            label={"CIDADE"}
+            id={"cidade"}
+            type="text"
+            placeholder="Nome da cidade"
+            value={addressFields.cidade}
+            onChange={e => setAddressFields(prev => ({ ...prev, cidade: e.target.value }))}
+            required
+          />
+
+          <Input
+            label={"ESTADO (UF)"}
+            id={"estado"}
+            type="text"
+            placeholder="MG"
+            maxLength={2}
+            value={addressFields.estado}
+            onChange={e => setAddressFields(prev => ({ ...prev, estado: e.target.value.toUpperCase() }))}
+            required
+          />
+
           <div className="button-group">
-            <Button
-              type='submit'
-              className='btn-save'>
+            <Button type='submit' className='btn-save'>
               <Save size={16} />
               SALVAR
             </Button>
 
-            <Button
-              type='button'
-              className='btn-cancel'
-              onClick={() => navigate('/clients')}>
+            <Button type='button' className='btn-cancel' onClick={() => navigate('/clients')}>
               <X size={16} />
               CANCELAR
             </Button>
           </div>
         </Form>
       </div>
-      <ModalWarning isOpen={modalIsOpen} titulo={title} subtitulo={subtitle} onCancel={() => setModalIsOpen(false)} />
+
+      <ModalWarning
+        isOpen={modalIsOpen}
+        titulo={title}
+        subtitulo={subtitle}
+        onCancel={() => setModalIsOpen(false)}
+      />
     </div>
   );
 }
-
-/*melhorar:
-*redirecionar com navigate apos o modal de aviso aparecer
-*/

@@ -21,11 +21,11 @@
   --vermelho: #d32f2f;
 }
 
+/* index.css */
 html,
 body,
 #root {
   min-height: 100vh;
-  overflow: hidden;
 }
 
 body {

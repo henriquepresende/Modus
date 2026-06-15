@@ -47,3 +47,10 @@
   font-weight: 600;
   color: #16A34A; /* Verde do seu layout */
 }
+
+.checkbox-group{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-evenly;
+  margin-bottom: 20px;
+}

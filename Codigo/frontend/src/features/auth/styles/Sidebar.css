@@ -1,68 +1,107 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
 
 .sidebar {
-    width: 250px;
-    background-color: #ffffff;
+    width: 184px;
+    background: #ffffff;
     height: 100vh;
-    padding: 40px 20px 20px 20px;
+    padding: 22px 14px 20px 18px;
     display: flex;
     flex-direction: column;
+    font-family: 'Sora', sans-serif;
+    transition: width 0.3s ease, padding 0.3s ease;
+}
+
+/* Estado Encolhido */
+.sidebar.collapsed {
+    width: 80px;
+    padding: 22px 10px 20px 10px;
+    align-items: center;
 }
 
 .logo {
-    color: #275594;
-    font-size: 28px;
-    font-weight: 500;
-    margin-bottom: 70px;
+    color: #2f5f9e;
+    font-size: 18px;
+    font-weight: 600;
+    font-style: italic;
+    letter-spacing: 0.04em;
+    margin: 2px 0 56px 0;
+    transition: all 0.3s ease;
+}
+
+/* Logo "M" no estado encolhido */
+.sidebar.collapsed .logo {
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 800;
+    margin: 2px 0 56px 0;
 }
 
 .menu-items {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 15px;
+    gap: 8px;
+    width: 100%;
 }
 
 .menu-item {
-    padding: 15px 20px;
-    border-radius: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
     cursor: pointer;
-    color: #555252;
+    color: #6d7280;
+    font-size: 0.82rem;
     font-weight: 500;
     display: flex;
     align-items: center;
     gap: 12px;
+    transition: background-color 0.15s ease, color 0.15s ease, padding 0.3s ease, justify-content 0.3s ease;
+}
+
+/* Centraliza os ícones quando não há texto */
+.sidebar.collapsed .menu-item {
+    padding: 10px;
+    justify-content: center;
 }
 
 .menu-item.active {
-    background-color: #D0DCE6;
-    color: #275594;
+    background-color: #e9eff8;
+    color: #2f5f9e;
     font-weight: 600;
 }
 
 .icon {
-    width: 32px;
-    height: 32px;
+    width: 22px;
+    height: 22px;
     border-radius: 6px;
-    background-color: #F0F0F0;
+    background-color: #f3f5f8;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
 
 .icon.active-icon {
-    background-color: #275594;
+    background-color: #2f5f9e;
 }
 
 .logout {
-    color: #BA1A1A;
+    color: #c03232;
     cursor: pointer;
-    padding: 15px 16px;
+    padding: 12px 12px;
+    font-size: 0.82rem;
     font-weight: 500;
     display: flex;
     align-items: center;
     gap: 12px;
+    width: 100%;
+    transition: justify-content 0.3s ease;
+}
+
+.sidebar.collapsed .logout {
+    justify-content: center;
+    padding: 12px 0;
 }
 
 .icon.logout-icon {
-    background-color: #FFEBEE;
+    background-color: #fff0f0;
 }

@@ -9,10 +9,11 @@ interface BudgetModalProps {
   onClose: () => void;
   onSave: (data: FormData) => void;
   onDelete?: (id: number) => void;
+  onStatusChange?: (budgetId: number, status: string) => void; // ← novo
   budgetParaEditar?: any | null;
 }
 
-export function BudgetModal({ isOpen, onClose, onSave, onDelete, budgetParaEditar }: BudgetModalProps) {
+export function BudgetModal({ isOpen, onClose, onSave, onDelete, onStatusChange, budgetParaEditar }: BudgetModalProps) {
   const isEditing = !!budgetParaEditar;
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -20,6 +21,7 @@ export function BudgetModal({ isOpen, onClose, onSave, onDelete, budgetParaEdita
   const [valueStr, setValueStr] = useState('');
   const [description, setDescription] = useState('');
   const [fileName, setFileName] = useState<string | null>(null);
+  const [status, setStatus] = useState<string>('pendente'); // ← novo
 
   useEffect(() => {
     if (isOpen) {
@@ -27,10 +29,12 @@ export function BudgetModal({ isOpen, onClose, onSave, onDelete, budgetParaEdita
         setSupplier(budgetParaEditar.supplier ?? '');
         setDescription(budgetParaEditar.description ?? '');
         setValueStr(budgetParaEditar.value ? budgetParaEditar.value.replace('.', ',') : '');
+        setStatus(budgetParaEditar.status ?? 'pendente'); // ← carrega status atual
       } else {
         setSupplier('');
         setValueStr('');
         setDescription('');
+        setStatus('pendente');
       }
       setFileName(null);
       if (fileRef.current) fileRef.current.value = '';
@@ -50,15 +54,24 @@ export function BudgetModal({ isOpen, onClose, onSave, onDelete, budgetParaEdita
     fd.append('supplier', supplier);
     fd.append('description', description);
     fd.append('value', valueStr.replace(',', '.'));
+    fd.append('status', status); 
     const file = fileRef.current?.files?.[0];
     if (file) fd.append('file', file);
     onSave(fd);
   };
 
-  // ← captura o id no momento do render, quando budgetParaEditar ainda existe
   const handleDelete = () => {
     if (onDelete && budgetParaEditar?.id != null) {
       onDelete(budgetParaEditar.id);
+    }
+  };
+
+  // Alterna o status e já dispara o PUT imediatamente
+  const handleStatusChange = (novoStatus: string) => {
+    const statusFinal = status === novoStatus ? 'pendente' : novoStatus; // toggle: clicou no mesmo → volta pra pendente
+    setStatus(statusFinal);
+    if (isEditing && onStatusChange && budgetParaEditar?.id != null) {
+      onStatusChange(budgetParaEditar.id, statusFinal);
     }
   };
 
@@ -72,6 +85,29 @@ export function BudgetModal({ isOpen, onClose, onSave, onDelete, budgetParaEdita
         <h2 className="modal-heading" style={{ marginBottom: '24px', fontSize: '1.3rem' }}>
           {isEditing ? 'Editar orçamento' : 'Cadastrar orçamento'}
         </h2>
+
+        {/* Só mostra os checkboxes de status na edição */}
+        {isEditing && (
+          <div className='checkbox-group'>
+            <label className="check-button">
+              <input
+                type="checkbox"
+                checked={status === 'aprovado'}
+                onChange={() => handleStatusChange('aprovado')}
+              />
+              <span>Aprovado</span>
+            </label>
+
+            <label className="check-button">
+              <input
+                type="checkbox"
+                checked={status === 'recusado'}
+                onChange={() => handleStatusChange('recusado')}
+              />
+              <span>Recusado</span>
+            </label>
+          </div>
+        )}
 
         <form className="modal-form" onSubmit={handleSubmit}>
           <div className="form-row">

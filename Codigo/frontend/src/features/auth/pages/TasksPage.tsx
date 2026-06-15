@@ -1,5 +1,5 @@
 import '../styles/TasksPage.css';
-import { Check, Banknote, Plus, Hand, Pencil, FolderPlus, ChevronRight, Ban } from 'lucide-react';
+import { Check, Banknote, Plus, Hand, Pencil, FolderPlus, ChevronRight, Ban, FileText } from 'lucide-react';
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
 import { GraphGantt } from "../componentes/GraphGantt"; //grafico
@@ -13,8 +13,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ModalWarning } from '../componentes/ModalWarning';
 import { Button } from '../componentes/Button';
 
-// IMPORTAÇÕES NOVAS PARA ORÇAMENTO
+// IMPORTAÇÕES NOVAS PARA ORÇAMENTO E INDICADORES
 import { BudgetModal } from '../componentes/BudgetModal';
+import { ProjectIndicators } from '../componentes/ProjectIndicators';
 import { API_BASE_URL } from '../../../config/api.config';
 import axiosIns from '../../services/axios';
 
@@ -23,6 +24,9 @@ type ToolbarMode = 'info' | 'edit' | 'budget' | 'file' | 'add';
 export function Tasks() {
 
     const { id } = useParams()
+
+    // Controle de abas
+    const [activeTab, setActiveTab] = useState<'cronograma' | 'indicadores'>('cronograma');
 
     const [budgetTaskId, setBudgetTaskId] = useState<number | null>(null);
     //toolbar
@@ -89,21 +93,18 @@ export function Tasks() {
 
         switch (activeMode) {
             case 'info':
-                // Comportamento original: abre o AsideTasks (painel lateral esquerdo)
                 setTaskSelecionada(taskCompleta ?? null);
                 setEtapaDaTaskSelecionada(etapa?.id ?? null);
                 setAsideTaskIsOpen(true);
                 break;
 
             case 'edit':
-                // Abre modal de edição da tarefa
                 setTaskParaEditar(taskCompleta ?? null);
                 setEtapaDoTaskParaEditar(etapa?.id ?? null);
                 setEditModalIsOpen(true);
                 break;
 
             case 'budget':
-                // Seleciona a tarefa e abre modal de orçamento
                 setTaskSelecionada(taskCompleta ?? null);
                 setEtapaDaTaskSelecionada(etapa?.id ?? null);
                 setBudgetTaskId(Number(taskCompleta?.id));
@@ -112,7 +113,6 @@ export function Tasks() {
                 break;
 
             case 'file':
-                // Seleciona a tarefa e abre modal de arquivo
                 setTaskSelecionada(taskCompleta ?? null);
                 setEtapaDaTaskSelecionada(etapa?.id ?? null);
                 setFileModalIsOpen(true);
@@ -137,7 +137,6 @@ export function Tasks() {
         });
     }
 
-
     function atualizarTaskLocal(tarefaAtualizada: Partial<ITask>) {
         setProjeto(prev => {
             if (!prev) return prev;
@@ -155,34 +154,13 @@ export function Tasks() {
         });
     }
 
-    /*
-    async function handleDateChange(ganttTask: any, start: Date, end: Date) {
-        try {
-            const tarefaAtualizada = await editarTarefa(ganttTask.id, { start, end });
-            atualizarTaskLocal(tarefaAtualizada);
-        } catch (err) {
-            console.error('Erro ao atualizar datas:', err); //trocar pelo modal certo
-        }
-    }
-    */
-
     function retornarStatus(status: string): string {
         switch (status) {
-            case "em_andamento":
-                return "Em andamento"
-                break
-            case "concluido":
-                return "Concluído"
-                break
-            case "cancelado":
-                return "Cancelado"
-                break;
-            case "atrasado":
-                return "Atrasado"
-                break;
-            default:
-                return ""
-                break
+            case "em_andamento": return "Em andamento";
+            case "concluido": return "Concluído";
+            case "cancelado": return "Cancelado";
+            case "atrasado": return "Atrasado";
+            default: return "";
         }
     }
 
@@ -219,7 +197,6 @@ export function Tasks() {
     }
 
     async function handleEdit(formData: any) {
-        console.log(formData);
         const payload = {
             name: formData.name,
             status: formData.status,
@@ -231,7 +208,6 @@ export function Tasks() {
         setLoading(true);
         try {
             const tarefaAtualizada = await editarTarefa(taskId, etapaId, payload);
-            console.log("tarefa atualizada:", tarefaAtualizada);
             carregarProjeto();
             setEditModalIsOpen(false);
             setTaskParaEditar(null);
@@ -241,7 +217,6 @@ export function Tasks() {
             setModalIsOpen(true);
         } finally {
             setLoading(false);
-            console.log(payload)
         }
     }
 
@@ -258,12 +233,10 @@ export function Tasks() {
             architects: formData.responsaveis.map(Number)
         };
         const etapaId = Number(formData.etapa);
-        console.log("payload: ", payload);
         setLoading(true);
 
         try {
-            const novaTask = await cadastrarTarefa(etapaId, payload);
-            console.log("nova taks:", novaTask)
+            await cadastrarTarefa(etapaId, payload);
             carregarProjeto()
         } catch (err: any) {
             setTitle(err.name);
@@ -385,129 +358,144 @@ export function Tasks() {
             <div className="main-content">
                 <Header />
                 <main className='content-wrapper'>
-                    <nav className='nav-graph'>
-                        <h4 className='selected'>Cronograma do projeto</h4>
-                        {/*adicionar depois um Link para a pagina de indicador*/}
-                        <h4 className='not-selected'>Indicadores do projeto</h4>
+                    
+                    {/* Navegação de Abas */}
+                    <nav className='nav-graph' style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingRight: '20px' }}>
+                        <div style={{ display: 'flex' }}>
+                            <h4
+                                className={activeTab === 'cronograma' ? 'selected' : 'not-selected'}
+                                onClick={() => setActiveTab('cronograma')}
+                                style={{ cursor: 'pointer' }}
+                            >
+                                TAREFAS DO PROJETO
+                            </h4>
+                            <h4
+                                className={activeTab === 'indicadores' ? 'selected' : 'not-selected'}
+                                onClick={() => setActiveTab('indicadores')}
+                                style={{ cursor: 'pointer' }}
+                            >
+                                INDICADORES DO PROJETO
+                            </h4>
+                        </div>
+                        {activeTab === 'indicadores' && (
+                            <button style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#2F5597', color: '#FFF', border: 'none', padding: '8px 16px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}>
+                                <FileText size={16} /> Gerar Relatório
+                            </button>
+                        )}
                     </nav>
-                    <div className='container-graph'>
 
-                        <aside className="aside-graph-left">
+                    {/* Conteúdo Dinâmico com base na aba selecionada */}
+                    {activeTab === 'cronograma' ? (
+                        <div className='container-graph'>
+                            <aside className="aside-graph-left">
+                                <div className='title-group'>
+                                    <h3 className='title-project'>{projeto?.nome}</h3>
+                                    <h5 className='title-project'>{projeto?.endereco.logradouro + "," + projeto?.endereco.numero + " - " + projeto?.endereco.bairro}</h5>
+                                </div>
 
-                            <div className='title-group'>
-                                <h3 className='title-project'>{projeto?.nome}</h3>
-                                <h5 className='title-project'>{projeto?.endereco.logradouro + "," + projeto?.endereco.numero + " - " + projeto?.endereco.bairro}</h5>
-                            </div>
-
-                            {projeto?.etapas?.flatMap(etapa => {
-                                const colapsada = etapasColapsadas.has(etapa.id);
-                                return [
-
-                                    <button
-                                        key={`etapa-${etapa.id}`}
-                                        className={`etapa-header ${!colapsada ? 'aberta' : ''}`}
-                                        onClick={() => toggleEtapa(etapa.id)}
-                                    >
-                                        <span className="chevron">›</span>
-                                        <span>{etapa.nome}</span>
-                                    </button>,
-
-                                    ...(!colapsada ? etapa.tarefas.map(tarefa => (
-                                        <div key={tarefa.id} className="tarefa-item">
-                                            <div
-                                                className="tarefa-bolinha"
-                                                style={{ backgroundColor: tarefa.type?.[0]?.cor ?? '#ccc' }}
-                                            />
-                                            <span>{tarefa.type?.[0]?.nome}</span>
-                                        </div>
-                                    )) : []),
-
-                                ];
-                            })}
-
-                        </aside>
-                        <GraphGantt
-                            tasks={ganttTasks}
-                            click={handleGanttTaskClick}
-                        /*
-                        onDateChange={handleDateChange}
-                        */
-                        />
-                        <AsideTasks
-                            nomeTask={taskSelecionada?.name ?? ''}
-                            isOpen={asideTaskIsOpen}
-                            onCancel={() => {
-                                setAsideTaskIsOpen(false);
-                                setTaskSelecionada(null);
-                            }}
-                            //GERAR INFO BASICA E ORCAMENTOS DINAMICAMENTE
-                            infoBasica={
-                                <>
-                                    {/* STATUS */}
-                                    <div className="modal-card">
-                                        <p className="modal-card-inner">Status Geral</p>
-                                        <p className="modal-card-inner">{retornarStatus(taskSelecionada?.status ?? '')}</p>
-                                    </div>
-
-                                    {/* DATA DE ENTREGA */}
-                                    <div className="modal-card">
-                                        <p className="modal-card-inner">Entrega</p>
-                                        <p className="modal-card-inner">
-                                            {taskSelecionada?.end ? new Date(taskSelecionada.end).toLocaleDateString('pt-BR') : ''}
-                                        </p>
-                                    </div>
-                                </>
-                            }
-                            orcamentos={
-                                <>
-                                    {budgets.length === 0 ? (
-                                        <p style={{ fontSize: '0.85rem', color: '#888', textAlign: 'center', margin: '20px 0' }}>Nenhum orçamento cadastrado.</p>
-                                    ) : (
-                                        budgets.map((budget, index) => (
-                                            <div
-                                                key={budget.id}
-                                                className='budget-card'
-                                                onClick={() => handleOpenEditBudget(budget)}
-                                            >
-                                                <div className="budget-card-content">
-                                                    <span className="budget-title">ORÇAMENTO {index + 1}</span>
-                                                    <span className="budget-supplier">{budget.supplier}</span>
-                                                    <span className="budget-value">
-                                                        {Number(budget.value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-                                                    </span>
-                                                </div>
-                                                <ChevronRight size={20} color="#B0BEC5" />
+                                {projeto?.etapas?.flatMap(etapa => {
+                                    const colapsada = etapasColapsadas.has(etapa.id);
+                                    return [
+                                        <button
+                                            key={`etapa-${etapa.id}`}
+                                            className={`etapa-header ${!colapsada ? 'aberta' : ''}`}
+                                            onClick={() => toggleEtapa(etapa.id)}
+                                        >
+                                            <span className="chevron">›</span>
+                                            <span>{etapa.nome}</span>
+                                        </button>,
+                                        ...(!colapsada ? etapa.tarefas.map(tarefa => (
+                                            <div key={tarefa.id} className="tarefa-item">
+                                                <div
+                                                    className="tarefa-bolinha"
+                                                    style={{ backgroundColor: tarefa.type?.[0]?.cor ?? '#ccc' }}
+                                                />
+                                                <span>{tarefa.type?.[0]?.nome}</span>
                                             </div>
-                                        ))
-                                    )}
-                                </>
-                            }
-                            status={
-                                <>
-                                    <label className="check-button">
-                                        <input
-                                            type="checkbox"
-                                            checked={taskSelecionada?.status === 'concluido'}
-                                            onChange={() => atualizarStatus('concluido')}
-                                        />
-                                        <span>Concluída</span>
-                                    </label>
+                                        )) : []),
+                                    ];
+                                })}
+                            </aside>
+                            
+                            <GraphGantt
+                                tasks={ganttTasks}
+                                click={handleGanttTaskClick}
+                            />
+                            
+                            <AsideTasks
+                                nomeTask={taskSelecionada?.name ?? ''}
+                                isOpen={asideTaskIsOpen}
+                                onCancel={() => {
+                                    setAsideTaskIsOpen(false);
+                                    setTaskSelecionada(null);
+                                }}
+                                infoBasica={
+                                    <>
+                                        <div className="modal-card">
+                                            <p className="modal-card-inner">Status Geral</p>
+                                            <p className="modal-card-inner">{retornarStatus(taskSelecionada?.status ?? '')}</p>
+                                        </div>
+                                        <div className="modal-card">
+                                            <p className="modal-card-inner">Entrega</p>
+                                            <p className="modal-card-inner">
+                                                {taskSelecionada?.end ? new Date(taskSelecionada.end).toLocaleDateString('pt-BR') : ''}
+                                            </p>
+                                        </div>
+                                    </>
+                                }
+                                orcamentos={
+                                    <>
+                                        {budgets.length === 0 ? (
+                                            <p style={{ fontSize: '0.85rem', color: '#888', textAlign: 'center', margin: '20px 0' }}>Nenhum orçamento cadastrado.</p>
+                                        ) : (
+                                            budgets.map((budget, index) => (
+                                                <div
+                                                    key={budget.id}
+                                                    className='budget-card'
+                                                    onClick={() => handleOpenEditBudget(budget)}
+                                                >
+                                                    <div className="budget-card-content">
+                                                        <span className="budget-title">ORÇAMENTO {index + 1}</span>
+                                                        <span className="budget-supplier">{budget.supplier}</span>
+                                                        <span className="budget-value">
+                                                            {Number(budget.value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                                        </span>
+                                                    </div>
+                                                    <ChevronRight size={20} color="#B0BEC5" />
+                                                </div>
+                                            ))
+                                        )}
+                                    </>
+                                }
+                                status={
+                                    <>
+                                        <label className="check-button">
+                                            <input
+                                                type="checkbox"
+                                                checked={taskSelecionada?.status === 'concluido'}
+                                                onChange={() => atualizarStatus('concluido')}
+                                            />
+                                            <span>Concluída</span>
+                                        </label>
 
-                                    <label className="check-button">
-                                        <input
-                                            type="checkbox"
-                                            checked={taskSelecionada?.status === 'cancelado'}
-                                            onChange={() => atualizarStatus('cancelado')}
-                                        />
-                                        <span>Cancelada</span>
-                                    </label>
-                                </>
-                            }
-                        />
-                    </div>
+                                        <label className="check-button">
+                                            <input
+                                                type="checkbox"
+                                                checked={taskSelecionada?.status === 'cancelado'}
+                                                onChange={() => atualizarStatus('cancelado')}
+                                            />
+                                            <span>Cancelada</span>
+                                        </label>
+                                    </>
+                                }
+                            />
+                        </div>
+                    ) : (
+                        <ProjectIndicators />
+                    )}
+
                     <section className='notification-section'>
                         <h3>Próximos Alertas e Notificações</h3>
-                        {/*AVISOS ESTATICOS*/}
                         <div className='notification-div'>
                             <article className='notification'>
                                 <h4>NOME DA NOTIFICAÇÃO</h4>
@@ -528,59 +516,62 @@ export function Tasks() {
                         </div>
                     </section>
                 </main>
-                <aside className="toolbar">
-                    <ul className="toolbar-list">
-                        <li>
-                            <button
-                                className={`toolbar-btn ${activeMode === 'info' ? 'active' : ''}`}
-                                aria-label="Informações"
-                                onClick={() => setActiveMode('info')}
-                            >
-                                <Hand />
-                            </button>
-                        </li>
-                        <li>
-                            <button
-                                className={`toolbar-btn ${activeMode === 'edit' ? 'active' : ''}`}
-                                aria-label="Editar"
-                                onClick={() => setActiveMode('edit')}
-                            >
-                                <Pencil />
-                            </button>
-                        </li>
-                        <li>
-                            <button
-                                className={`toolbar-btn ${activeMode === 'budget' ? 'active' : ''}`}
-                                aria-label="Financeiro"
-                                onClick={() => setActiveMode('budget')}
-                            >
-                                <Banknote />
-                            </button>
-                        </li>
-                        <li>
-                            <button
-                                className={`toolbar-btn ${activeMode === 'file' ? 'active' : ''}`}
-                                aria-label="Arquivos"
-                                onClick={() => setActiveMode('file')}
-                            >
-                                <FolderPlus />
-                            </button>
-                        </li>
-                        <li>
-                            <button
-                                className={`toolbar-btn ${activeMode === 'add' ? 'active' : ''}`}
-                                aria-label="Adicionar novo"
-                                onClick={() => {
-                                    setActiveMode('add')
-                                    setRegisterModalIsOpen(true)
-                                }
-                                }
-                            >
-                                <Plus />
-                            </button>
-                        </li>
-                    </ul>
-                </aside>
+                
+                {/* A toolbar só aparece se estiver na aba do cronograma */}
+                {activeTab === 'cronograma' && (
+                    <aside className="toolbar">
+                        <ul className="toolbar-list">
+                            <li>
+                                <button
+                                    className={`toolbar-btn ${activeMode === 'info' ? 'active' : ''}`}
+                                    aria-label="Informações"
+                                    onClick={() => setActiveMode('info')}
+                                >
+                                    <Hand />
+                                </button>
+                            </li>
+                            <li>
+                                <button
+                                    className={`toolbar-btn ${activeMode === 'edit' ? 'active' : ''}`}
+                                    aria-label="Editar"
+                                    onClick={() => setActiveMode('edit')}
+                                >
+                                    <Pencil />
+                                </button>
+                            </li>
+                            <li>
+                                <button
+                                    className={`toolbar-btn ${activeMode === 'budget' ? 'active' : ''}`}
+                                    aria-label="Financeiro"
+                                    onClick={() => setActiveMode('budget')}
+                                >
+                                    <Banknote />
+                                </button>
+                            </li>
+                            <li>
+                                <button
+                                    className={`toolbar-btn ${activeMode === 'file' ? 'active' : ''}`}
+                                    aria-label="Arquivos"
+                                    onClick={() => setActiveMode('file')}
+                                >
+                                    <FolderPlus />
+                                </button>
+                            </li>
+                            <li>
+                                <button
+                                    className={`toolbar-btn ${activeMode === 'add' ? 'active' : ''}`}
+                                    aria-label="Adicionar novo"
+                                    onClick={() => {
+                                        setActiveMode('add')
+                                        setRegisterModalIsOpen(true)
+                                    }}
+                                >
+                                    <Plus />
+                                </button>
+                            </li>
+                        </ul>
+                    </aside>
+                )}
             </div>
 
             {/* MODAL DE ORÇAMENTO */}
@@ -624,8 +615,7 @@ export function Tasks() {
                         onCancel={() => {
                             setActiveMode('info')
                             setRegisterModalIsOpen(false)
-                        }
-                        }
+                        }}
                     />
                 </div>
             )}
