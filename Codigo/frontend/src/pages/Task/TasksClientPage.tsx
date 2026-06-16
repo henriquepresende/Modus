@@ -270,6 +270,7 @@ export function TasksClientPage() {
                                                 <span className="budget-value">
                                                     {Number(budget.value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                                                 </span>
+                                                <span>{budget.status}</span>
                                             </div>
                                         </div>
                                     ))

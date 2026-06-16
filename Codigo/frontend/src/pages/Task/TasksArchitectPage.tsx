@@ -60,9 +60,11 @@ export function TasksArchitectPage() {
     const [budgetModalIsOpen, setBudgetModalIsOpen] = useState(false);
     const [budgetParaEditar, setBudgetParaEditar] = useState<any | null>(null);
 
+    const [filtroMinhasTarefas, setFiltroMinhasTarefas] = useState(false);
+
     //logica projetos
     const carregarProjeto = useCallback(() => {
-        setLoading(true);   
+        setLoading(true);
         fetchProjeto(id)
             .then(data => setProjeto(data))
             .catch(err => {
@@ -248,13 +250,28 @@ export function TasksArchitectPage() {
         }
     }
 
-    const ganttTasks = projeto?.etapas?.flatMap(etapa => {
+    const etapasFiltradas = filtroMinhasTarefas
+        ? projeto?.etapas
+            ?.map(etapa => ({
+                ...etapa,
+                tarefas: etapa.tarefas.filter(t =>
+                    // Compara o array de IDs da tarefa com o ID do usuário logado
+                    t.responsaveis?.includes(String(user?.id))
+                ),
+            }))
+            // Remove do cronograma as etapas que ficarem sem nenhuma tarefa do usuário
+            .filter(etapa => etapa.tarefas.length > 0)
+        : projeto?.etapas;
+
+    // 2. Transforma os dados filtrados no formato que o Gráfico de Gantt espera
+    const ganttTasks = etapasFiltradas?.flatMap(etapa => {
         const colapsada = etapasColapsadas.has(etapa.id);
         const temTarefas = etapa.tarefas && etapa.tarefas.length > 0;
 
         if (!temTarefas) return [];
 
         return [
+            // Linha que representa o Grupo/Etapa no Gantt
             {
                 id: `etapa-${etapa.id}`,
                 name: etapa.nome,
@@ -267,6 +284,7 @@ export function TasksArchitectPage() {
                 custom_class: 'etapa-bar',
                 color: '#cccccc',
             },
+            // Linhas das tarefas individuais daquela etapa
             ...(colapsada ? [] : etapa.tarefas.map(t => ({
                 id: t.id,
                 name: t.name,
@@ -452,6 +470,7 @@ export function TasksArchitectPage() {
                                                 <span className="budget-value">
                                                     {Number(budget.value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                                                 </span>
+                                                <span>{budget.status}</span>
                                             </div>
                                             <ChevronRight size={20} color="#B0BEC5" />
                                         </div>
@@ -558,6 +577,16 @@ export function TasksArchitectPage() {
                                 }}
                             >
                                 <Plus />
+                            </button>
+                        </li>
+                        <li>
+                            <button
+                                className={`toolbar-btn ${filtroMinhasTarefas ? 'active' : ''}`}
+                                aria-label="Suas tarefas"
+                                title="Suas tarefas"
+                                onClick={() => setFiltroMinhasTarefas(prev => !prev)}
+                            >
+                                <Check />
                             </button>
                         </li>
                     </ul>

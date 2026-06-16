@@ -30,7 +30,7 @@ export async function fetchProjeto(id: string): Promise<IProject> {
             archsResults.map(r => r.data)
         );
 
-        console.log("PROJETO:" , fullProject)
+        console.log("PROJETO:", fullProject)
         return fullProject;
     } catch (err: unknown) {
         if (axios.isAxiosError(err)) {
@@ -105,7 +105,7 @@ export async function editarTarefa(taskId: number, etapaId: number, payload): Pr
 }
 
 export async function deletarTarefa(etapaId: number, taskId: number): Promise<void> {
-    try {   
+    try {
         const response = await axiosIns.delete(`/steps/${etapaId}/tasks/${taskId}`);
         const data = response.data
         return data.message
@@ -145,7 +145,7 @@ const mapTask = (raw: any, allTypes: ITypeTask[]): ITask => {
         important: raw.is_important ?? false,
         type: [foundType],
         dependencies: (raw.dependencies ?? []).map(item => String(item)),
-        responsaveis: [],
+        responsaveis: (raw.architects ?? []).map((arch: any) => String(arch.user_id)),
     };
 };
 
