@@ -3,7 +3,7 @@ import './GraphGantt.css';
 import Gantt from 'frappe-gantt';
 import { useEffect, useRef } from 'react';
 
-export function GraphGantt({ tasks, click, onDateChange }: { tasks: any; click: any; onDateChange?: (task: any, start: Date, end: Date) => void }) {
+export function GraphGantt({ tasks, click, onDateChange, readonly }: { tasks: any; click: any; onDateChange?: (task: any, start: Date, end: Date) => void; readonly: boolean }) {
 
     const ganttRef = useRef<any>(null);
     const clickRef = useRef(click);
@@ -21,7 +21,6 @@ export function GraphGantt({ tasks, click, onDateChange }: { tasks: any; click: 
         const pai = container.closest('.container-graph') as HTMLElement;
         const altura = pai?.clientHeight ?? 650;
 
-
         ganttRef.current = new Gantt("#gantt-chart", tasks, {
             arrow_curve: 20,
             bar_height: 30,
@@ -32,6 +31,7 @@ export function GraphGantt({ tasks, click, onDateChange }: { tasks: any; click: 
             container_height: altura,
             //view_mode_select: true,
             readonly_progress: true,
+            readonly: readonly,
             popup: false,
             on_click: (task: any) => clickRef.current?.(task),
             on_data_change: onDateChange,

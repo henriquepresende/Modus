@@ -26,7 +26,6 @@ interface AuthUser {
 
 interface AuthContextValue {
   user: AuthUser | null
-  // Helpers de role — evitam fazer .find() espalhado pelo código
   isAdmin: boolean
   isArquiteto: boolean
   isCliente: boolean
@@ -64,8 +63,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
-
-
 
   useEffect(() => {
     const token = localStorage.getItem('token')

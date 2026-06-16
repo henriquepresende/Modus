@@ -20,7 +20,7 @@ class TaskController extends Controller
     {
         return response()->json([
             'message' => 'Lista de tarefas da etapa.',
-            'tasks'   => $step->tasks,
+            'tasks'   => $step->tasks()->with('architects')->get(),
         ]);
     }
 
@@ -151,7 +151,7 @@ class TaskController extends Controller
         ]);
     }
 
-/**
+    /**
      * Remove uma tarefa específica de uma etapa.
      * 
      * Regras:
