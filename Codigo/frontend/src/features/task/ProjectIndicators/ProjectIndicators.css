@@ -14,12 +14,20 @@
 }
 
 .ind-card {
-    background-color: #EFEFEF; /* Cor de fundo baseada no print */
+    background-color: #EFEFEF;
     border-radius: 12px;
     padding: 20px;
     display: flex;
     flex-direction: column;
     box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    border: 1px solid #000; /* Borda preta fina em todas as linhas */
+    transition: all 0.3s ease;
+}
+
+/* Hover effect */
+.ind-card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
 }
 
 .ind-card-header {
@@ -137,7 +145,13 @@
 .ind-chart-card {
     background-color: #EFEFEF;
     border-radius: 12px;
+    border: 1px solid #000; /* Borda preta fina em todas as linhas */
     padding: 24px;
+    transition: all 0.3s ease;
+}
+
+.ind-chart-card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
 }
 
 .ind-chart-card h3 {
@@ -223,7 +237,7 @@
 .ind-donut-inner {
     width: 116px;
     height: 116px;
-    background-color: #EFEFEF; /* Mesma cor do fundo do card */
+    background-color: #EFEFEF;
     border-radius: 50%;
     display: flex;
     flex-direction: column;
