@@ -182,11 +182,6 @@ export function TasksClientPage() {
                 </div>
 
                 {/* Botão de relatório visível apenas nos indicadores */}
-                {activeTab === 'indicadores' && (
-                    <button style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#2F5597', color: '#FFF', border: 'none', padding: '8px 16px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}>
-                        <FileText size={16} /> Gerar Relatório
-                    </button>
-                )}
             </nav>
 
             {/* Conteúdo da aba */}

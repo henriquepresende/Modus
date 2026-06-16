@@ -1,3 +1,5 @@
+@import url('../../styles/global.css');
+
 .write-email-container {
   flex: 1;
   padding: 24px 28px 40px;
