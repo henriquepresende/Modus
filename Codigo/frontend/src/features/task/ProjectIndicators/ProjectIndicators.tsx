@@ -2,8 +2,10 @@ import { useEffect, useState, useRef } from 'react';
 import { CheckCircle2, Clock, AlertCircle, Zap, Download } from 'lucide-react';
 import axiosIns from '../../../services/axios';
 import './ProjectIndicators.css';
+import { useParams } from 'react-router-dom';
 
-export function ProjectIndicators({ projectId = 1 }) {
+export function ProjectIndicators() {
+    const { id } = useParams();
     const [completionRate, setCompletionRate] = useState(null);
     const [tasksByStatus, setTasksByStatus] = useState(null);
     const [progressByStep, setProgressByStep] = useState(null);
@@ -15,7 +17,7 @@ export function ProjectIndicators({ projectId = 1 }) {
 
     useEffect(() => {
         fetchIndicators();
-    }, [projectId]);
+    }, [id]);
 
     const fetchIndicators = async () => {
         try {
@@ -24,9 +26,9 @@ export function ProjectIndicators({ projectId = 1 }) {
 
             // Buscar os 3 indicadores com axios
             const [rateRes, statusRes, stepsRes] = await Promise.all([
-                axiosIns.get(`/projects/${projectId}/indicators/completion-rate`),
-                axiosIns.get(`/projects/${projectId}/indicators/tasks-by-status`),
-                axiosIns.get(`/projects/${projectId}/indicators/progress-by-step`)
+                axiosIns.get(`/projects/${id}/indicators/completion-rate`),
+                axiosIns.get(`/projects/${id}/indicators/tasks-by-status`),
+                axiosIns.get(`/projects/${id}/indicators/progress-by-step`)
             ]);
 
             setCompletionRate(rateRes.data);
@@ -46,7 +48,7 @@ export function ProjectIndicators({ projectId = 1 }) {
             setExportSuccess(false);
 
             // Buscar o CSV com axios
-            const response = await axiosIns.get(`/projects/${projectId}/reports/export-excel`, {
+            const response = await axiosIns.get(`/projects/${id}/reports/export-excel`, {
                 responseType: 'blob' // Importante: blob para arquivo
             });
 
@@ -58,7 +60,7 @@ export function ProjectIndicators({ projectId = 1 }) {
             // Nome do arquivo com data e hora
             const now = new Date();
             const timestamp = now.toISOString().split('T')[0]; // YYYY-MM-DD
-            link.setAttribute('download', `relatorio_projeto_${projectId}_${timestamp}.csv`);
+            link.setAttribute('download', `relatorio_projeto_${id}_${timestamp}.csv`);
             
             // Disparar download
             document.body.appendChild(link);
