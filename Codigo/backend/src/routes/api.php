@@ -8,6 +8,8 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\EmailController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProjectContoller;
+use App\Http\Controllers\ProjectLogController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StepController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TypeTaskController;
@@ -46,6 +48,9 @@ Route::middleware('auth:sanctum')->group(function ($router) {
     $router->apiResource('architects', ArchitectController::class);
     $router->apiResource('projects', ProjectContoller::class);
     $router->apiResource('type-tasks', TypeTaskController::class);
+
+    $router->post('projects/{project}', [ProjectContoller::class, 'update']);
+    $router->get('logs', [ProjectLogController::class, 'index']);
 });
 
 Route::prefix('projects')->name('project.')->middleware(['auth:sanctum'])->group(function ($router) { 
@@ -97,5 +102,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/emails', [EmailController::class, 'store']);
     Route::delete('/emails/{email}', [EmailController::class, 'destroy']);
     Route::get('/emails/attachments/{fileEmail}', [EmailController::class, 'downloadAttachment']);
+
+
+    Route::prefix('projects/{project}')->group(function () {
+        Route::get('/indicators/completion-rate', [ReportController::class, 'getCompletionRate']);
+        Route::get('/indicators/tasks-by-status', [ReportController::class, 'getTasksByStatus']);
+        Route::get('/indicators/progress-by-step', [ReportController::class, 'getProgressByStep']);
+        Route::get('/reports/export-excel', [ReportController::class, 'exportExcel']);
+    });
 });
- 

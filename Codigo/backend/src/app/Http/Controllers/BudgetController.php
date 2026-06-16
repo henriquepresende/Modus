@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Budget;
 use App\Models\Task;
+use App\Services\ProjectLogService;
 use Illuminate\Http\Request;
 
 class BudgetController extends Controller
@@ -50,6 +51,11 @@ class BudgetController extends Controller
             'value'       => $validated['value'],
             'task_id'     => $task->id,
         ]);
+
+        ProjectLogService::log(
+            action: "Criou um orçamento para a tarefa: {$task->name}",
+            projectId: $task->step->project_id,
+        );
 
         return response()->json([
             'message' => 'Orçamento criado com sucesso.',
@@ -99,23 +105,46 @@ class BudgetController extends Controller
             'description' => ['nullable', 'string'],
             'file'        => ['nullable', 'file', 'mimes:pdf,jpeg,png,jpg', 'max:5120'],
             'value'       => ['sometimes', 'numeric', 'min:0'],
+            'status'      => ['sometimes', 'string', 'in:aprovado,recusado,pendente'],
         ]);
 
-        $file_path = $budget->file_path;
         if ($request->hasFile('file')) {
-            $file_path = $request->file('file')->store('orcamentos', 'public');
+            $validated['file_path'] = $request->file('file')->store('orcamentos', 'public');
         }
 
-        $budget->update([
-            'supplier'    => $validated['supplier']    ?? $budget->supplier,
-            'description' => $validated['description'] ?? $budget->description,
-            'file_path'   => $file_path,
-            'value'       => $validated['value']       ?? $budget->value,
-        ]);
+        unset($validated['file']);
+
+        $budget->fill($validated);
+
+        $changes = [];
+
+        $labels = [
+            'supplier'    => 'Fornecedor',
+            'description' => 'Descrição',
+            'file_path'   => 'Arquivo',
+            'value'       => 'Valor',
+            'status'      => 'Status',
+        ];
+
+        foreach ($budget->getDirty() as $field => $newValue) {
+            $oldValue = $budget->getOriginal($field);
+            $label = $labels[$field] ?? $field;
+
+            $changes[] = "{$label}: '{$oldValue}' → '{$newValue}'";
+        }
+
+        $budget->save();
+
+        if (!empty($changes)) {
+            ProjectLogService::log(
+                action: "Atualizou o orçamento '{$budget->supplier}': " . implode(', ', $changes),
+                projectId: $task->step->project_id,
+            );
+        }
 
         return response()->json([
             'message' => 'Orçamento atualizado com sucesso.',
-            'budget'  => $budget,
+            'budget' => $budget,
         ]);
     }
 
@@ -136,6 +165,10 @@ class BudgetController extends Controller
 
         $budget->delete();
 
+        ProjectLogService::log(
+            action: "Removeu um orçamento da tarefa: {$task->name}",
+            projectId: $task->step->project_id,
+        );
         return response()->json([
             'message' => 'Orçamento removido com sucesso.',
         ]);

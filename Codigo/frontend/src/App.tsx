@@ -1,9 +1,18 @@
-import './App.css';
+import { Outlet } from 'react-router-dom'
+import { Sidebar } from './components/Sidebar/Sidebar'
+import { Header } from './components/Header/Header'
+import './App.css'
 
-function App() {
-
-  return <h1>Homepage</h1>
-
+export function App() {
+  return (
+    <div className="app-container">
+      <Sidebar />
+      <main className="main-content">
+        <Header />
+        <div className='outlet-wrapper'>
+          <Outlet />
+        </div>
+      </main>
+    </div>
+  )
 }
-
-export default App;

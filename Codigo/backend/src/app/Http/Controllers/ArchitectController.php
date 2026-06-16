@@ -37,7 +37,7 @@ class ArchitectController extends Controller
             'document_cau' => ['required', 'string', 'unique:architects'],
         ]);
 
-        $validated['role_id'] = RoleEnum::CLIENTE->id();
+        $validated['role_id'] = RoleEnum::ARQUITETO->id();
         $user = ActionsUser::createUser($validated);
 
         $architect = Architect::create([

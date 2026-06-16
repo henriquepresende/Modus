@@ -91,7 +91,7 @@ class AuthController extends Controller
      */
     public function me()
     {
-        $user = auth('sanctum')->user();
+         $user = User::with('roles')->find(auth('sanctum')->id());
 
         if (!$user) {
             return response()->json(['message' => 'Usuário não encontrado.'], 404);
