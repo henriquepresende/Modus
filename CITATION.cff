@@ -1,31 +1,34 @@
 cff-version: 1.0.1
 message: Please cite this software using these metadata.
-title: 
+title: MODUS
 authors:
-  - family-names: Sobrenome do aluno 1
-    given-names: Nome do aluno 1
-  - family-names: Sobrenome do aluno 2
-    given-names: Nome do aluno 2
-  - family-names: Sobrenome do aluno 3
-    given-names: Nome do aluno 3
-  - family-names: Sobrenome do aluno 4
-    given-names: Nome do aluno 4
-  - family-names: Sobrenome do aluno 5
-    given-names: Nome do aluno 5
-  - family-names: Sobrenome do aluno 6
-    given-names: Nome do aluno 6
+  - family-names: Pereira Resende Rocha
+    given-names: Henrique
+  - family-names: Bicalho Silva
+    given-names: Amanda
+  - family-names: Antonio Soares Camargos Souza
+    given-names: Joaquim
+  - family-names: Henrique Saraiva Luz
+    given-names: Gustavo
+  - family-names: de Oliveira Marcos
+    given-names: Wanessa
   - name-suffix: Professor
     affiliation: PUC Minas
     family-names: Alonso Veloso
     given-names: Eveline
   - name-suffix: Professor
     affiliation: PUC Minas
-    family-names: 
-    given-names: 
+    family-names: Amaral Baroni de Carvalho
+    given-names: Juliana
 keywords:
-  - 
-  - 
-repository-code: 
+  - Arquitetura
+  - Gerenciamento de Projeto
+  - Grafico Gantt
+  - Organização
+  - Equipe de Arquitetos
+  - Gestão de Equipe
+
+repository-code: https://github.com/ICEI-PUC-Minas-PMGES-TI/pmg-es-2026-1-ti3-9545100-modus
 license: CC-BY-4.0
 version: 1.0.0
-date-released:
+date-released: 2026-06-23
