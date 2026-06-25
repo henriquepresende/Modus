@@ -1,6 +1,12 @@
 import './Input.css';
+import { type ComponentPropsWithoutRef } from 'react';
 
-export function Input({ label, id, ...props }) {
+interface InputProps extends ComponentPropsWithoutRef<'input'> {
+  id: string;
+  label?: string;
+}
+
+export function Input({ label, id, ...props }){
   return (
     <div className='input-group'>
       {label && <label htmlFor={id} className="input-label">{label}</label>}

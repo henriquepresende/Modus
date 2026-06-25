@@ -117,7 +117,7 @@ export function BudgetModal({ isOpen, onClose, onSave, onDelete, onStatusChange,
               type="text"
               placeholder="Ex: Marmoraria do seu João"
               value={supplier}
-              onChange={e => setSupplier(e.target.value)}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>)  => setSupplier(e.target.value)}
               required
             />
             <Input

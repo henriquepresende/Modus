@@ -6,7 +6,7 @@ import { API_BASE_URL } from '../../config/api.config';
 export function ForgetPassword() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [, setError] = useState('');
   
   async function handleRecuperarSenha(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -34,7 +34,7 @@ export function ForgetPassword() {
       if (response.status === 200) {
         navigate('/reset-password', { state: { email } });
       }
-    } catch (error) {
+    } catch {
       setError('Erro ao conectar com o servidor.');
       setLoading(false);
     }

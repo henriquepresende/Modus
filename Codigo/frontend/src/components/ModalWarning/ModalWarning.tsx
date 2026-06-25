@@ -2,7 +2,14 @@ import './ModalWarning.css'
 import { Button } from '../Button/Button';
 import { Info } from 'lucide-react'
 
-export function ModalWarning({ titulo, subtitulo, isOpen, onCancel }) {
+export interface ModalWarningProps {
+  titulo: string;
+  isOpen: boolean;
+  subtitulo: string;
+  onCancel: () => void;
+}
+
+export function ModalWarning({ titulo, subtitulo, isOpen, onCancel }: ModalWarningProps) {
     if (!isOpen) return null;
 
     return (

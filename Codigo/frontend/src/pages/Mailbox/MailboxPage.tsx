@@ -95,7 +95,7 @@ export function MailboxPage() {
                     {!loadingClients && (
                         <ClientSelector
                             selectedClient={String(selectedClientId)}
-                            onClientChange={(id) => setSelectedClientId(Number(id))}
+                            onClientChange={(id: string) => setSelectedClientId(Number(id))}
                             clients={clients.map(c => ({ id: String(c.id), name: c.name }))}
                         />
                     )}
