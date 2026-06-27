@@ -106,8 +106,9 @@ export function ProjectIndicators() {
             setExportSuccess(true);
             setTimeout(() => setExportSuccess(false), 3000); // Desaparecer após 3s
         } catch (err) {
-            console.error('Erro ao exportar:', err);
-            setError(err.response?.data?.message || 'Erro ao exportar CSV');
+            const error = err as any;
+            console.error('Erro ao exportar:', error);
+            setError(error.response?.data?.message || 'Erro ao exportar CSV');
         } finally {
             setExporting(false);
         }
@@ -163,7 +164,7 @@ export function ProjectIndicators() {
     }
 
     // Calcular dados para exibição
-    const completionPercent = parseFloat(completionRate?.completion_rate?.replace('%', '') || 0);
+    const completionPercent = parseFloat(completionRate?.completion_rate?.replace('%', '') || '0');
     const totalTasks = completionRate?.total_tasks || 0;
     const completedTasks = completionRate?.completed_tasks || 0;
 

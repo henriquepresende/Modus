@@ -6,7 +6,7 @@ interface InputProps extends ComponentPropsWithoutRef<'input'> {
   label?: string;
 }
 
-export function Input({ label, id, ...props }){
+export function Input({ label, id, ...props }: InputProps){
   return (
     <div className='input-group'>
       {label && <label htmlFor={id} className="input-label">{label}</label>}

@@ -14,8 +14,8 @@ export async function fetchProjeto(id: string): Promise<IProject> {
         const project = resProject.data.project;
         const steps = resSteps.data.steps ?? [];
 
-        const tasksPromises = steps.map(s => axiosIns.get(`/steps/${s.id}/tasks`));
-        const archsPromises = (project.architects ?? []).map(a => axiosIns.get(`/architects/${a.id}`));
+        const tasksPromises = steps.map((s: {id: number}) => axiosIns.get(`/steps/${s.id}/tasks`));
+        const archsPromises = (project.architects ?? []).map((a: {id: number}) => axiosIns.get(`/architects/${a.id}`));
 
         const [tasksResults, archsResults] = await Promise.all([
             Promise.all(tasksPromises),
@@ -87,7 +87,7 @@ export async function cadastrarTarefa(etapaId: number, payload: any): Promise<IT
 
 }
 
-export async function editarTarefa(taskId: number, etapaId: number, payload): Promise<ITask> {
+export async function editarTarefa(taskId: number, etapaId: number, payload: Record<string, any>): Promise<ITask> {
     try {
         const response = await axiosIns.put(`/steps/${etapaId}/tasks/${taskId}`, payload);
         console.log(response.data.task);
@@ -143,8 +143,8 @@ const mapTask = (raw: any, allTypes: ITypeTask[]): ITask => {
         end: new Date(raw.date_end),
         status: raw.status ?? "pendente",
         important: raw.is_important ?? false,
-        type: [foundType],
-        dependencies: (raw.dependencies ?? []).map(item => String(item)),
+        type: foundType ? [foundType] : [],
+        dependencies: (raw.dependencies ?? []).map((item: unknown) => String(item)),
         responsaveis: (raw.architects ?? []).map((arch: any) => String(arch.user_id)),
     };
 };

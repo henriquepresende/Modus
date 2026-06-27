@@ -21,7 +21,6 @@ import { ProjectLogsPage } from '../pages/Projects/ProjectLogsPage'
 import { MailboxPage } from '../pages/Mailbox/MailboxPage'
 import { WriteEmailPage } from '../pages/Mailbox/WriteEmailPage'
 import { Homepage } from '../pages/Homepage/Homepage'
-import { Home } from 'lucide-react'
 
 const router = createBrowserRouter([
 
