@@ -9,6 +9,7 @@ interface LoginCredentials {
   password: string;
 }
 
+/*
 interface LoginResponse {
   token: string;
   user: {
@@ -17,6 +18,7 @@ interface LoginResponse {
     email: string;
   };
 }
+*/
 
 export function LoginPage() {
   const [email, setEmail] = useState('');
@@ -36,7 +38,7 @@ export function LoginPage() {
     handleLoginSubmit(data)
   };
 
-  async function handleLoginSubmit(data: { email: string; password: string }) {
+  async function handleLoginSubmit(data: LoginCredentials) {
 
     try {
       setLoading(true);
