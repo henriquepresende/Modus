@@ -1,107 +1,170 @@
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
 
 .sidebar {
-    width: 184px;
-    background: #ffffff;
+    width: 230px;
     height: 100vh;
-    padding: 22px 14px 20px 18px;
+    background-color: #ffffff;
+    border-right: 1px solid #e5e7eb;
     display: flex;
     flex-direction: column;
+    padding: 24px 16px;
+    gap: 24px;
     font-family: 'Sora', sans-serif;
-    transition: width 0.3s ease, padding 0.3s ease;
 }
 
-/* Estado Encolhido */
-.sidebar.collapsed {
-    width: 80px;
-    padding: 22px 10px 20px 10px;
-    align-items: center;
-}
+/* ============================================
+   LOGO
+   ============================================ */
 
-.logo {
-    color: #2f5f9e;
-    font-size: 18px;
-    font-weight: 600;
-    font-style: italic;
-    letter-spacing: 0.04em;
-    margin: 2px 0 56px 0;
-    transition: all 0.3s ease;
-}
-
-/* Logo "M" no estado encolhido */
-.sidebar.collapsed .logo {
-    font-size: 24px;
-    font-style: normal;
-    font-weight: 800;
-    margin: 2px 0 56px 0;
-}
-
-.menu-items {
+.sidebar-logo {
     display: flex;
-    flex: 1;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.sidebar-logo-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.sidebar-logo-text {
+    font-size: 16px;
+    font-weight: 600;
+    color: #2d3033;
+    letter-spacing: 0.02em;
+}
+
+/* ============================================
+   NAVIGATION MENU
+   ============================================ */
+
+.sidebar-nav {
+    display: flex;
     flex-direction: column;
     gap: 8px;
-    width: 100%;
+    flex: 1;
 }
 
-.menu-item {
-    padding: 10px 12px;
-    border-radius: 10px;
-    cursor: pointer;
-    color: #6d7280;
-    font-size: 0.82rem;
-    font-weight: 500;
+.nav-item {
     display: flex;
     align-items: center;
     gap: 12px;
-    transition: background-color 0.15s ease, color 0.15s ease, padding 0.3s ease, justify-content 0.3s ease;
+    padding: 12px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #6b7280;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border: none;
+    background: transparent;
+    text-align: left;
 }
 
-/* Centraliza os ícones quando não há texto */
-.sidebar.collapsed .menu-item {
-    padding: 10px;
-    justify-content: center;
+.nav-item:hover {
+    background-color: #f9fafb;
+    color: #374151;
 }
 
-.menu-item.active {
-    background-color: #e9eff8;
-    color: #2f5f9e;
+.nav-item.active {
+    background-color: #f3f4f6;
+    color: #2d3033;
     font-weight: 600;
 }
 
-.icon {
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    background-color: #f3f5f8;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.nav-icon {
+    width: 20px;
+    height: 20px;
+    color: inherit;
     flex-shrink: 0;
 }
 
-.icon.active-icon {
-    background-color: #2f5f9e;
-}
+/* ============================================
+   LOGOUT BUTTON
+   ============================================ */
 
-.logout {
-    color: #c03232;
-    cursor: pointer;
-    padding: 12px 12px;
-    font-size: 0.82rem;
-    font-weight: 500;
+.sidebar-logout {
     display: flex;
     align-items: center;
     gap: 12px;
-    width: 100%;
-    transition: justify-content 0.3s ease;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #6b7280;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Sora', sans-serif;
+    text-align: left;
+    margin-top: auto;
 }
 
-.sidebar.collapsed .logout {
-    justify-content: center;
-    padding: 12px 0;
+.sidebar-logout:hover {
+    background-color: #fee2e2;
+    color: #dc2626;
 }
 
-.icon.logout-icon {
-    background-color: #fff0f0;
+.sidebar-logout .logout-icon {
+    color: #dc2626;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 70px;
+        padding: 16px 8px;
+        gap: 12px;
+    }
+
+    .sidebar-logo {
+        flex-direction: column;
+        margin-bottom: 12px;
+    }
+
+    .sidebar-logo-text {
+        display: none;
+    }
+
+    .sidebar-logo-icon {
+        width: 28px;
+        height: 28px;
+    }
+
+    .nav-item {
+        padding: 12px 8px;
+        justify-content: center;
+        gap: 0;
+    }
+
+    .nav-item span {
+        display: none;
+    }
+
+    .sidebar-logout {
+        padding: 12px 8px;
+        justify-content: center;
+        gap: 0;
+        margin-top: auto;
+    }
+
+    .sidebar-logout span {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 70px;
+        z-index: 1000;
+    }
 }

@@ -1,19 +1,31 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Input } from '../../components/Input/Input'
-import { Button } from '../../components/Button/Button';
+import { useNavigate } from 'react-router-dom';
 import axiosIns from '../../services/axios';
 import axios from 'axios'
 import './LoginPage.css';
 
+interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
+interface LoginResponse {
+  token: string;
+  user: {
+    id: number;
+    name: string;
+    email: string;
+  };
+}
+
 export function LoginPage() {
-  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const data = {
@@ -47,66 +59,125 @@ export function LoginPage() {
     }
   }
 
+  function handleForgotPassword() {
+    navigate('/forgot-password');
+  }
+
+  function handleSignUp() {
+    navigate('/signup');
+  }
+
   return (
-    <div className="login-page-shell">
-      <main className="login-page">
-        <section className="login-card" aria-label="Tela de login">
-          <div className="login-hero">
-            <div className="hero-overlay"></div>
-            <div className="hero-content">
-              <p className="brand">MODUS</p>
-              <h1>Organize o processo, liberte a criação.</h1>
-            </div>
+    <div className="login-container">
+      {/* Login Form - Centered */}
+      <div className="login-form-container">
+        <div className="login-form-wrapper">
+          {/* Mascote */}
+          <div className="login-mascote">
+            <img src="/modus2.svg" alt="MODUS Mascote" />
           </div>
 
-          <div className="login-panel">
-            <h2>Acesse sua conta</h2>
+          {/* Welcome Text */}
+          <div className="login-welcome">
+            <p className="login-subtitle">BEM-VINDO DE VOLTA</p>
+            <h1 className="login-title">acesse sua conta</h1>
+          </div>
 
-            <form onSubmit={handleSubmit} className='login-form'>
-              <Input
-                id={"email"}
-                label={"EMAIL"}
-                type="text"
-                placeholder="USUARIO"
-                autoComplete="email"
+          {/* Error Message */}
+          {error && (
+            <div className="login-error-message">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <circle cx="10" cy="10" r="9" stroke="currentColor" strokeWidth="2" />
+                <path d="M10 5v6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                <circle cx="10" cy="14" r="0.5" fill="currentColor" />
+              </svg>
+              <span>{error}</span>
+            </div>
+          )}
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="login-form">
+            {/* Email Field */}
+            <div className="login-field">
+              <label htmlFor="email" className="login-label">
+                usuário
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                placeholder="email"
+                className="login-input"
                 required
+                disabled={loading}
+                autoComplete="email"
               />
+            </div>
 
-              <Input
-                id={"password"}
-                label={"SENHA"}
-                name="password"
+            {/* Password Field */}
+            <div className="login-field">
+              <label htmlFor="password" className="login-label">
+                senha
+              </label>
+              <input
                 type="password"
-                placeholder="SENHA"
-                autoComplete="current-password"
+                id="password"
+                name="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="login-input"
                 required
+                disabled={loading}
+                autoComplete="current-password"
               />
+            </div>
 
-              {/*revisar css e alinhar para a direita*/}
-              {error && <p className="erro-mensagem">{error}</p>}
+            {/* Forgot Password */}
+            <div className="login-forgot">
+              <button
+                type="button"
+                onClick={handleForgotPassword}
+                className="login-forgot-link"
+                disabled={loading}
+              >
+                Esqueceu a senha?
+              </button>
+            </div>
 
-              {/*revisar css e alinhar para a direita*/}
-              <Link to={'/forget-password'} className='forgot-link'>ESQUECEU A SENHA?</Link>
+            {/* Submit Button */}
+            <button
+              type="submit"
+              className="login-button"
+              disabled={loading}
+            >
+              {loading ? 'Entrando...' : 'ENTRAR'}
+            </button>
+          </form>
 
-              <div className='button-group'>
-                <Button
-                  type="submit"
-                  className="button-default"
-                  disabled={loading}
-
-                >
-                  {loading ? 'ENTRANDO...' : 'ENTRAR'}
-                </Button>
-
-              </div>
-            </form>
+          {/* Sign Up Link */}
+          <div className="login-signup">
+            <p className="login-signup-text">
+              Novo na MODUS?{' '}
+              <button
+                type="button"
+                onClick={handleSignUp}
+                className="login-signup-link"
+                disabled={loading}
+              >
+                Solicitar acesso
+              </button>
+            </p>
           </div>
-        </section>
-      </main>
+
+          {/* Logo Footer */}
+          <div className="login-footer-logo">
+            <img src="/images/login/logo-modus.jpeg" alt="MODUS Logo" />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
