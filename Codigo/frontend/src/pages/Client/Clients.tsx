@@ -129,7 +129,7 @@ export function Clients() {
   const [currentPage, setCurrentPage] = useState(1);
   const [modalIsOpen, setModalIsOpen] = useState(false);
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
-  const [error, setError] = useState('');
+  const [, setError] = useState('');
   // ── Fetch ─────────────────────────────────────────────────────────────────
   useEffect(() => {
     async function loadClients() {

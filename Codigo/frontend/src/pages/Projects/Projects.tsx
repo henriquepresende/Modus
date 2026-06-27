@@ -4,7 +4,6 @@ import { ModalConfirm } from '../../components/ModalConfirm/ModalConfirm';
 import { ModalWarning } from '../../components/ModalWarning/ModalWarning';
 import { API_BASE_URL } from '../../config/api.config';
 import axiosIns from '../../services/axios';
-import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -118,7 +117,7 @@ export function Projects() {
   const [clients, setClients] = useState<Client[]>([]);
   const [architects, setArchitects] = useState<Architect[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
+  const [search] = useState('');
   const [filterClient, setFilterClient] = useState<number | ''>('');
   const [sortOrder, setSortOrder] = useState<'recent' | 'oldest' | 'az' | 'za'>('recent');
   const [showFilters, setShowFilters] = useState(false);
@@ -272,7 +271,7 @@ export function Projects() {
 
       if (editingProject) {
         fd.append('_method', 'PUT');
-        const res = await axiosIns.post(`/projects/${editingProject.id}`, fd);
+        await axiosIns.post(`/projects/${editingProject.id}`, fd);
         projectId = editingProject.id;
         setWarnTitle('Projeto atualizado!');
         setWarnSub('Dados atualizados com sucesso.');

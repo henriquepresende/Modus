@@ -170,7 +170,7 @@ export function WriteEmailPage() {
         }
     }
 
-    const selectedClient = clients.find(c => c.id === selectedClientId);
+    //const selectedClient = clients.find(c => c.id === selectedClientId);
 
     return (
         <div className="write-email-container">

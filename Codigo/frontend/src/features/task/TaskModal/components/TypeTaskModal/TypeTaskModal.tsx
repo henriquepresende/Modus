@@ -65,7 +65,7 @@ export function TypeTaskModal({ onSuccess, onCancel }: CriarTipoFormProps) {
                 type="text"
                 placeholder="Nome do tipo"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
                 required
             />
             <div className="picker" style={{ margin: '20px' }}>

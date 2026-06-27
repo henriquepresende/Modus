@@ -171,8 +171,8 @@ export function RegisterClient() {
           type="text"
           placeholder="00000-000"
           value={addressFields.cep}
-          onChange={e => setAddressFields(prev => ({ ...prev, cep: e.target.value }))}
-          onBlur={e => handleCepBlur(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, cep: e.target.value }))}
+          onBlur={(e: React.FocusEvent<HTMLInputElement>) => handleCepBlur(e.target.value)}
           required
         />
 
@@ -182,7 +182,7 @@ export function RegisterClient() {
           type="text"
           placeholder="Rua, Avenida..."
           value={addressFields.logradouro}
-          onChange={e => setAddressFields(prev => ({ ...prev, logradouro: e.target.value }))}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, logradouro: e.target.value }))}
           required
         />
 
@@ -192,7 +192,7 @@ export function RegisterClient() {
           type="text"
           placeholder="123"
           value={addressFields.numero}
-          onChange={e => setAddressFields(prev => ({ ...prev, numero: e.target.value }))}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, numero: e.target.value }))}
           required
         />
 
@@ -202,7 +202,7 @@ export function RegisterClient() {
           type="text"
           placeholder="Apto, Bloco... (opcional)"
           value={addressFields.complemento}
-          onChange={e => setAddressFields(prev => ({ ...prev, complemento: e.target.value }))}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, complemento: e.target.value }))}
         />
 
         <Input
@@ -211,7 +211,7 @@ export function RegisterClient() {
           type="text"
           placeholder="Nome do bairro"
           value={addressFields.bairro}
-          onChange={e => setAddressFields(prev => ({ ...prev, bairro: e.target.value }))}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, bairro: e.target.value }))}
           required
         />
 
@@ -221,7 +221,7 @@ export function RegisterClient() {
           type="text"
           placeholder="Nome da cidade"
           value={addressFields.cidade}
-          onChange={e => setAddressFields(prev => ({ ...prev, cidade: e.target.value }))}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, cidade: e.target.value }))}
           required
         />
 
@@ -232,7 +232,7 @@ export function RegisterClient() {
           placeholder="MG"
           maxLength={2}
           value={addressFields.estado}
-          onChange={e => setAddressFields(prev => ({ ...prev, estado: e.target.value.toUpperCase() }))}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, estado: e.target.value.toUpperCase() }))}
           required
         />
 

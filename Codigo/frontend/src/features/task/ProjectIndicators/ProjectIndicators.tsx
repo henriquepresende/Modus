@@ -1,16 +1,48 @@
 import { useEffect, useState, useRef } from 'react';
 import { CheckCircle2, Clock, AlertCircle, Zap, Download } from 'lucide-react';
 import axiosIns from '../../../services/axios';
+import axios from 'axios';
 import './ProjectIndicators.css';
 import { useParams } from 'react-router-dom';
 
+// 1. Tipo para o estado 'completionRate'
+interface CompletionRateData {
+    completion_rate: string;
+    total_tasks: number;
+    completed_tasks: number;
+}
+
+// 2. Tipo para o estado 'tasksByStatus'
+interface StatusItem {
+    status: 'em_andamento' | 'concluido' | 'cancelado' | 'atrasado' | string;
+    count: number;
+}
+
+interface TasksByStatusData {
+    data: StatusItem[];
+}
+
+// 3. Tipo para o estado 'progressByStep'
+interface StepItem {
+    step_name: string;
+    completed: number;
+    total: number;
+    progress_percentage: number;
+}
+
+interface ProgressByStepData {
+    data: StepItem[];
+}
+
 export function ProjectIndicators() {
     const { id } = useParams();
-    const [completionRate, setCompletionRate] = useState(null);
-    const [tasksByStatus, setTasksByStatus] = useState(null);
-    const [progressByStep, setProgressByStep] = useState(null);
+
+    const [completionRate, setCompletionRate] = useState<CompletionRateData | null>(null);
+    const [tasksByStatus, setTasksByStatus] = useState<TasksByStatusData | null>(null);
+    const [progressByStep, setProgressByStep] = useState<ProgressByStepData | null>(null);
+
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState<string | null>(null);
     const [exporting, setExporting] = useState(false);
     const [exportSuccess, setExportSuccess] = useState(false);
     const exportButtonRef = useRef<HTMLButtonElement>(null);
@@ -35,8 +67,10 @@ export function ProjectIndicators() {
             setTasksByStatus(statusRes.data);
             setProgressByStep(stepsRes.data);
         } catch (err) {
-            setError(err.response?.data?.message || err.message || 'Erro ao buscar indicadores');
-            console.error('Erro ao buscar indicadores:', err);
+            if (axios.isAxiosError(err)) {
+                setError(err.response?.data?.message || err.message || 'Erro ao buscar indicadores');
+                console.error('Erro ao buscar indicadores:', err);
+            }
         } finally {
             setLoading(false);
         }
@@ -56,12 +90,12 @@ export function ProjectIndicators() {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
             link.href = url;
-            
+
             // Nome do arquivo com data e hora
             const now = new Date();
             const timestamp = now.toISOString().split('T')[0]; // YYYY-MM-DD
             link.setAttribute('download', `relatorio_projeto_${id}_${timestamp}.csv`);
-            
+
             // Disparar download
             document.body.appendChild(link);
             link.click();
@@ -72,8 +106,9 @@ export function ProjectIndicators() {
             setExportSuccess(true);
             setTimeout(() => setExportSuccess(false), 3000); // Desaparecer após 3s
         } catch (err) {
-            console.error('Erro ao exportar:', err);
-            setError(err.response?.data?.message || 'Erro ao exportar CSV');
+            const error = err as any;
+            console.error('Erro ao exportar:', error);
+            setError(error.response?.data?.message || 'Erro ao exportar CSV');
         } finally {
             setExporting(false);
         }
@@ -108,7 +143,7 @@ export function ProjectIndicators() {
                 <div style={{ textAlign: 'center', padding: '40px', color: '#EF4444' }}>
                     <div style={{ marginBottom: '8px' }}>❌ Erro ao carregar</div>
                     <div style={{ fontSize: '0.8rem' }}>{error}</div>
-                    <button 
+                    <button
                         onClick={fetchIndicators}
                         style={{
                             marginTop: '16px',
@@ -129,7 +164,7 @@ export function ProjectIndicators() {
     }
 
     // Calcular dados para exibição
-    const completionPercent = parseFloat(completionRate?.completion_rate?.replace('%', '') || 0);
+    const completionPercent = parseFloat(completionRate?.completion_rate?.replace('%', '') || '0');
     const totalTasks = completionRate?.total_tasks || 0;
     const completedTasks = completionRate?.completed_tasks || 0;
 
@@ -146,7 +181,7 @@ export function ProjectIndicators() {
 
     return (
         <div className="indicators-container">
-            
+
             {/* --- HEADER COM TÍTULO E BOTÃO EXPORTAR --- */}
             <div style={{
                 display: 'flex',
@@ -159,7 +194,7 @@ export function ProjectIndicators() {
                 <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#1A1A1A', margin: 0 }}>
                     Indicadores do Projeto
                 </h2>
-                
+
                 {/* Botão de Exportar */}
                 <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                     {exportSuccess && (
@@ -177,7 +212,7 @@ export function ProjectIndicators() {
                             ✅ CSV exportado com sucesso!
                         </div>
                     )}
-                    
+
                     <button
                         ref={exportButtonRef}
                         onClick={handleExportCSV}
@@ -208,7 +243,7 @@ export function ProjectIndicators() {
 
             {/* --- TOP CARDS GRID --- */}
             <div className="ind-top-grid">
-                
+
                 {/* 1. Taxa de Conclusão */}
                 <div className="ind-card">
                     <div className="ind-card-header">
@@ -251,7 +286,7 @@ export function ProjectIndicators() {
                         <div className="ind-icon-wrapper"><Clock size={16} color="#3B6aa0" /></div>
                     </div>
                     <h2 className="ind-value">
-                        {statusData.find(s => s.status === 'em_andamento')?.count || 0}
+                        {statusData.find((s: StatusItem) => s.status === 'em_andamento')?.count || 0}
                     </h2>
                     <span className="ind-subtitle">Tarefas sendo executadas</span>
                 </div>
@@ -260,18 +295,18 @@ export function ProjectIndicators() {
 
             {/* --- CHARTS GRID --- */}
             <div className="ind-charts-grid">
-                
+
                 {/* Gráfico de Barras - Progresso por Etapa */}
                 <div className="ind-chart-card ind-bars-card">
                     <div className="ind-chart-header">
                         <h3>PROGRESSO POR ETAPA</h3>
                         <div className="ind-legend">
                             <div className="ind-leg-item">
-                                <div className="ind-leg-color" style={{background: '#3B6aa0'}}></div> 
+                                <div className="ind-leg-color" style={{ background: '#3B6aa0' }}></div>
                                 Concluído
                             </div>
                             <div className="ind-leg-item">
-                                <div className="ind-leg-color" style={{background: '#Dbe2ea'}}></div> 
+                                <div className="ind-leg-color" style={{ background: '#Dbe2ea' }}></div>
                                 Pendente
                             </div>
                         </div>
@@ -279,15 +314,15 @@ export function ProjectIndicators() {
 
                     <div className="ind-bar-list">
                         {stepsData && stepsData.length > 0 ? (
-                            stepsData.map((step, idx) => (
+                            stepsData.map((step: StepItem, idx: number) => (
                                 <div key={idx} className="ind-bar-item">
                                     <div className="ind-bar-label">
                                         {step.step_name.toUpperCase()}
                                         <span>{step.completed}/{step.total}</span>
                                     </div>
                                     <div className="ind-bar-track">
-                                        <div 
-                                            className="ind-bar-fill" 
+                                        <div
+                                            className="ind-bar-fill"
                                             style={{ width: `${step.progress_percentage}%` }}
                                         ></div>
                                     </div>
@@ -303,13 +338,13 @@ export function ProjectIndicators() {
                 <div className="ind-chart-card ind-donut-card">
                     <h3>DISTRIBUIÇÃO DE STATUS</h3>
                     <div className="ind-donut-wrapper">
-                        <div 
-                            className="ind-donut-chart" 
-                            style={{ 
+                        <div
+                            className="ind-donut-chart"
+                            style={{
                                 background: `conic-gradient(
                                     #3B6aa0 0% ${completionPercent}%, 
                                     #Dbe2ea ${completionPercent}% 100%
-                                )` 
+                                )`
                             }}
                         >
                             <div className="ind-donut-inner">
@@ -322,12 +357,12 @@ export function ProjectIndicators() {
                     {/* Legenda de Status */}
                     <div style={{ marginTop: '16px', width: '100%' }}>
                         {statusData && statusData.length > 0 ? (
-                            statusData.map((status, idx) => {
-                                const config = statusMap[status.status];
+                            statusData.map((status: StatusItem, idx: number) => {
+                                const config = statusMap[status.status as keyof typeof statusMap];
                                 return (
-                                    <div key={idx} style={{ 
-                                        display: 'flex', 
-                                        alignItems: 'center', 
+                                    <div key={idx} style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
                                         gap: '8px',
                                         fontSize: '0.7rem',
                                         marginBottom: '8px',

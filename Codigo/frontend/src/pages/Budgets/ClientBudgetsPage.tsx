@@ -126,7 +126,7 @@ export function ClientBudgetsPage() {
 
     try {
       const project = await fetchProjeto(String(projectId));
-      const tasks = project.etapas.flatMap(etapa => etapa.tarefas);
+      const tasks = (project?.etapas || []).flatMap(etapa => etapa.tarefas);
 
       const budgetsByTask = await Promise.all(
         tasks.map(async task => {

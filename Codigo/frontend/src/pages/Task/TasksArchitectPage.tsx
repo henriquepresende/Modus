@@ -1,5 +1,5 @@
 import './TasksPage.css';
-import { Check, Banknote, Plus, Hand, Pencil, FolderPlus, ChevronRight, Ban, FileText } from 'lucide-react';
+import { Check, Banknote, Plus, Hand, Pencil, FolderPlus, ChevronRight } from 'lucide-react';
 import { GraphGantt } from "../../features/task/GraphGantt/GraphGantt"; //grafico
 import { useCallback, useEffect, useState } from 'react';
 import { AsideTasks } from '../../features/task/AsideTask/AsideTasks'; //barra da direita
@@ -9,13 +9,12 @@ import type { IProject, ITask } from '../../services/interfacesTasks'; //cliente
 import { TaskModal } from '../../features/task/TaskModal/TaskModal'; //editar e cadastrar
 import { useNavigate, useParams } from 'react-router-dom';
 import { ModalWarning } from '../../components/ModalWarning/ModalWarning';
-import { Button } from '../../components/Button/Button';
 
 // IMPORTAÇÕES NOVAS PARA ORÇAMENTO E INDICADORES
 import { BudgetModal } from '../../features/task/BudgetModal/BudgetModal';
 import { ProjectIndicators } from '../../features/task/ProjectIndicators/ProjectIndicators';
-import { API_BASE_URL } from '../../config/api.config';
-import axiosIns from '../../services/axios';
+//import { API_BASE_URL } from '../../config/api.config';
+//import axiosIns from '../../services/axios';
 import { useAuth } from '../../context/AuthContext';
 
 type ToolbarMode = 'info' | 'edit' | 'budget' | 'file' | 'add';
@@ -23,7 +22,8 @@ type ToolbarMode = 'info' | 'edit' | 'budget' | 'file' | 'add';
 export function TasksArchitectPage() {
 
     const { user } = useAuth();
-    const { id } = useParams()
+    const navigate = useNavigate();
+    const { id } = useParams<{ id: string }>()
 
     // Controle de abas
     const [activeTab, setActiveTab] = useState<'cronograma' | 'indicadores'>('cronograma');
@@ -31,9 +31,6 @@ export function TasksArchitectPage() {
     const [budgetTaskId, setBudgetTaskId] = useState<number | null>(null);
     //toolbar
     const [activeMode, setActiveMode] = useState<ToolbarMode>('info');
-    //modalFile
-    const [fileModalIsOpen, setFileModalIsOpen] = useState(false);
-
     //etapasColapsadas
     const [etapasColapsadas, setEtapasColapsadas] = useState<Set<number>>(new Set());
 
@@ -62,9 +59,19 @@ export function TasksArchitectPage() {
 
     const [filtroMinhasTarefas, setFiltroMinhasTarefas] = useState(false);
 
+    //const [fileModalIsOpen, setFileModalIsOpen] = useState(false);
+
     //logica projetos
     const carregarProjeto = useCallback(() => {
         setLoading(true);
+
+        if (!id) {
+            setTitle("ID inválido")
+            setSubtitle("Não existe projeto com o ID informado")
+            setModalIsOpen(true)
+            return
+        }
+
         fetchProjeto(id)
             .then(data => setProjeto(data))
             .catch(err => {
@@ -92,7 +99,7 @@ export function TasksArchitectPage() {
             .find(t => Number(t.id) === Number(task.id));
 
         const etapa = projeto?.etapas
-            .find(e => e.tarefas.some(t => Number(t.id) === Number(task.id)));
+            ?.find(e => e.tarefas.some(t => Number(t.id) === Number(task.id)));
 
         switch (activeMode) {
             case 'info':
@@ -118,7 +125,7 @@ export function TasksArchitectPage() {
             case 'file':
                 setTaskSelecionada(taskCompleta ?? null);
                 setEtapaDaTaskSelecionada(etapa?.id ?? null);
-                setFileModalIsOpen(true);
+                //setFileModalIsOpen(true);
                 break;
 
             case 'add':
@@ -126,11 +133,12 @@ export function TasksArchitectPage() {
         }
     }
 
+    /*
     function buscarTask(id: string): ITask | undefined {
         return projeto?.etapas
             .flatMap(e => e.tarefas)
             .find(t => Number(t.id) === Number(id));
-    }
+    }*/
 
     function toggleEtapa(etapaId: number) {
         setEtapasColapsadas(prev => {
@@ -145,7 +153,7 @@ export function TasksArchitectPage() {
             if (!prev) return prev;
             return {
                 ...prev,
-                etapas: prev.etapas.map(etapa => ({
+                etapas: prev.etapas?.map(etapa => ({
                     ...etapa,
                     tarefas: etapa.tarefas.map(t =>
                         t.id === tarefaAtualizada.id
@@ -175,6 +183,7 @@ export function TasksArchitectPage() {
         }
 
         try {
+            if (!etapaDaTaskSelecionada) return;
             const tarefaAtualizada = await editarTarefa(taskSelecionada.id, etapaDaTaskSelecionada, payload);
 
             atualizarTaskLocal(tarefaAtualizada);
@@ -210,7 +219,7 @@ export function TasksArchitectPage() {
         const taskId = Number(taskParaEditar?.id)
         setLoading(true);
         try {
-            const tarefaAtualizada = await editarTarefa(taskId, etapaId, payload);
+            await editarTarefa(taskId, etapaId, payload);
             carregarProjeto();
             setEditModalIsOpen(false);
             setTaskParaEditar(null);
@@ -276,7 +285,7 @@ export function TasksArchitectPage() {
                 id: `etapa-${etapa.id}`,
                 name: etapa.nome,
                 start: new Date(etapa.tarefas[0]?.start),
-                end: new Date(etapa.tarefas.at(-1)?.end),
+                end: new Date(etapa.tarefas.at(-1)?.end ?? etapa.tarefas[0]?.start ?? new Date()),
                 status: '',
                 type: [],
                 progress: 0,
@@ -317,11 +326,12 @@ export function TasksArchitectPage() {
         }
     }, [taskSelecionada, loadBudgets]);
 
+    /*
     function handleOpenAddBudget() {
         setBudgetParaEditar(null);
         setBudgetTaskId(Number(taskSelecionada?.id));
         setBudgetModalIsOpen(true);
-    }
+    }*/
 
     function handleOpenEditBudget(budget: any) {
         setBudgetParaEditar(budget);
@@ -641,6 +651,7 @@ export function TasksArchitectPage() {
 
             <ModalWarning isOpen={modalIsOpen} titulo={title} subtitulo={subtitle} onCancel={() => {
                 setModalIsOpen(false)
+                navigate('/projects');
             }} />
 
         </>
