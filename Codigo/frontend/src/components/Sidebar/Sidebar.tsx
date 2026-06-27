@@ -1,5 +1,5 @@
 import './Sidebar.css';
-import { LayoutDashboard, Users, PencilRuler, Settings, LogOut, User, Mail } from 'lucide-react';
+import { LayoutDashboard, Users, Pencil, Users2, Mail, Settings, LogOut } from 'lucide-react';
 import { API_BASE_URL } from '../../config/api.config';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
@@ -36,64 +36,71 @@ export function Sidebar() {
             {/* Logo */}
             <div className="sidebar-logo">
                 <img src="/modus1.svg" alt="MODUS" className="sidebar-logo-icon" />
-                <span className="sidebar-logo-text">MODUS</span>
+                <h1 className="sidebar-logo-text">MODUS</h1>
             </div>
 
             {/* Navigation Menu */}
             <nav className="sidebar-nav">
-                <div 
+                <button 
                     className={`nav-item ${isActive('/') ? 'active' : ''}`}
                     onClick={() => navigate('/')}
+                    title="Painel"
                 >
                     <LayoutDashboard size={20} className="nav-icon" />
                     <span>Painel</span>
-                </div>
+                </button>
 
-                <div 
+                <button 
                     className={`nav-item ${isActive('/clients') ? 'active' : ''}`}
                     onClick={() => navigate('/clients')}
+                    title="Clientes"
                 >
                     <Users size={20} className="nav-icon" />
                     <span>Clientes</span>
-                </div>
+                </button>
 
-                <div 
+                <button 
                     className={`nav-item ${isActive('/projects') ? 'active' : ''}`}
                     onClick={() => navigate('/projects')}
+                    title="Projetos"
                 >
-                    <PencilRuler size={20} className="nav-icon" />
+                    <Pencil size={20} className="nav-icon" />
                     <span>Projetos</span>
-                </div>
+                </button>
 
-                <div 
+                <button 
                     className={`nav-item ${isActive('/team') ? 'active' : ''}`}
                     onClick={() => navigate('/team')}
+                    title="Equipe"
                 >
-                    <User size={20} className="nav-icon" />
+                    <Users2 size={20} className="nav-icon" />
                     <span>Equipe</span>
-                </div>
+                </button>
 
-                <div 
+                <button 
                     className={`nav-item ${isActive('/mailbox') ? 'active' : ''}`}
                     onClick={() => navigate('/mailbox')}
+                    title="MailBox"
                 >
                     <Mail size={20} className="nav-icon" />
                     <span>MailBox</span>
-                </div>
+                </button>
 
-                <div 
+                <button 
                     className={`nav-item ${isActive('/settings') ? 'active' : ''}`}
                     onClick={() => navigate('/settings')}
+                    title="Configurações"
                 >
                     <Settings size={20} className="nav-icon" />
                     <span>Configurações</span>
-                </div>
+                </button>
             </nav>
 
             {/* Logout Button */}
             <button 
                 className="sidebar-logout"
                 onClick={() => setModalIsOpen(true)}
+                title="Sair"
             >
                 <LogOut size={20} className="nav-icon logout-icon" />
                 <span>Sair</span>

@@ -1,15 +1,21 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
+@import url('../../styles/global.css');
 
 .sidebar {
     width: 230px;
     height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
     background-color: #ffffff;
     border-right: 1px solid #e5e7eb;
     display: flex;
     flex-direction: column;
     padding: 24px 16px;
-    gap: 24px;
-    font-family: 'Sora', sans-serif;
+    gap: 28px;
+    font-family: 'Caviar Dreams', sans-serif;
+    box-sizing: border-box;
+    overflow-y: auto;
+    z-index: 100;
 }
 
 /* ============================================
@@ -19,21 +25,24 @@
 .sidebar-logo {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
+    gap: 12px;
+    margin-bottom: 4px;
 }
 
 .sidebar-logo-icon {
     width: 32px;
     height: 32px;
     object-fit: contain;
+    flex-shrink: 0;
 }
 
 .sidebar-logo-text {
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 18px;
+    font-weight: 700;
     color: #2d3033;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.03em;
+    margin: 0;
+    font-family: 'Caviar Dreams', sans-serif;
 }
 
 /* ============================================
@@ -43,7 +52,7 @@
 .sidebar-nav {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     flex: 1;
 }
 
@@ -61,15 +70,17 @@
     border: none;
     background: transparent;
     text-align: left;
+    user-select: none;
+    font-family: 'Caviar Dreams', sans-serif;
 }
 
 .nav-item:hover {
-    background-color: #f9fafb;
-    color: #374151;
+    background-color: #f5f5f5;
+    color: #4b5563;
 }
 
 .nav-item.active {
-    background-color: #f3f4f6;
+    background-color: #f0f0f0;
     color: #2d3033;
     font-weight: 600;
 }
@@ -79,6 +90,7 @@
     height: 20px;
     color: inherit;
     flex-shrink: 0;
+    stroke-width: 2;
 }
 
 /* ============================================
@@ -98,18 +110,22 @@
     font-weight: 500;
     cursor: pointer;
     transition: all 0.2s ease;
-    font-family: 'Sora', sans-serif;
+    font-family: 'Caviar Dreams', sans-serif;
     text-align: left;
     margin-top: auto;
+    user-select: none;
 }
 
 .sidebar-logout:hover {
-    background-color: #fee2e2;
+    background-color: #fef2f2;
     color: #dc2626;
 }
 
 .sidebar-logout .logout-icon {
-    color: #dc2626;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    stroke-width: 2;
 }
 
 /* ============================================
@@ -120,12 +136,12 @@
     .sidebar {
         width: 70px;
         padding: 16px 8px;
-        gap: 12px;
+        gap: 16px;
     }
 
     .sidebar-logo {
         flex-direction: column;
-        margin-bottom: 12px;
+        margin-bottom: 8px;
     }
 
     .sidebar-logo-text {
@@ -166,5 +182,15 @@
         top: 0;
         width: 70px;
         z-index: 1000;
+    }
+}
+
+body {
+    margin-left: 230px;
+}
+
+@media (max-width: 768px) {
+    body {
+        margin-left: 0;
     }
 }
