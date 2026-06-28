@@ -8,7 +8,9 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www
 
-COPY src/ .
+COPY . .
+
+WORKDIR /var/www/src
 
 RUN composer install --no-interaction --optimize-autoloader
 
