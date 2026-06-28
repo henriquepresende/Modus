@@ -1,18 +1,19 @@
-import { Outlet } from 'react-router-dom'
-import { Sidebar } from './components/Sidebar/Sidebar'
-import { Header } from './components/Header/Header'
-import './App.css'
+import { useLocation, Outlet } from 'react-router-dom';  // ← Adicione Outlet
+import { Sidebar } from './components/Sidebar/Sidebar';
 
-export function App() {
-  return (
-    <div className="app-container">
-      <Sidebar />
-      <main className="main-content">
-        <Header />
-        <div className='outlet-wrapper'>
-          <Outlet />
+function App() {
+    const location = useLocation();
+    const isLoginPage = location.pathname === '/login';
+
+    return (
+        <div style={{ display: 'flex' }}>
+            {!isLoginPage && <Sidebar />}
+            
+            <main style={{ flex: 1, width: '100%' }}>
+                <Outlet />  {/* ← Isso renderiza as páginas filhas */}
+            </main>
         </div>
-      </main>
-    </div>
-  )
+    );
 }
+
+export default App;

@@ -1,7 +1,7 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
 import { PrivateRoute } from '../components/PrivateRoute/PrivateRoute'
-import { App } from '../App'
+import App from '../App'
 
 // Páginas públicas
 import { LoginPage } from '../pages/Auth/LoginPage'

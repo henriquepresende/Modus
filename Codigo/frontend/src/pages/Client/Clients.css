@@ -11,6 +11,7 @@
   --text-muted: #404A59;
   --hover-bg: #f9fafb;
   --font: 'Caviar Dreams', sans-serif;
+  --sidebar-width: 230px;
 }
 
 /* ─── Content area ───────────────────────────────────────────────────────── */
@@ -19,6 +20,7 @@
   flex: 1;
   background-color: #ffffff;
   min-height: 100vh;
+  margin-left: var(--sidebar-width);
 }
 
 /* ─── Page header ────────────────────────────────────────────────────────── */
@@ -161,7 +163,7 @@
   color: var(--accent);
 }
 
-/* ─── Table ──────────────────────────────────────────────────────────── */
+/* ─── Table ──────────────────────────────────────────────────────── */
 .table-scroll {
   overflow-x: auto;
 }
@@ -392,8 +394,9 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .customers-content {
+    margin-left: 70px;
     padding: 24px 20px;
   }
 
@@ -427,5 +430,12 @@
   .clients-table thead th:nth-child(n+3),
   .clients-table tbody td:nth-child(n+3) {
     display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .customers-content {
+    margin-left: 70px;
+    padding: 16px 12px;
   }
 }

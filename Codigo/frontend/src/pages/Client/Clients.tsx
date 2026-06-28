@@ -87,17 +87,24 @@ export function Clients() {
     loadClients();
   }, []);
 
-  // ── Busca ────────────────────────────────────────────────────────────
+  // ── Busca com prioridade no ID ─────────────────────────────────────────
   const filtered = useMemo(() => {
-    const q = search.toLowerCase();
+    const q = search.toLowerCase().trim();
     if (!q) return clients;
-    return clients.filter(
+
+    // Separa resultados por prioridade
+    const matchById = clients.filter((c) => c.id.toString().includes(q));
+    const matchByOther = clients.filter(
       (c) =>
-        c.name.toLowerCase().includes(q) ||
-        c.email.toLowerCase().includes(q) ||
-        c.document.toLowerCase().includes(q) ||
-        (c.projectName ?? '').toLowerCase().includes(q)
+        !matchById.includes(c) &&
+        (c.name.toLowerCase().includes(q) ||
+          c.email.toLowerCase().includes(q) ||
+          c.document.toLowerCase().includes(q) ||
+          (c.projectName ?? '').toLowerCase().includes(q))
     );
+
+    // Retorna ID primeiro, depois outros
+    return [...matchById, ...matchByOther];
   }, [clients, search]);
 
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
@@ -174,7 +181,7 @@ export function Clients() {
               <input
                 className="search-input"
                 type="text"
-                placeholder="Buscar cliente"
+                placeholder="Buscar por ID, nome, email, documento..."
                 value={search}
                 onChange={handleSearch}
               />

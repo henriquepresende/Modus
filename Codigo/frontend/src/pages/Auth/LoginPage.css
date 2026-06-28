@@ -15,6 +15,7 @@
 .login-container {
   display: flex;
   min-height: 100vh;
+  margin-left: 0 !important;
   background-color: #FAFAFA !important;
   align-items: center;
   justify-content: center;
