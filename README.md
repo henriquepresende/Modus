@@ -20,4 +20,53 @@ Além do controle de tarefas e prazos, o sistema registra o histórico de contat
 
 ## Instruções de utilização
 
-[Assim que a primeira versão do sistema estiver disponível, deverá complementar com as instruções de utilização. Descreva como instalar eventuais dependências e como executar a aplicação.]
+Para rodar o Modus localmente na sua máquina, você precisará configurar tanto o Back-end quanto o Front-end. Siga os passos abaixo:
+
+### 📋 Pré-requisitos
+Certifique-se de ter instalado em sua máquina:
+* **Node.js** (e npm)
+* **PHP** e **Composer** (para o Back-end)
+* Um servidor de banco de dados (MySQL, XAMPP, ou Docker)
+
+---
+
+### 1️⃣ Configurando o Banco de Dados e Back-end (Laravel)
+Abra um terminal e acesse a pasta do back-end:
+```bash
+cd Codigo/backend
+```
+Instale as dependências do PHP:
+```bash
+composer install
+```
+Crie o arquivo de ambiente e gere a chave da aplicação:
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+Observação: Configure as credenciais do seu banco de dados no arquivo .env gerado.
+
+Rode as migrations para criar as tabelas e inicie o servidor:
+```bash
+php artisan migrate
+php artisan serve
+```
+O back-end estará rodando em http://localhost:8000.
+
+### 2️⃣ Configurando o Front-end (React + Vite)
+Abra um novo terminal (mantenha o do back-end rodando) e acesse a pasta do front-end:
+
+```bash
+cd Codigo/frontend
+```
+Instale as dependências do Node:
+```bash
+npm install
+```
+Inicie o servidor de desenvolvimento:
+```bash
+npm run dev
+```
+O front-end estará disponível no navegador, geralmente em http://localhost:5173/.
+
+(Para instruções mais detalhadas do front-end, consulte o arquivo README.md específico na pasta Codigo/frontend).
