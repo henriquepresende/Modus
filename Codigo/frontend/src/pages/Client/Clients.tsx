@@ -1,5 +1,5 @@
 import './Clients.css';
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Plus, Edit2, Trash2 } from 'lucide-react';
 import { ModalConfirm } from '../../components/ModalConfirm/ModalConfirm';
@@ -255,14 +255,15 @@ export function Clients() {
                             onClick={() => handleEdit(client.id)}
                             title="Editar"
                           >
-                            <Edit2 size={18} />
+                            <Edit2 size={26} />
                           </button>
                           <button
                             className="action-btn action-btn--del"
                             onClick={() => openDeleteModal(client.id)}
+                            disabled={deleteLoading}
                             title="Excluir"
                           >
-                            <Trash2 size={18} />
+                            <Trash2 size={32} />
                           </button>
                         </div>
                       </td>

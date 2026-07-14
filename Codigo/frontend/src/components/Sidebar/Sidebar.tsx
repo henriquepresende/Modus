@@ -1,13 +1,15 @@
 import './Sidebar.css';
-import { LayoutDashboard, Users, Pencil, Users2, Mail, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, Users, Pencil, Users2, Mail, Settings, LogOut, X, Menu } from 'lucide-react';
 import { API_BASE_URL } from '../../config/api.config';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
+import { useSidebar } from '../../context/SidebarContext';
 import { ModalConfirm } from '../ModalConfirm/ModalConfirm';
 
 export function Sidebar() {
     const navigate = useNavigate();
     const location = useLocation();
+    const { sidebarOpen, setSidebarOpen } = useSidebar();
     const [modalIsOpen, setModalIsOpen] = useState(false);
 
     const isActive = (path: string) => location.pathname === path;
@@ -32,11 +34,21 @@ export function Sidebar() {
     }
     
     return (
-        <aside className="sidebar">
+        <aside className={`sidebar ${sidebarOpen ? 'sidebar--open' : 'sidebar--closed'}`}>
+            {/* Toggle Button */}
+            <button 
+                className="sidebar-toggle"
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                title={sidebarOpen ? "Fechar menu" : "Abrir menu"}
+                aria-label="Toggle sidebar"
+            >
+                {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+
             {/* Logo */}
             <div className="sidebar-logo">
                 <img src="/modus1.svg" alt="MODUS" className="sidebar-logo-icon" />
-                <h1 className="sidebar-logo-text">MODUS</h1>
+                {sidebarOpen && <h1 className="sidebar-logo-text">MODUS</h1>}
             </div>
 
             {/* Navigation Menu */}
@@ -47,7 +59,7 @@ export function Sidebar() {
                     title="Painel"
                 >
                     <LayoutDashboard size={20} className="nav-icon" />
-                    <span>Painel</span>
+                    {sidebarOpen && <span>Painel</span>}
                 </button>
 
                 <button 
@@ -56,7 +68,7 @@ export function Sidebar() {
                     title="Clientes"
                 >
                     <Users size={20} className="nav-icon" />
-                    <span>Clientes</span>
+                    {sidebarOpen && <span>Clientes</span>}
                 </button>
 
                 <button 
@@ -65,7 +77,7 @@ export function Sidebar() {
                     title="Projetos"
                 >
                     <Pencil size={20} className="nav-icon" />
-                    <span>Projetos</span>
+                    {sidebarOpen && <span>Projetos</span>}
                 </button>
 
                 <button 
@@ -74,7 +86,7 @@ export function Sidebar() {
                     title="Equipe"
                 >
                     <Users2 size={20} className="nav-icon" />
-                    <span>Equipe</span>
+                    {sidebarOpen && <span>Equipe</span>}
                 </button>
 
                 <button 
@@ -83,16 +95,16 @@ export function Sidebar() {
                     title="MailBox"
                 >
                     <Mail size={20} className="nav-icon" />
-                    <span>MailBox</span>
+                    {sidebarOpen && <span>MailBox</span>}
                 </button>
 
                 <button 
-                    className={`nav-item ${isActive('/settings') ? 'active' : ''}`}
-                    onClick={() => navigate('/settings')}
+                    className={`nav-item ${isActive('/profile') ? 'active' : ''}`}
+                    onClick={() => navigate('/profile')}
                     title="Configurações"
                 >
                     <Settings size={20} className="nav-icon" />
-                    <span>Configurações</span>
+                    {sidebarOpen && <span>Configurações</span>}
                 </button>
             </nav>
 
@@ -103,7 +115,7 @@ export function Sidebar() {
                 title="Sair"
             >
                 <LogOut size={20} className="nav-icon logout-icon" />
-                <span>Sair</span>
+                {sidebarOpen && <span>Sair</span>}
             </button>
 
             <ModalConfirm 
@@ -115,3 +127,5 @@ export function Sidebar() {
         </aside>
     );
 }
+
+export default Sidebar;

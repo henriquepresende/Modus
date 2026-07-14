@@ -1,7 +1,7 @@
 import './TasksPage.css';
 import { Check, Banknote, Plus, Hand, Pencil, FolderPlus, ChevronRight } from 'lucide-react';
 import { GraphGantt } from "../../features/task/GraphGantt/GraphGantt"; //grafico
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { AsideTasks } from '../../features/task/AsideTask/AsideTasks'; //barra da direita
 import { fetchProjeto, editarTarefa, cadastrarTarefa, deletarTarefa } from '../../services/tasksService';
 import { fetchBudgets, cadastrarBudget, editarBudget, deletarBudget } from '../../services/budgetService';
@@ -27,6 +27,52 @@ export function TasksArchitectPage() {
 
     // Controle de abas
     const [activeTab, setActiveTab] = useState<'cronograma' | 'indicadores'>('cronograma');
+
+    // ════ TOOLBAR MÓVEL - APENAS ESTAS LINHAS FORAM ADICIONADAS ════
+    const [toolbarPos, setToolbarPos] = useState<{ right?: number; top?: string; left?: number }>({ right: 24, top: '50%' });
+    const [isDragging, setIsDragging] = useState(false);
+    const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+    const toolbarRef = useRef<HTMLDivElement>(null);
+
+    const handleMouseDown = (e: React.MouseEvent) => {
+        if (!toolbarRef.current) return;
+        e.preventDefault();
+        setIsDragging(true);
+        const rect = toolbarRef.current.getBoundingClientRect();
+        setDragOffset({
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+        });
+    };
+
+    const handleMouseMove = useCallback((e: MouseEvent) => {
+        if (!isDragging) return;
+        
+        const newX = e.clientX - dragOffset.x;
+        const newY = e.clientY - dragOffset.y;
+
+        setToolbarPos({
+            right: undefined,
+            top: `${newY}px`,
+            left: newX,
+        });
+    }, [isDragging, dragOffset]);
+
+    const handleMouseUp = () => {
+        setIsDragging(false);
+    };
+
+    useEffect(() => {
+        if (isDragging) {
+            document.addEventListener('mousemove', handleMouseMove);
+            document.addEventListener('mouseup', handleMouseUp);
+            return () => {
+                document.removeEventListener('mousemove', handleMouseMove);
+                document.removeEventListener('mouseup', handleMouseUp);
+            };
+        }
+    }, [isDragging, handleMouseMove]);
+    // ════ FIM TOOLBAR MÓVEL ════
 
     const [budgetTaskId, setBudgetTaskId] = useState<number | null>(null);
     //toolbar
@@ -539,7 +585,21 @@ export function TasksArchitectPage() {
 
             {/* A toolbar só aparece se estiver na aba do cronograma */}
             {activeTab === 'cronograma' && (
-                <aside className="toolbar">
+                <aside 
+                    ref={toolbarRef}
+                    className="toolbar"
+                    style={{
+                        position: 'fixed',
+                        right: toolbarPos.right !== undefined ? `${toolbarPos.right}px` : 'auto',
+                        top: toolbarPos.top,
+                        left: toolbarPos.left !== undefined ? `${toolbarPos.left}px` : 'auto',
+                        cursor: isDragging ? 'grabbing' : 'grab',
+                        zIndex: 999,
+                        userSelect: 'none',
+                        WebkitUserSelect: 'none',
+                    }}
+                    onMouseDown={handleMouseDown}
+                >
                     <ul className="toolbar-list">
                         <li>
                             <button

@@ -10,13 +10,59 @@
     border-right: 1px solid #e5e7eb;
     display: flex;
     flex-direction: column;
-    padding: 24px 16px;
-    gap: 28px;
+    padding: 16px 16px;
+    gap: 20px;
     font-family: 'Caviar Dreams', sans-serif;
     box-sizing: border-box;
     overflow-y: auto;
     z-index: 100;
+    flex-shrink: 0;
+    transition: width 0.3s ease, padding 0.3s ease;
 }
+
+.sidebar--closed {
+    width: 70px;
+    padding: 12px 8px;
+    gap: 16px;
+}
+
+/* ============================================
+   TOGGLE BUTTON
+   ============================================ */
+
+.sidebar-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: none;
+    background-color: transparent;
+    color: #2d3033;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    margin: 0 0 4px 0;
+    padding: 0;
+    font-family: 'Caviar Dreams', sans-serif;
+}
+
+.sidebar--closed .sidebar-toggle {
+    margin: 0 auto 4px auto;
+}
+
+.sidebar-toggle:hover {
+    background-color: #f5f5f5;
+}
+
+.sidebar-toggle svg {
+    color: #2d3033;
+    stroke: #2d3033;
+    width: 20px;
+    height: 20px;
+}
+
 /* ============================================
    LOGO
    ============================================ */
@@ -25,7 +71,13 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 4px;
+    margin: 0;
+    transition: flex-direction 0.3s ease, justify-content 0.3s ease;
+}
+
+.sidebar--closed .sidebar-logo {
+    flex-direction: column;
+    margin: 0;
 }
 
 .sidebar-logo-icon {
@@ -33,6 +85,12 @@
     height: 32px;
     object-fit: contain;
     flex-shrink: 0;
+    transition: width 0.3s ease, height 0.3s ease;
+}
+
+.sidebar--closed .sidebar-logo-icon {
+    width: 28px;
+    height: 28px;
 }
 
 .sidebar-logo-text {
@@ -42,6 +100,11 @@
     letter-spacing: 0.03em;
     margin: 0;
     font-family: 'Caviar Dreams', sans-serif;
+    transition: opacity 0.3s ease;
+}
+
+.sidebar--closed .sidebar-logo-text {
+    display: none;
 }
 
 /* ============================================
@@ -73,6 +136,12 @@
     font-family: 'Caviar Dreams', sans-serif;
 }
 
+.sidebar--closed .nav-item {
+    padding: 12px 8px;
+    justify-content: center;
+    gap: 0;
+}
+
 .nav-item:hover {
     background-color: #f5f5f5;
     color: #4b5563;
@@ -90,6 +159,14 @@
     color: inherit;
     flex-shrink: 0;
     stroke-width: 2;
+}
+
+.nav-item span {
+    transition: opacity 0.3s ease;
+}
+
+.sidebar--closed .nav-item span {
+    display: none;
 }
 
 /* ============================================
@@ -115,6 +192,12 @@
     user-select: none;
 }
 
+.sidebar--closed .sidebar-logout {
+    padding: 12px 8px;
+    justify-content: center;
+    gap: 0;
+}
+
 .sidebar-logout:hover {
     background-color: #fef2f2;
     color: #dc2626;
@@ -127,49 +210,87 @@
     stroke-width: 2;
 }
 
+.sidebar-logout span {
+    transition: opacity 0.3s ease;
+}
+
+.sidebar--closed .sidebar-logout span {
+    display: none;
+}
+
 /* ============================================
    RESPONSIVE
    ============================================ */
 
 @media (max-width: 768px) {
     .sidebar {
+        width: 230px;
+        padding: 24px 16px;
+        gap: 28px;
+    }
+
+    .sidebar--closed {
         width: 70px;
         padding: 16px 8px;
         gap: 16px;
     }
 
     .sidebar-logo {
+        flex-direction: row;
+        margin-bottom: 4px;
+    }
+
+    .sidebar--closed .sidebar-logo {
         flex-direction: column;
         margin-bottom: 8px;
     }
 
-    .sidebar-logo-text {
-        display: none;
+    .sidebar-logo-icon {
+        width: 32px;
+        height: 32px;
     }
 
-    .sidebar-logo-icon {
+    .sidebar--closed .sidebar-logo-icon {
         width: 28px;
         height: 28px;
     }
 
     .nav-item {
+        padding: 12px 14px;
+        justify-content: flex-start;
+        gap: 12px;
+    }
+
+    .sidebar--closed .nav-item {
         padding: 12px 8px;
         justify-content: center;
         gap: 0;
     }
 
     .nav-item span {
+        display: block;
+    }
+
+    .sidebar--closed .nav-item span {
         display: none;
     }
 
     .sidebar-logout {
+        padding: 12px 14px;
+        gap: 12px;
+    }
+
+    .sidebar--closed .sidebar-logout {
         padding: 12px 8px;
         justify-content: center;
         gap: 0;
-        margin-top: auto;
     }
 
     .sidebar-logout span {
+        display: block;
+    }
+
+    .sidebar--closed .sidebar-logout span {
         display: none;
     }
 }
@@ -179,8 +300,11 @@
         position: fixed;
         left: 0;
         top: 0;
-        width: 70px;
+        width: 230px;
         z-index: 1000;
     }
-}
 
+    .sidebar--closed {
+        width: 70px;
+    }
+}
