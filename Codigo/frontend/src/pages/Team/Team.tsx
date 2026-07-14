@@ -1,6 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import './Team.css';
-//import '../../styles/Projects.css';
 import axiosIns from '../../services/axios';
 import axios from 'axios';
 import { API_BASE_URL } from '../../config/api.config';
@@ -27,8 +26,8 @@ interface Architect {
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 const AVATAR_COLORS = [
-  '#1a3a5c', '#0369a1', '#374151', '#4f46e5',
-  '#0d9488', '#7c3aed', '#b45309', '#065f46',
+  '#2D3033', '#1a1a1e', '#404A59', '#33373D',
+  '#505050', '#3a3a3a', '#555555', '#222222',
 ];
 const getColor = (id: number) => AVATAR_COLORS[id % AVATAR_COLORS.length];
 const getInitials = (name: string) =>
@@ -60,12 +59,12 @@ const IcoSave = () => (
   </svg>
 );
 
+
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export const Team: React.FC = () => {
   const [architects, setArchitects] = useState<Architect[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
 
   // modal criar
   const [showCreate, setShowCreate] = useState(false);
@@ -180,15 +179,6 @@ export const Team: React.FC = () => {
     }
   }
 
-  // ── Filter ─────────────────────────────────────────────────────────────────
-  const filtered = useMemo(() => {
-    const q = search.toLowerCase();
-    if (!q) return architects;
-    return architects.filter(a =>
-      a.name.toLowerCase().includes(q)
-    );
-  }, [architects, search]);
-
   // ── Avatar helper ──────────────────────────────────────────────────────────
   function avatarContent(a: Architect) {
     const foto = a.user?.foto_path
@@ -199,7 +189,7 @@ export const Team: React.FC = () => {
       <div className="team-avatar-circle" style={{ background: getColor(a.id) }}>
         {foto
           ? <img src={foto} alt={a.name} onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-          : <span style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff' }}>{getInitials(a.name)}</span>
+          : <span style={{ fontSize: '1.4rem', fontWeight: 700, color: '#fff' }}>{getInitials(a.name)}</span>
         }
       </div>
     );
@@ -212,22 +202,14 @@ export const Team: React.FC = () => {
 
         {/* ── Header row ──────────────────────────────────────────────── */}
         <div className="team-header-row">
-          <div>
+          <div className="team-header-left">
             <h2 className="team-page-title">Arquitetos da equipe</h2>
             <p className="team-page-subtitle">Visão geral de todos os membros da equipe</p>
           </div>
           <div className="team-header-actions">
-            <div className="team-search-wrap">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <input
-                className="team-search-input"
-                placeholder="Buscar por nome..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-              />
-            </div>
+            {/* <button className="btn-team-filter">
+              FILTROS
+            </button> */}
             <button className="btn-add-architect" onClick={openCreate}>
               ADICIONAR ARQUITETO
             </button>
@@ -238,44 +220,48 @@ export const Team: React.FC = () => {
         <div className="team-grid">
           {loading ? (
             <div className="team-empty"><span className="team-spinner" />Carregando...</div>
-          ) : filtered.length === 0 ? (
+          ) : architects.length === 0 ? (
             <div className="team-empty">Nenhum arquiteto encontrado.</div>
-          ) : filtered.map(a => (
-            <div key={a.id} className="team-card">
+          ) : (
+            <>
+              {architects.map(a => (
+                <div key={a.id} className="team-card">
 
-              {/* Avatar sobreposto no topo */}
-              <div className="team-avatar-wrap">
-                {avatarContent(a)}
-              </div>
+                  {/* Avatar sobreposto no topo */}
+                  <div className="team-avatar-wrap">
+                    {avatarContent(a)}
+                  </div>
 
-              <div className="team-card-body">
-                <h3 className="team-card-name">{a.name}</h3>
-                <div className="team-card-cau">{a.document_cau}</div>
+                  <div className="team-card-body">
+                    <h3 className="team-card-name">{a.name}</h3>
+                    <div className="team-card-cau">{a.document_cau}</div>
 
-                {/* Alocação atual */}
-                <span className="team-alloc-label">ALOCAÇÃO ATUAL</span>
-                <div className="team-alloc-list">
-                  {a.projects && a.projects.length > 0 ? (
-                    a.projects.map(p => (
-                      <span key={p.id} className="team-alloc-item">{p.name}</span>
-                    ))
-                  ) : (
-                    <span className="team-no-alloc">Sem alocação</span>
-                  )}
+                    {/* Alocação atual */}
+                    <span className="team-alloc-label">ALOCAÇÃO ATUAL</span>
+                    <div className="team-alloc-list">
+                      {a.projects && a.projects.length > 0 ? (
+                        a.projects.map(p => (
+                          <span key={p.id} className="team-alloc-item">{p.name}</span>
+                        ))
+                      ) : (
+                        <span className="team-no-alloc">Sem alocação</span>
+                      )}
+                    </div>
+
+                    {/* Ações */}
+                    <div className="team-card-actions">
+                      <button className="team-action-btn" title="Editar" onClick={() => openEdit(a)}>
+                        <IcoEdit />
+                      </button>
+                      <button className="team-action-btn team-action-btn--del" title="Excluir" onClick={() => askDelete(a.id)}>
+                        <IcoTrash />
+                      </button>
+                    </div>
+                  </div>
                 </div>
-
-                {/* Ações */}
-                <div className="team-card-actions">
-                  <button className="team-action-btn" title="Editar" onClick={() => openEdit(a)}>
-                    <IcoEdit />
-                  </button>
-                  <button className="team-action-btn team-action-btn--del" title="Excluir" onClick={() => askDelete(a.id)}>
-                    <IcoTrash />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
+              ))}
+            </>
+          )}
         </div>
       </div>
 

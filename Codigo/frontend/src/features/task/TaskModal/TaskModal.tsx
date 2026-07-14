@@ -168,7 +168,7 @@ export function TaskModal({ onSubmit, onCancel, onDelete, projeto, taskParaEdita
               name="importante"
               defaultChecked={taskParaEditar?.important ?? false}
             />
-          </div>tarefaId
+          </div>
         </div>
       </div>
 

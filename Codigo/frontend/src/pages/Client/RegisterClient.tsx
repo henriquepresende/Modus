@@ -2,7 +2,7 @@ import './RegisterUpdateClient.css';
 import { Input } from '../../components/Input/Input';
 import { Button } from '../../components/Button/Button';
 import { Form } from '../../components/Form/Form';
-import { Save, X } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { ModalWarning } from '../../components/ModalWarning/ModalWarning';
@@ -113,139 +113,160 @@ export function RegisterClient() {
 
   return (
     <>
-      <Form onSubmit={handleRegisterSubmit} titulo={"Cadastrar cliente"} subtitulo={"Adicione os dados do novo cliente"}>
+      <Form onSubmit={handleRegisterSubmit} titulo={"Cadastro de Cliente"} subtitulo={"Dados de contato e contrato do contratante"}>
 
-        {/* ── Dados pessoais ── */}
-        <Input
-          label={"NOME"}
-          id={"name"}
-          type="text"
-          placeholder="Digite o nome completo"
-          required
-        />
+        {/* ── Campo de Nome ── */}
+        <div className="form-row full-width">
+          <Input
+            label={"NOME / RAZÃO SOCIAL"}
+            id={"name"}
+            type="text"
+            placeholder="Digite o nome completo"
+            required
+          />
+        </div>
 
-        <Input
-          label={"EMAIL"}
-          id={"email"}
-          type="email"
-          placeholder="exemplo@gmail.com"
-          required
-        />
+        {/* ── Documento e Telefone lado a lado ── */}
+        <div className="form-row two-columns">
+          <Input
+            label={"DOCUMENTO (CPF/CNPJ)"}
+            id={"document"}
+            type="text"
+            placeholder="000.000.000-00"
+            required
+          />
+          <Input
+            label={"TELEFONE"}
+            id={"phone"}
+            type="text"
+            placeholder="(31) 99900-1123"
+            required
+          />
+        </div>
 
-        <Input
-          label={"DOCUMENTO (CPF OU CNPJ)"}
-          id={"document"}
-          type="text"
-          placeholder="000.000.000-00"
-          required
-        />
+        {/* ── Email ── */}
+        <div className="form-row full-width">
+          <Input
+            label={"E-MAIL"}
+            id={"email"}
+            type="email"
+            placeholder="exemplo@email.com"
+            required
+          />
+        </div>
 
-        <Input
-          label={"TELEFONE"}
-          id={"phone"}
-          type="text"
-          placeholder="(31) 99900-1123"
-          required
-        />
+        {/* ── Senhas ── */}
+        <div className="form-row two-columns">
+          <Input
+            label={"SENHA"}
+            id={"password"}
+            type="password"
+            placeholder="********"
+            required
+          />
+          <Input
+            label={"CONFIRMAR SENHA"}
+            id={"password_confirmation"}
+            type="password"
+            placeholder="********"
+            required
+          />
+        </div>
 
-        <Input
-          label={"SENHA"}
-          id={"password"}
-          type="password"
-          placeholder="********"
-          required
-        />
+        {/* ── Endereço - CEP ── */}
+        <div className="form-row full-width">
+          <Input
+            label={cepLoading ? "CEP (buscando...)" : "CEP"}
+            id={"cep"}
+            type="text"
+            placeholder="00000-000"
+            value={addressFields.cep}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, cep: e.target.value }))}
+            onBlur={(e: React.FocusEvent<HTMLInputElement>) => handleCepBlur(e.target.value)}
+            required
+          />
+        </div>
 
-        <Input
-          label={"CONFIRMAR SENHA"}
-          id={"password_confirmation"}
-          type="password"
-          placeholder="********"
-          required
-        />
+        {/* ── Logradouro e Número ── */}
+        <div className="form-row two-columns">
+          <Input
+            label={"LOGRADOURO"}
+            id={"logradouro"}
+            type="text"
+            placeholder="Rua, Avenida..."
+            value={addressFields.logradouro}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, logradouro: e.target.value }))}
+            required
+          />
+          <Input
+            label={"NÚMERO"}
+            id={"numero"}
+            type="text"
+            placeholder="123"
+            value={addressFields.numero}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, numero: e.target.value }))}
+            required
+          />
+        </div>
 
-        {/* ── Endereço ── */}
-        <Input
-          label={cepLoading ? "CEP (buscando...)" : "CEP"}
-          id={"cep"}
-          type="text"
-          placeholder="00000-000"
-          value={addressFields.cep}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, cep: e.target.value }))}
-          onBlur={(e: React.FocusEvent<HTMLInputElement>) => handleCepBlur(e.target.value)}
-          required
-        />
+        {/* ── Complemento ── */}
+        <div className="form-row full-width">
+          <Input
+            label={"COMPLEMENTO"}
+            id={"complemento"}
+            type="text"
+            placeholder="Apto, Bloco... (opcional)"
+            value={addressFields.complemento}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, complemento: e.target.value }))}
+          />
+        </div>
 
-        <Input
-          label={"LOGRADOURO"}
-          id={"logradouro"}
-          type="text"
-          placeholder="Rua, Avenida..."
-          value={addressFields.logradouro}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, logradouro: e.target.value }))}
-          required
-        />
+        {/* ── Bairro ── */}
+        <div className="form-row full-width">
+          <Input
+            label={"BAIRRO"}
+            id={"bairro"}
+            type="text"
+            placeholder="Nome do bairro"
+            value={addressFields.bairro}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, bairro: e.target.value }))}
+            required
+          />
+        </div>
 
-        <Input
-          label={"NÚMERO"}
-          id={"numero"}
-          type="text"
-          placeholder="123"
-          value={addressFields.numero}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, numero: e.target.value }))}
-          required
-        />
+        {/* ── Cidade e Estado ── */}
+        <div className="form-row two-columns">
+          <Input
+            label={"CIDADE"}
+            id={"cidade"}
+            type="text"
+            placeholder="Nome da cidade"
+            value={addressFields.cidade}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, cidade: e.target.value }))}
+            required
+          />
+          <Input
+            label={"ESTADO (UF)"}
+            id={"estado"}
+            type="text"
+            placeholder="MG"
+            maxLength={2}
+            value={addressFields.estado}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, estado: e.target.value.toUpperCase() }))}
+            required
+          />
+        </div>
 
-        <Input
-          label={"COMPLEMENTO"}
-          id={"complemento"}
-          type="text"
-          placeholder="Apto, Bloco... (opcional)"
-          value={addressFields.complemento}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, complemento: e.target.value }))}
-        />
-
-        <Input
-          label={"BAIRRO"}
-          id={"bairro"}
-          type="text"
-          placeholder="Nome do bairro"
-          value={addressFields.bairro}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, bairro: e.target.value }))}
-          required
-        />
-
-        <Input
-          label={"CIDADE"}
-          id={"cidade"}
-          type="text"
-          placeholder="Nome da cidade"
-          value={addressFields.cidade}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, cidade: e.target.value }))}
-          required
-        />
-
-        <Input
-          label={"ESTADO (UF)"}
-          id={"estado"}
-          type="text"
-          placeholder="MG"
-          maxLength={2}
-          value={addressFields.estado}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressFields(prev => ({ ...prev, estado: e.target.value.toUpperCase() }))}
-          required
-        />
-
+        {/* ── Botões de Ação ── */}
         <div className="button-group">
           <Button type='submit' className='btn-save'>
             <Save size={16} />
-            SALVAR
+            SALVAR CLIENTE
           </Button>
 
-          <Button type='button' className='btn-cancel' onClick={() => navigate('/clients')}>
-            <X size={16} />
+          <button type='button' className='btn-cancel-link' onClick={() => navigate('/clients')}>
             CANCELAR
-          </Button>
+          </button>
         </div>
       </Form>
       

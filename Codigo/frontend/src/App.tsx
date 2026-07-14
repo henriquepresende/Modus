@@ -1,18 +1,40 @@
-import { useLocation, Outlet } from 'react-router-dom';  // ← Adicione Outlet
+import { useLocation, Outlet } from 'react-router-dom';
+import { SidebarProvider, useSidebar } from './context/SidebarContext';
 import { Sidebar } from './components/Sidebar/Sidebar';
+import { Header } from './components/Header/Header';
 
-function App() {
+function AppContent() {
     const location = useLocation();
+    const { sidebarOpen } = useSidebar();
     const isLoginPage = location.pathname === '/login';
 
     return (
-        <div style={{ display: 'flex' }}>
-            {!isLoginPage && <Sidebar />}
+        <div style={{ display: 'flex', flexDirection: 'column', width: '100%', minHeight: '100vh' }}>
+            {/* Header aparece em todas as páginas EXCETO login */}
+            {!isLoginPage && <Header />}
             
-            <main style={{ flex: 1, width: '100%' }}>
-                <Outlet />  {/* ← Isso renderiza as páginas filhas */}
-            </main>
+            <div style={{ display: 'flex', flex: 1, width: '100%' }}>
+                {/* Sidebar aparece em todas as páginas EXCETO login */}
+                {!isLoginPage && <Sidebar />}
+                
+                <main style={{ 
+                    flex: 1, 
+                    overflow: 'auto',
+                    marginLeft: !isLoginPage ? (sidebarOpen ? '230px' : '70px') : '0',
+                    transition: 'margin-left 0.3s ease'
+                }}>
+                    <Outlet />
+                </main>
+            </div>
         </div>
+    );
+}
+
+function App() {
+    return (
+        <SidebarProvider>
+            <AppContent />
+        </SidebarProvider>
     );
 }
 

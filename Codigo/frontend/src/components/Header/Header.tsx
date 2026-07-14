@@ -1,5 +1,5 @@
 import './Header.css';
-import { Bell, HelpCircle } from 'lucide-react';
+import { Bell, HelpCircle, User } from 'lucide-react';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { BASE_URL, API_BASE_URL } from '../../config/api.config';
 import { useNavigate } from 'react-router-dom';
@@ -89,10 +89,7 @@ export function Header() {
     }
   }
 
-  const fotoUrl = previewUrl
-    ?? (user?.foto_path
-      ? `${BASE_URL}/storage/${user.foto_path}?t=${Date.now()}`
-      : 'https://github.com/shadcn.png');
+  const fotoUrl = previewUrl ?? (user?.foto_path ? `${BASE_URL}/storage/${user.foto_path}?t=${Date.now()}` : null);
 
   return (
     <header className='top-header'>
@@ -131,7 +128,13 @@ export function Header() {
             }}
             title="Perfil"
           >
-            <img src={fotoUrl} alt={user?.name ?? 'Perfil de usuário'} />
+            {fotoUrl ? (
+              <img src={fotoUrl} alt={user?.name ?? 'Perfil de usuário'} />
+            ) : (
+              <div className='avatar-placeholder'>
+                <User size={20} color='#555555' />
+              </div>
+            )}
           </div>
 
           {menuOpen && (
