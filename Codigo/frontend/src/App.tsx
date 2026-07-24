@@ -9,7 +9,7 @@ function AppContent() {
     const isLoginPage = location.pathname === '/login';
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', width: '100%', minHeight: '100vh' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', width: '100%', minHeight: '100vh', overflow: 'hidden'}}>
             {/* Header aparece em todas as páginas EXCETO login */}
             {!isLoginPage && <Header />}
             
@@ -19,7 +19,7 @@ function AppContent() {
                 
                 <main style={{ 
                     flex: 1, 
-                    overflow: 'auto',
+                    overflow: 'scroll',
                     marginLeft: !isLoginPage ? (sidebarOpen ? '230px' : '70px') : '0',
                     transition: 'margin-left 0.3s ease'
                 }}>
