@@ -1,9 +1,9 @@
 import './Clients.css';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Search, Plus, Edit2, Trash2 } from 'lucide-react';
 import { ModalConfirm } from '../../components/ModalConfirm/ModalConfirm';
 import { API_BASE_URL } from '../../config/api.config';
-// ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface Client {
   id: number;
@@ -27,100 +27,27 @@ export interface Client {
   };
   projectType?: 'RESIDENCIAL' | 'COMERCIAL';
   projectName?: string;
-  projectStatus?: 'EM PROJETO' | 'EM OBRA' | 'FINALIZADO';
+  projectStatus?: 'ATIVO' | 'PAUSADO' | 'CONCLUÍDO';
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+// ─── Helpers ──────────────────────────────────────────────────────────────
 
-const AVATAR_COLORS = [
-  '#1a3a5c', '#0369a1', '#374151', '#4f46e5',
-  '#0d9488', '#7c3aed', '#b45309', '#065f46',
-];
-
-function getInitials(name: string): string {
-  return name.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase();
-}
-
-function getAvatarColor(id: number): string {
-  return AVATAR_COLORS[id % AVATAR_COLORS.length];
-}
-
-type StatusType = 'EM PROJETO' | 'EM OBRA' | 'FINALIZADO';
-
-function getStatusInfo(status?: StatusType) {
-  switch (status) {
-    case 'EM PROJETO': return { dotClass: 'dot-blue', label: 'Em Projeto' };
-    case 'EM OBRA': return { dotClass: 'dot-orange', label: 'Em Obra' };
-    case 'FINALIZADO': return { dotClass: 'dot-green', label: 'Finalizado' };
-    default: return { dotClass: 'dot-blue', label: status ?? '—' };
+function getStatusBadgeClass(status?: string) {
+  switch (status?.toUpperCase()) {
+    case 'ATIVO': return 'status-badge--ativo';
+    case 'PAUSADO': return 'status-badge--pausado';
+    case 'CONCLUÍDO': return 'status-badge--concluido';
+    default: return 'status-badge--ativo';
   }
 }
 
-// ─── Icons ────────────────────────────────────────────────────────────────────
-
-const IconPlus = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="16" height="16">
-    <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
-  </svg>
-);
-const IconSearch = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
-    <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-  </svg>
-);
-const IconFilter = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="15" height="15">
-    <line x1="4" y1="6" x2="20" y2="6" /><line x1="8" y1="12" x2="16" y2="12" /><line x1="11" y1="18" x2="13" y2="18" />
-  </svg>
-);
-const IconDownload = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="15" height="15">
-    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-    <polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
-  </svg>
-);
-const IconEdit = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
-    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-  </svg>
-);
-const IconTrash = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
-    <polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" />
-    <path d="M10 11v6" /><path d="M14 11v6" /><path d="M9 6V4h6v2" />
-  </svg>
-);
-
-// ─── StatCard ─────────────────────────────────────────────────────────────────
-
-interface StatCardProps {
-  iconBg: string;
-  icon: React.ReactNode;
-  label: string;
-  value: string | number;
-  badge: string;
-  badgeVariant: 'green' | 'gray';
+function getStatusLabel(status?: string) {
+  return status || 'ATIVO';
 }
 
-function StatCard({ iconBg, icon, label, value, badge, badgeVariant }: StatCardProps) {
-  return (
-    <div className="stat-card">
-      <div className="stat-icon-wrap" style={{ background: iconBg }}>{icon}</div>
-      <div>
-        <p className="stat-label">{label}</p>
-        <p className="stat-value">
-          {value}{' '}
-          <span className={`stat-badge stat-badge--${badgeVariant}`}>{badge}</span>
-        </p>
-      </div>
-    </div>
-  );
-}
+// ─── Page ─────────────────────────────────────────────────────────────────
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
-
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 10;
 
 export function Clients() {
   const [clients, setClients] = useState<Client[]>([]);
@@ -129,14 +56,15 @@ export function Clients() {
   const [currentPage, setCurrentPage] = useState(1);
   const [modalIsOpen, setModalIsOpen] = useState(false);
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
-  const [error, setError] = useState('');
-  // ── Fetch ─────────────────────────────────────────────────────────────────
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  const navigate = useNavigate();
+
+  // ── Fetch clientes ─────────────────────────────────────────────────────
   useEffect(() => {
-    async function loadClients() {
+    const loadClients = async () => {
       try {
         setLoading(true);
-        setError('');
-
         const res = await fetch(`${API_BASE_URL}/clients`, {
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         });
@@ -144,36 +72,46 @@ export function Clients() {
         const data = await res.json();
 
         if (!res.ok) {
-          setError(data.message ?? 'Erro ao carregar clientes.');
+          console.error('Erro ao carregar clientes:', data.message);
           return;
         }
 
-        setClients(data.clients);
+        setClients(data.clients || []);
       } catch (err) {
         console.error('Erro ao carregar clientes:', err);
       } finally {
         setLoading(false);
       }
-    }
+    };
+
     loadClients();
   }, []);
 
-  // ── Busca ─────────────────────────────────────────────────────────────────
+  // ── Busca com prioridade no ID ─────────────────────────────────────────
   const filtered = useMemo(() => {
-    const q = search.toLowerCase();
+    const q = search.toLowerCase().trim();
     if (!q) return clients;
-    return clients.filter(
+
+    // Separa resultados por prioridade
+    const matchById = clients.filter((c) => c.id.toString().includes(q));
+    const matchByOther = clients.filter(
       (c) =>
-        c.name.toLowerCase().includes(q) ||
-        c.email.toLowerCase().includes(q) ||
-        (c.projectName ?? '').toLowerCase().includes(q),
+        !matchById.includes(c) &&
+        (c.name.toLowerCase().includes(q) ||
+          c.email.toLowerCase().includes(q) ||
+          c.document.toLowerCase().includes(q) ||
+          (c.projectName ?? '').toLowerCase().includes(q))
     );
+
+    // Retorna ID primeiro, depois outros
+    return [...matchById, ...matchByOther];
   }, [clients, search]);
 
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   const pageStart = (currentPage - 1) * PAGE_SIZE;
   const pageClients = filtered.slice(pageStart, pageStart + PAGE_SIZE);
 
+  // ── Handlers ─────────────────────────────────────────────────────────
   function handleSearch(e: React.ChangeEvent<HTMLInputElement>) {
     setSearch(e.target.value);
     setCurrentPage(1);
@@ -181,6 +119,7 @@ export function Clients() {
 
   async function handleDelete(id: number) {
     try {
+      setDeleteLoading(true);
       const response = await fetch(`${API_BASE_URL}/clients/${id}`, {
         method: 'DELETE',
         headers: {
@@ -191,14 +130,16 @@ export function Clients() {
       });
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Erro ao excluir o cliente.');
+        throw new Error('Erro ao excluir cliente');
       }
 
       setClients((prev) => prev.filter((c) => c.id !== id));
-      alert('Cliente excluído com sucesso!');
-    } catch (err: any) {
-      alert(err.message);
+      setModalIsOpen(false);
+      setSelectedClientId(null);
+    } catch (err) {
+      console.error('Erro ao excluir cliente:', err);
+    } finally {
+      setDeleteLoading(false);
     }
   }
 
@@ -207,181 +148,180 @@ export function Clients() {
   }
 
   function openDeleteModal(id: number) {
-    setSelectedClientId(id); // Guarda o ID do cliente que queremos apagar
-    setModalIsOpen(true);    // Abre o modal
+    setSelectedClientId(id);
+    setModalIsOpen(true);
   }
 
   function handleNewClient() {
     navigate('/clients/register');
   }
 
-  function handleExport() {
-    const csv = [
-      ['ID', 'Nome', 'Email', 'Documento', 'Telefone'].join(','),
-      ...clients.map((c) => [c.id, c.name, c.email, c.document, c.phone].join(',')),
-    ].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = 'clientes.csv'; a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  const navigate = useNavigate();
-  // ── Render ────────────────────────────────────────────────────────────────
+  // ── Render ────────────────────────────────────────────────────────────
   return (
     <>
       <div className="customers-content">
-        {/* Page header */}
+        {/* Page Header */}
         <div className="customers-page-header">
           <div>
-            <h1 className="page-title">Clientes do escritório</h1>
-            <p className="page-subtitle">Gerencie sua carteira de clientes e projetos ativos.</p>
+            <h1 className="page-title">Clientes</h1>
+            <p className="page-subtitle">Base de contratantes e contatos por projeto</p>
           </div>
           <button className="btn-new" onClick={handleNewClient}>
-            <IconPlus />
-            Criar um novo cliente
+            <Plus size={18} />
+            Adicionar cliente
           </button>
         </div>
 
-        {/* Stats */}
-        <div className="stats-row">
-          <StatCard
-            iconBg="#e0f7f4"
-            icon={<svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" strokeWidth="2" width="22" height="22"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>}
-            label="Clientes Ativos" value={124} badge="+3.2%" badgeVariant="green"
-          />
-          <StatCard
-            iconBg="#dbeafe"
-            icon={<svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" width="22" height="22"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" y1="8" x2="19" y2="14" /><line x1="22" y1="11" x2="16" y2="11" /></svg>}
-            label="Novos Clientes/Mês" value={8} badge="+12%" badgeVariant="green"
-          />
-          <StatCard
-            iconBg="#fef9c3"
-            icon={<svg viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2" width="22" height="22"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>}
-            label="Projetos em Andamento" value={42} badge="Estável" badgeVariant="gray"
-          />
-        </div>
-
-        {/* Tabela */}
+        {/* Table */}
         <div className="table-card">
+          {/* Toolbar */}
           <div className="table-toolbar">
             <div className="search-wrap">
-              <IconSearch />
+              <Search size={16} />
               <input
                 className="search-input"
                 type="text"
-                placeholder="Buscar por nome, empresa ou projeto..."
+                placeholder="Buscar por ID, nome, email, documento..."
                 value={search}
                 onChange={handleSearch}
               />
             </div>
-            <div className="toolbar-actions">
-              <button className="btn-secondary"><IconFilter /> Filtrar</button>
-              <button className="btn-secondary" onClick={handleExport}><IconDownload /> Exportar</button>
-            </div>
           </div>
 
+          {/* Table Content */}
           <div className="table-scroll">
             <table className="clients-table">
               <thead>
                 <tr>
-                  <th>Nome do Cliente</th>
-                  <th>Tipo de Projeto</th>
-                  <th>Status do Projeto</th>
-                  <th>Ações</th>
+                  <th>ID</th>
+                  <th>Cliente</th>
+                  <th>Documento</th>
+                  <th>Projeto Vinculado</th>
+                  <th>Status</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan={4} className="table-empty">
+                    <td colSpan={6} className="table-empty">
                       <span className="spinner" /> Carregando clientes...
                     </td>
                   </tr>
                 ) : pageClients.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="table-empty">Nenhum cliente encontrado.</td>
+                    <td colSpan={6} className="table-empty">
+                      {search ? 'Nenhum cliente encontrado.' : 'Nenhum cliente cadastrado.'}
+                    </td>
                   </tr>
                 ) : (
-                  pageClients.map((client) => {
-                    const { dotClass, label } = getStatusInfo(client.projectStatus as StatusType);
-                    return (
-                      <tr key={client.id}>
-                        <td>
-                          <div className="client-cell">
-                            <div className="client-avatar" style={{ background: getAvatarColor(client.id) }}>
-                              {getInitials(client.name)}
-                            </div>
-                            <div>
-                              <p className="client-name">{client.name}</p>
-                              <p className="client-sub">{client.projectName ?? client.email}</p>
-                            </div>
-                          </div>
-                        </td>
-                        <td>
-                          <span className={`badge ${client.projectType === 'RESIDENCIAL' ? 'badge--res' : 'badge--com'}`}>
-                            {client.projectType ?? '—'}
-                          </span>
-                        </td>
-                        <td>
-                          <div className="status-cell">
-                            <span className={`status-dot ${dotClass}`} />
-                            {label}
-                          </div>
-                        </td>
-                        <td>
-                          <div className="actions-cell">
-                            <button className="action-btn" title="Editar" onClick={() => handleEdit(client.id)}>
-                              <IconEdit />
-                            </button>
-                            <button className="action-btn action-btn--del" title="Excluir" onClick={() => openDeleteModal(client.id)}>
-                              <IconTrash />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
+                  pageClients.map((client) => (
+                    <tr key={client.id}>
+                      {/* ID */}
+                      <td>
+                        <span>{client.id}</span>
+                      </td>
+
+                      {/* Cliente */}
+                      <td>
+                        <div className="client-cell">
+                          <p className="client-name">{client.name}</p>
+                          <p className="client-sub">{client.email}</p>
+                        </div>
+                      </td>
+
+                      {/* Documento */}
+                      <td>
+                        <span>{client.document}</span>
+                      </td>
+
+                      {/* Projeto Vinculado */}
+                      <td>
+                        <span>{client.projectName || '—'}</span>
+                      </td>
+
+                      {/* Status */}
+                      <td>
+                        <button className={`status-badge ${getStatusBadgeClass(client.projectStatus)}`}>
+                          {getStatusLabel(client.projectStatus)}
+                        </button>
+                      </td>
+
+                      {/* Ações */}
+                      <td>
+                        <div className="actions-cell">
+                          <button
+                            className="action-btn"
+                            onClick={() => handleEdit(client.id)}
+                            title="Editar"
+                          >
+                            <Edit2 size={26} />
+                          </button>
+                          <button
+                            className="action-btn action-btn--del"
+                            onClick={() => openDeleteModal(client.id)}
+                            disabled={deleteLoading}
+                            title="Excluir"
+                          >
+                            <Trash2 size={32} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
                 )}
               </tbody>
             </table>
           </div>
 
-          {/* Paginação */}
-          <div className="table-footer">
-            <span className="pagination-info">
-              Mostrando{' '}
-              <strong>{filtered.length === 0 ? 0 : pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filtered.length)}</strong>{' '}
-              de <strong>{filtered.length}</strong> clientes
-            </span>
-            <div className="pagination">
-              <button className="page-btn" disabled={currentPage === 1} onClick={() => setCurrentPage((p) => p - 1)}>
-                Anterior
-              </button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                <button key={p} className={`page-btn ${p === currentPage ? 'page-btn--active' : ''}`} onClick={() => setCurrentPage(p)}>
-                  {p}
+          {/* Pagination Footer */}
+          {!loading && pageClients.length > 0 && (
+            <div className="table-footer">
+              <span className="pagination-info">
+                Mostrando{' '}
+                <strong>{filtered.length === 0 ? 0 : pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filtered.length)}</strong>{' '}
+                de <strong>{filtered.length}</strong> clientes
+              </span>
+              <div className="pagination">
+                <button
+                  className="page-btn"
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage((p) => p - 1)}
+                >
+                  Anterior
                 </button>
-              ))}
-              <button className="page-btn" disabled={currentPage === totalPages || totalPages === 0} onClick={() => setCurrentPage((p) => p + 1)}>
-                Próximo
-              </button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <button
+                    key={p}
+                    className={`page-btn ${p === currentPage ? 'page-btn--active' : ''}`}
+                    onClick={() => setCurrentPage(p)}
+                  >
+                    {p}
+                  </button>
+                ))}
+                <button
+                  className="page-btn"
+                  disabled={currentPage === totalPages || totalPages === 0}
+                  onClick={() => setCurrentPage((p) => p + 1)}
+                >
+                  Próximo
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
+      {/* Modal de Confirmação */}
       <ModalConfirm
         isOpen={modalIsOpen}
         onCancel={() => {
           setModalIsOpen(false);
-          setSelectedClientId(null); // Limpa o ID ao cancelar
+          setSelectedClientId(null);
         }}
         onConfirm={() => {
           if (selectedClientId) {
             handleDelete(selectedClientId);
-            setModalIsOpen(false);
           }
         }}
         titulo="Deseja realmente excluir este cliente?"
@@ -391,8 +331,3 @@ export function Clients() {
 }
 
 export default Clients;
-
-/*melhorar:
-*usar icones lucide-react
-*eliminar alerts e confirms
-*/

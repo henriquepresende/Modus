@@ -1,7 +1,7 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
 import { PrivateRoute } from '../components/PrivateRoute/PrivateRoute'
-import { App } from '../App'
+import App from '../App'
 
 // Páginas públicas
 import { LoginPage } from '../pages/Auth/LoginPage'
@@ -21,7 +21,6 @@ import { ProjectLogsPage } from '../pages/Projects/ProjectLogsPage'
 import { MailboxPage } from '../pages/Mailbox/MailboxPage'
 import { WriteEmailPage } from '../pages/Mailbox/WriteEmailPage'
 import { Homepage } from '../pages/Homepage/Homepage'
-import { Home } from 'lucide-react'
 
 const router = createBrowserRouter([
 

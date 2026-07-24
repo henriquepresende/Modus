@@ -2,7 +2,14 @@ import './ModalConfirm.css'
 import { Button } from "../../components/Button/Button"
 import { Check, Ban } from 'lucide-react'
 
-export function ModalConfirm({ titulo, isOpen, onConfirm, onCancel }) {
+export interface ModalConfirmProps {
+  titulo: string;
+  isOpen: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+export function ModalConfirm({ titulo, isOpen, onConfirm, onCancel }: ModalConfirmProps) {
     
     if (!isOpen) return null;
 

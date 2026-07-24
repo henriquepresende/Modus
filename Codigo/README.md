@@ -63,7 +63,7 @@ npm run dev       # Inicia o servidor de desenvolvimento
 npm run build     # Gera versão de produção
 npm run preview   # Visualiza build de produção
 
-# usar arquivos barris apenas em features que compartilham mesmo pasta ex: Se você tem uma pasta de botões globais provavelmente quem consome os botões geralmente vai usar vários deles no mesmo arquivo.
+# usar arquivos barris (index.js) apenas em features que compartilham mesmo pasta ex: Se você tem uma pasta de botões globais provavelmente quem consome os botões geralmente vai usar vários deles no mesmo arquivo.
 
 ❗ Possíveis erros comuns
 

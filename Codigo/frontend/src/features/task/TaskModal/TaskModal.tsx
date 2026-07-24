@@ -86,7 +86,7 @@ export function TaskModal({ onSubmit, onCancel, onDelete, projeto, taskParaEdita
         <div className="form-group">
           <label htmlFor="etapa">ETAPA DO PROJETO</label>
           <select id="etapa" name="etapa" className="form-select">
-            {projeto?.etapas.map(etapa => (
+            {(projeto?.etapas || []).map(etapa => (
               <option key={etapa.id} value={etapa.id}>
                 {etapa.nome}
               </option>
@@ -168,7 +168,7 @@ export function TaskModal({ onSubmit, onCancel, onDelete, projeto, taskParaEdita
               name="importante"
               defaultChecked={taskParaEditar?.important ?? false}
             />
-          </div>tarefaId
+          </div>
         </div>
       </div>
 
@@ -194,7 +194,7 @@ export function TaskModal({ onSubmit, onCancel, onDelete, projeto, taskParaEdita
       <div className="form-group">
         <label>RESPONSÁVEIS</label>
         <div className="form-chips-wrapper">
-          {projeto.arquitetos.map(arq => (
+          {(projeto?.arquitetos || []).map(arq => (
             <button
               key={arq.id}
               type="button"

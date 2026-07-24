@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
 import axiosIns from '../../services/axios';
 import './BudgetLogsPage.css';
 

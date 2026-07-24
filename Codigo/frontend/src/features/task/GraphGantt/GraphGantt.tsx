@@ -34,7 +34,7 @@ export function GraphGantt({ tasks, click, onDateChange, readonly }: { tasks: an
             readonly: readonly,
             popup: false,
             on_click: (task: any) => clickRef.current?.(task),
-            on_data_change: onDateChange,
+            on_date_change: onDateChange,
         });
 
 

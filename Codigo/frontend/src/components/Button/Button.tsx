@@ -1,6 +1,12 @@
 import './Button.css'
+import type { ReactNode, ButtonHTMLAttributes } from 'react'
 
-export function Button({ children, ...props }) {
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+    children: ReactNode
+}
+
+
+export function Button({ children, ...props }: ButtonProps) {
     return (
         <button {...props}>
             {children}

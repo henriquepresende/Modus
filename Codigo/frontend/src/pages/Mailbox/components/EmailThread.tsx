@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Calendar, ArrowLeft, Printer, Download } from 'lucide-react';
+import {ArrowLeft, Printer, Download } from 'lucide-react';
 import axiosIns from '../../../services/axios';
 import './EmailThread.css';
 

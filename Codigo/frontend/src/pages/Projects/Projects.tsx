@@ -4,7 +4,6 @@ import { ModalConfirm } from '../../components/ModalConfirm/ModalConfirm';
 import { ModalWarning } from '../../components/ModalWarning/ModalWarning';
 import { API_BASE_URL } from '../../config/api.config';
 import axiosIns from '../../services/axios';
-import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -78,10 +77,17 @@ const IcoEdit = () => (
     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
   </svg>
 );
+
 const IcoTrash = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" />
     <path d="M10 11v6" /><path d="M14 11v6" /><path d="M9 6V4h6v2" />
+  </svg>
+);
+
+const IcoFilter = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
   </svg>
 );
 
@@ -92,23 +98,9 @@ const IcoTrashSmall = () => (
   </svg>
 );
 
-// ─── Mock Data ────────────────────────────────────────────────────────────────
+// ─── Constants ────────────────────────────────────────────────────────────────
 
 const PAGE_SIZE = 5;
-
-const MOCK_CLIENTS: Client[] = [
-  { id: 1, name: 'Ana Souza', email: 'ana@email.com', user_id: 10, document: '', phone: '', created_at: '', updated_at: '', deleted_at: null },
-  { id: 2, name: 'Bruno Lima', email: 'bruno@email.com', user_id: 11, document: '', phone: '', created_at: '', updated_at: '', deleted_at: null },
-  { id: 3, name: 'Carla Mendes', email: 'carla@email.com', user_id: 12, document: '', phone: '', created_at: '', updated_at: '', deleted_at: null },
-];
-
-const MOCK_PROJECTS: Project[] = [
-  { id: 10, name: 'Residência Vale do Sol', client_id: 1, created_at: '', updated_at: '', deleted_at: null, client: MOCK_CLIENTS[0] },
-  { id: 42, name: 'Centro Empresarial Nexus', client_id: 2, created_at: '', updated_at: '', deleted_at: null, client: MOCK_CLIENTS[1] },
-  { id: 73, name: 'Hotel Boutique Horizon', client_id: 3, created_at: '', updated_at: '', deleted_at: null, client: MOCK_CLIENTS[2] },
-  { id: 25, name: 'Sala de estar', client_id: 1, created_at: '', updated_at: '', deleted_at: null, client: MOCK_CLIENTS[0] },
-  { id: 58, name: 'Sede Tech Flow', client_id: 2, created_at: '', updated_at: '', deleted_at: null, client: MOCK_CLIENTS[1] },
-];
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -118,12 +110,12 @@ export function Projects() {
   const [clients, setClients] = useState<Client[]>([]);
   const [architects, setArchitects] = useState<Architect[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [search] = useState('');
   const [filterClient, setFilterClient] = useState<number | ''>('');
   const [sortOrder, setSortOrder] = useState<'recent' | 'oldest' | 'az' | 'za'>('recent');
   const [showFilters, setShowFilters] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [isMock, setIsMock] = useState(false);
   const navigate = useNavigate();
 
   // delete confirm
@@ -157,22 +149,25 @@ export function Projects() {
   useEffect(() => {
     async function load() {
       try {
-        setLoading(true); setIsMock(false);
+        setLoading(true);
+        setError(null);
         const h = { Authorization: `Bearer ${localStorage.getItem('token')}` };
         const [cr, pr, ar] = await Promise.all([
           fetch(`${API_BASE_URL}/clients`, { headers: h }),
           fetch(`${API_BASE_URL}/projects`, { headers: h }),
           fetch(`${API_BASE_URL}/architects`, { headers: h }),
         ]);
-        if (!cr.ok || !pr.ok) throw new Error();
+        
+        if (!cr.ok || !pr.ok) {
+          throw new Error('Erro ao carregar dados do servidor');
+        }
+        
         setClients((await cr.json()).clients);
         const pd = await pr.json();
         setProjects(pd.projects || pd);
         if (ar.ok) setArchitects((await ar.json()).architects || []);
-      } catch {
-        setClients(MOCK_CLIENTS);
-        setProjects(MOCK_PROJECTS);
-        setIsMock(true);
+      } catch (err: any) {
+        setError(err.message || 'Erro ao carregar projetos');
       } finally {
         setLoading(false);
       }
@@ -272,7 +267,7 @@ export function Projects() {
 
       if (editingProject) {
         fd.append('_method', 'PUT');
-        const res = await axiosIns.post(`/projects/${editingProject.id}`, fd);
+        await axiosIns.post(`/projects/${editingProject.id}`, fd);
         projectId = editingProject.id;
         setWarnTitle('Projeto atualizado!');
         setWarnSub('Dados atualizados com sucesso.');
@@ -323,15 +318,28 @@ export function Projects() {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
-      if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.message || 'Erro ao excluir.'); }
+      if (!r.ok) { 
+        const e = await r.json().catch(() => ({})); 
+        throw new Error(e.message || 'Erro ao excluir.'); 
+      }
       setProjects(prev => prev.filter(p => p.id !== id));
-      setWarnTitle('Projeto excluído!'); setWarnSub('O projeto foi removido da lista.');
-    } catch (err: any) { setWarnTitle('Erro ao excluir'); setWarnSub(err.message); }
+      setWarnTitle('Projeto excluído!'); 
+      setWarnSub('O projeto foi removido da lista.');
+    } catch (err: any) { 
+      setWarnTitle('Erro ao excluir'); 
+      setWarnSub(err.message); 
+    }
     setWarnOpen(true);
   }
 
-  function openDeleteModal(id: number) { setSelectedId(id); setModalIsOpen(true); }
-  function toggleMember(id: number) { setSelectedTeam(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]); }
+  function openDeleteModal(id: number) { 
+    setSelectedId(id); 
+    setModalIsOpen(true); 
+  }
+  
+  function toggleMember(id: number) { 
+    setSelectedTeam(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]); 
+  }
 
   // ── Pagination / filter ──────────────────────────────────────────────────────
   const filtered = useMemo(() => {
@@ -366,18 +374,16 @@ export function Projects() {
 
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
-
     <>
       <div className="projects-content">
-        {isMock && <div className="mock-banner">Visualização com dados fictícios — backend ainda não disponível.</div>}
-
         {/* Header row */}
         <div className="page-header-row">
           <div>
             <h2 className="page-title">Projetos ativos</h2>
-            <p className="page-subtitle">Visão geral de projetos em execução</p>
+            <p className="page-subtitle">{filtered.length} em execução</p>
           </div>
           <button className={`btn-filtros ${showFilters ? 'btn-filtros--active' : ''}`} onClick={() => setShowFilters(f => !f)}>
+            <IcoFilter />
             FILTROS {(filterClient !== '' || sortOrder !== 'recent') && <span className="filter-dot" />}
           </button>
         </div>
@@ -434,95 +440,108 @@ export function Projects() {
         <div className="cards-grid">
           {loading ? (
             <div className="grid-empty"><span className="spinner" />Carregando projetos...</div>
+          ) : error ? (
+            <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
+              <div style={{ textAlign: 'center' }}>
+                <p style={{ fontSize: '1.1rem', color: '#ef4444', marginBottom: '16px', fontFamily: 'Caviar Dreams, sans-serif' }}>
+                  ⚠ {error}
+                </p>
+              </div>
+            </div>
           ) : pageItems.length === 0 ? (
-            <div className="grid-empty">Nenhum projeto encontrado.</div>
-          ) : pageItems.map(project => (
-            <div key={project.id} className="card-slot">
-              <div
-                className="project-card"
-                onClick={() => navigate(`/projects/${project.id}/tasks`)}
-              >
-                {project.foto_path ? (
-                  <>
-                    <div className="card-bg" style={{ backgroundImage: `url('${API_BASE_URL.replace('/api', '')}/storage/${project.foto_path}')` }} />
-                    <div className="card-text">
-                      <div className="card-location">{cardLocation(project)}</div>
-                      <div className="card-title">{project.name}</div>
-                    </div>
-                  </>
-                ) : (
-                  <div className="card-no-photo">
-                    <div className="card-no-photo-icon">
-                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" />
-                        <polyline points="21 15 16 10 5 21" />
-                      </svg>
-                    </div>
-                    <div className="card-no-photo-name">{project.name}</div>
-                    <div className="card-no-photo-location">{cardLocation(project)}</div>
-                  </div>
-                )}
+            <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
+              <div style={{ textAlign: 'center' }}>
+                <p style={{ fontSize: '1.1rem', color: 'var(--text-muted)', marginBottom: '24px', fontFamily: 'Caviar Dreams, sans-serif' }}>
+                  Nenhum projeto encontrado.
+                </p>
+                <button
+                  onClick={openCreate}
+                  style={{
+                    padding: '12px 32px',
+                    background: 'var(--accent)',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    fontWeight: 700,
+                    fontSize: '0.85rem',
+                    fontFamily: 'Caviar Dreams, sans-serif',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                    transition: 'all 0.2s ease'
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.transform = 'translateY(-2px)', e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)')}
+                  onMouseLeave={e => (e.currentTarget.style.transform = 'translateY(0)', e.currentTarget.style.boxShadow = 'none')}
+                >
+                  + Criar primeiro projeto
+                </button>
               </div>
-
-              <div className="card-meta">
-                <div className="avatars">
-                  {(() => {
-                    const archs = project.architects ?? [];
-                    const visible = archs.slice(0, 3);
-                    const extra = archs.length - visible.length;
-                    return (
+            </div>
+          ) : (
+            <>
+              {pageItems.map(project => (
+                <div key={project.id} className="card-slot">
+                  <div
+                    className="project-card"
+                    onClick={() => navigate(`/projects/${project.id}/tasks`)}
+                  >
+                    {project.foto_path ? (
                       <>
-                        {visible.length === 0 ? (
-                          <div className="av" style={{ background: '#c8cee6' }} title="Sem arquitetos">
-                            <div className="av-initials" style={{ color: '#7a88b0', fontSize: '0.7rem' }}>?</div>
-                          </div>
-                        ) : (
-                          visible.map((a, i) => {
-                            const fotoUrl = a.user?.foto_path
-                              ? `${API_BASE_URL.replace('/api', '')}/storage/${a.user.foto_path}`
-                              : null;
-                            return (
-                              <div key={a.id} className="av" title={a.name} style={{ zIndex: visible.length - i }}>
-                                {fotoUrl && (
-                                  <img
-                                    src={fotoUrl}
-                                    alt={a.name}
-                                    style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0, borderRadius: '50%' }}
-                                    onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                                  />
-                                )}
-                                <div className="av-initials" style={{ background: getColor(a.id), position: 'absolute', inset: 0, zIndex: fotoUrl ? -1 : 0 }}>
-                                  {getInitials(a.name)}
-                                </div>
-                              </div>
-                            );
-                          })
-                        )}
-                        {extra > 0 && <div className="av-badge">+{extra}</div>}
+                        <div className="card-bg" style={{ backgroundImage: `url('${API_BASE_URL.replace('/api', '')}/storage/${project.foto_path}')` }} />
+                        <div className="card-text">
+                          <div className="card-location">{cardLocation(project)}</div>
+                          <div className="card-title">{project.name}</div>
+                        </div>
                       </>
-                    );
-                  })()}
-                </div>
-                <span className="card-date">
-                  MOD. {project.updated_at
-                    ? new Date(project.updated_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }).replace(/\//g, '.')
-                    : '--'}
-                </span>
-                <div className="card-actions" onClick={e => e.stopPropagation()}>
-                  <button className="card-action-btn" onClick={() => openEdit(project)}><IcoEdit /></button>
-                  <button className="card-action-btn card-action-btn--del" onClick={() => openDeleteModal(project.id)}><IcoTrash /></button>
-                </div>
-              </div>
-            </div>
-          ))}
+                    ) : (
+                      <div className="card-no-photo">
+                        <div className="card-no-photo-icon">
+                          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" />
+                            <polyline points="21 15 16 10 5 21" />
+                          </svg>
+                        </div>
+                        <div className="card-no-photo-name">{project.name}</div>
+                        <div className="card-no-photo-location">{cardLocation(project)}</div>
+                      </div>
+                    )}
+                  </div>
 
-          {!loading && (
-            <div className="new-card-slot">
-              <div className="new-card" onClick={openCreate}>
-                <div className="new-card-plus">+</div>
-                <span className="new-card-label">Iniciar novo projeto</span>
-              </div>
-            </div>
+                  <div className="card-meta">
+                    <div className="avatars">
+                      {(() => {
+                        const archs = project.architects ?? [];
+                        const visible = archs.slice(0, 3);
+                        const extra = archs.length - visible.length;
+                        return (
+                          <>
+                            {extra > 0 && <div className="av-badge">+{extra}</div>}
+                          </>
+                        );
+                      })()}
+                    </div>
+                    <span className="card-date">
+                      MOD. {project.updated_at
+                        ? new Date(project.updated_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }).replace(/\//g, '.')
+                        : '--'}
+                    </span>
+                    <div className="card-actions" onClick={e => e.stopPropagation()}>
+                      <button className="card-action-btn" onClick={() => openEdit(project)}><IcoEdit /></button>
+                      <button className="card-action-btn card-action-btn--del" onClick={() => openDeleteModal(project.id)}><IcoTrash /></button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              
+              {!loading && (
+                <div className="new-card-slot">
+                  <div className="new-card" onClick={openCreate}>
+                    <div className="new-card-plus">+</div>
+                    <span className="new-card-label">Iniciar novo projeto</span>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
 
@@ -677,7 +696,8 @@ export function Projects() {
                       borderRadius: '6px',
                       cursor: 'pointer',
                       fontWeight: 600,
-                      fontSize: '0.82rem'
+                      fontSize: '0.82rem',
+                      fontFamily: 'Caviar Dreams, sans-serif'
                     }}
                   >
                     ADICIONAR
@@ -789,6 +809,5 @@ export function Projects() {
         </div>
       )}
     </>
-
   );
 }

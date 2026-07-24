@@ -1,0 +1,10 @@
+.git
+.github
+.gitignore
+.env.local
+node_modules
+storage/logs
+bootstrap/cache
+.DS_Store
+.vscode
+.dockerignore

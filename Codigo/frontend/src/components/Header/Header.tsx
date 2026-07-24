@@ -1,9 +1,9 @@
 import './Header.css';
-import { Bell, CircleHelp } from 'lucide-react';
+import { Bell, HelpCircle, User } from 'lucide-react';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { BASE_URL, API_BASE_URL } from '../../config/api.config';
 import { useNavigate } from 'react-router-dom';
-import { NotificationDropdown } from '../NotificationDropdown/NotificationDropdown'; // <-- 1. Importando o componente
+import { NotificationDropdown } from '../NotificationDropdown/NotificationDropdown';
 
 interface User {
   name: string;
@@ -16,11 +16,11 @@ export function Header() {
   
   // Estados para os menus
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isNotifOpen, setIsNotifOpen] = useState(false); // <-- 2. Estado da notificação
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
 
   // Refs para fechar ao clicar fora
   const menuRef = useRef<HTMLDivElement>(null);
-  const notifRef = useRef<HTMLDivElement>(null); // <-- 3. Ref da notificação
+  const notifRef = useRef<HTMLDivElement>(null);
   
   const navigate = useNavigate();
 
@@ -56,14 +56,12 @@ export function Header() {
     };
   }, [fetchMe]);
 
-  // 4. Aproveitando o seu hook de clique fora para fechar ambos os menus
+  // Fechar menus ao clicar fora
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      // Fecha o menu do perfil se clicar fora dele
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuOpen(false);
       }
-      // Fecha o dropdown de notificações se clicar fora dele
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
         setIsNotifOpen(false);
       }
@@ -91,38 +89,52 @@ export function Header() {
     }
   }
 
-  const fotoUrl = previewUrl
-    ?? (user?.foto_path
-      ? `${BASE_URL}/storage/${user.foto_path}?t=${Date.now()}`
-      : 'https://github.com/shadcn.png');
+  const fotoUrl = previewUrl ?? (user?.foto_path ? `${BASE_URL}/storage/${user.foto_path}?t=${Date.now()}` : null);
 
   return (
     <header className='top-header'>
       <div className='header-actions'>
         
-        {/* 5. Sininho embrulhado com o ref e o estado */}
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }} ref={notifRef}>
-          <Bell 
-            size={22} 
-            color='#555555' 
-            className='header-icon' 
-            style={{ cursor: 'pointer' }}
-            onClick={() => {
-              setIsNotifOpen(prev => !prev);
-              setMenuOpen(false); // Fecha o menu do avatar se abrir a notificação
-            }} 
-          />
+        {/* Notification Bell */}
+        <div className='notification-wrapper' ref={notifRef}>
+          <div title="Notificações">
+            <Bell 
+              size={24} 
+              className='header-icon'
+              onClick={() => {
+                setIsNotifOpen(prev => !prev);
+                setMenuOpen(false);
+              }}
+            />
+          </div>
           {isNotifOpen && <NotificationDropdown />}
         </div>
 
-        <CircleHelp size={22} color='#555555' className='header-icon' style={{ cursor: 'pointer' }} />
+        {/* Help Icon */}
+        <div title="Ajuda">
+          <HelpCircle 
+            size={24} 
+            className='header-icon'
+          />
+        </div>
 
+        {/* Avatar with Menu */}
         <div className='avatar-wrapper' ref={menuRef}>
-          <div className='avatar' onClick={() => {
-            setMenuOpen(prev => !prev);
-            setIsNotifOpen(false); // Fecha a notificação se abrir o menu do avatar
-          }}>
-            <img src={fotoUrl} alt={user?.name ?? 'Perfil de usuário'} />
+          <div 
+            className='avatar' 
+            onClick={() => {
+              setMenuOpen(prev => !prev);
+              setIsNotifOpen(false);
+            }}
+            title="Perfil"
+          >
+            {fotoUrl ? (
+              <img src={fotoUrl} alt={user?.name ?? 'Perfil de usuário'} />
+            ) : (
+              <div className='avatar-placeholder'>
+                <User size={20} color='#555555' />
+              </div>
+            )}
           </div>
 
           {menuOpen && (

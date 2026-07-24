@@ -13,7 +13,7 @@ export function UpdateClient() {
 
   const navigate = useNavigate()
   const { id } = useParams()
-  const [client, setClient] = useState(null)
+  const [client, setClient] = useState<{ name: string; phone: string } | null>(null)
   const [modalIsOpen, setModalIsOpen] = useState(false)
   const [subtitle, setSubtitle] = useState('')
   const [title, setTitle] = useState('')

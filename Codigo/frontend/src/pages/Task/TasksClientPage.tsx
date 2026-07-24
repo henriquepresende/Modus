@@ -1,18 +1,18 @@
 import './TasksPage.css';
-import { ChevronRight, FileText } from 'lucide-react';
 import { GraphGantt } from "../../features/task/GraphGantt/GraphGantt";
 import { useCallback, useEffect, useState } from 'react';
 import { AsideTasks } from '../../features/task/AsideTask/AsideTasks';
 import { fetchProjeto } from '../../services/tasksService';
 import { fetchBudgets } from '../../services/budgetService';
 import type { IProject, ITask } from '../../services/interfacesTasks';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ModalWarning } from '../../components/ModalWarning/ModalWarning';
 import { ProjectIndicators } from '../../features/task/ProjectIndicators/ProjectIndicators';
 
 export function TasksClientPage() {
 
-    const { id } = useParams();
+    const { id } = useParams<{ id: string }>();
+    const navigate = useNavigate();
 
     // ── Abas ─────────────────────────────────────────────────
     const [activeTab, setActiveTab] = useState<'cronograma' | 'indicadores'>('cronograma');
@@ -26,7 +26,7 @@ export function TasksClientPage() {
 
     // ── Tarefa selecionada (somente leitura) ─────────────────
     const [taskSelecionada, setTaskSelecionada] = useState<ITask | null>(null);
-    const [etapaDaTaskSelecionada, setEtapaDaTaskSelecionada] = useState<number | null>(null);
+    const [, setEtapaDaTaskSelecionada] = useState<number | null>(null);
     const [asideTaskIsOpen, setAsideTaskIsOpen] = useState(false);
 
     // ── Orçamentos (somente leitura) ─────────────────────────
@@ -43,6 +43,14 @@ export function TasksClientPage() {
 
     const carregarProjeto = useCallback(() => {
         setLoading(true);
+
+        if (!id) {
+            setTitle("ID inválido")
+            setSubtitle("Não existe projeto com o ID informado")
+            setModalIsOpen(true)
+            return
+        }
+
         fetchProjeto(id)
             .then(data => setProjeto(data))
             .catch(err => {
@@ -86,7 +94,7 @@ export function TasksClientPage() {
             .find(t => Number(t.id) === Number(task.id));
 
         const etapa = projeto?.etapas
-            .find(e => e.tarefas.some(t => Number(t.id) === Number(task.id)));
+            ?.find(e => e.tarefas.some(t => Number(t.id) === Number(task.id)));
 
         setTaskSelecionada(taskCompleta ?? null);
         setEtapaDaTaskSelecionada(etapa?.id ?? null);
@@ -130,7 +138,8 @@ export function TasksClientPage() {
                 id: `etapa-${etapa.id}`,
                 name: etapa.nome,
                 start: new Date(etapa.tarefas[0]?.start),
-                end: new Date(etapa.tarefas.at(-1)?.end),
+                //adicionei esta linha
+                end: new Date(etapa.tarefas.at(-1)?.end ?? etapa.tarefas[0]?.start ?? new Date()),
                 status: '',
                 type: [],
                 progress: 0,
@@ -289,7 +298,10 @@ export function TasksClientPage() {
                 isOpen={modalIsOpen}
                 titulo={title}
                 subtitulo={subtitle}
-                onCancel={() => setModalIsOpen(false)}
+                onCancel={() => {
+                    setModalIsOpen(false)
+                    navigate('/projects');
+                }}
             />
         </>
     );
