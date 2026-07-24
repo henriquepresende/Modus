@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./Artefatos/imgs_modus/modus1.svg" alt="Logo do Modus" width="180"/>
+  <img src="./Artefatos/imgs_modus/modus.gif" alt="Logo do Modus" width="500"/>
 </p>
 
 <h1 align="center">Modus</h1>
