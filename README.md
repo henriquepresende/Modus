@@ -2,13 +2,11 @@
   <img src="./Artefatos/imgs_modus/modus.gif" alt="Logo do Modus" width="200"/>
 </p>
 
-<h3 align="center">Modus</h3>
+<h1 align="center">Modus</h1>
 
-<h6 align="center">
+<h4 align="center">
   Não apenas um modo de ver e fazer, mas Modus...
-</h6>
-
----
+</h4>
 
 ## 📐 Sobre o projeto
 
