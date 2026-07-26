@@ -44,8 +44,9 @@ const router = createBrowserRouter([
           { path: '/projects', element: <Projects /> },
           { path: '/projects/:id/tasks', element: <Tasks /> },
           { path: '/team', element: <Team /> },
-          { path: '/orcamentos', element: <ClientBudgetsPage /> },
+          { path: ':id/orcamentos', element: <ClientBudgetsPage /> },
           { path: '/logs', element: <ProjectLogsPage /> },
+          { path: '/projects/:id/logs', element: <ProjectLogsPage /> },
           { path: '/mailbox', element: <MailboxPage /> },
           { path: '/mailbox/write', element: <WriteEmailPage /> },
 

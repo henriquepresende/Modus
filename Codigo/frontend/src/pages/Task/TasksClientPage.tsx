@@ -171,128 +171,130 @@ export function TasksClientPage() {
 
     return (
         <>
-            {/* Navegação de abas */}
-            <nav className='nav-graph' style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingRight: '20px' }}>
-                <div style={{ display: 'flex' }}>
-                    <h4
-                        className={activeTab === 'cronograma' ? 'selected' : 'not-selected'}
-                        onClick={() => setActiveTab('cronograma')}
-                        style={{ cursor: 'pointer' }}
-                    >
-                        TAREFAS DO PROJETO
-                    </h4>
-                    <h4
-                        className={activeTab === 'indicadores' ? 'selected' : 'not-selected'}
-                        onClick={() => setActiveTab('indicadores')}
-                        style={{ cursor: 'pointer' }}
-                    >
-                        INDICADORES DO PROJETO
-                    </h4>
-                </div>
+            <div className='wrapper-graph'>
+                {/* Navegação de abas */}
+                <nav className='nav-graph' style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingRight: '20px' }}>
+                    <div style={{ display: 'flex' }}>
+                        <h4
+                            className={activeTab === 'cronograma' ? 'selected' : 'not-selected'}
+                            onClick={() => setActiveTab('cronograma')}
+                            style={{ cursor: 'pointer' }}
+                        >
+                            TAREFAS DO PROJETO
+                        </h4>
+                        <h4
+                            className={activeTab === 'indicadores' ? 'selected' : 'not-selected'}
+                            onClick={() => setActiveTab('indicadores')}
+                            style={{ cursor: 'pointer' }}
+                        >
+                            INDICADORES DO PROJETO
+                        </h4>
+                    </div>
 
-                {/* Botão de relatório visível apenas nos indicadores */}
-            </nav>
+                    {/* Botão de relatório visível apenas nos indicadores */}
+                </nav>
 
-            {/* Conteúdo da aba */}
-            {activeTab === 'cronograma' ? (
-                <div className='container-graph'>
+                {/* Conteúdo da aba */}
+                {activeTab === 'cronograma' ? (
+                    <div className='container-graph'>
 
-                    {/* Lista de etapas e tarefas */}
-                    <aside className="aside-graph-left">
-                        <div className='title-group'>
-                            <h3 className='title-project'>{projeto?.nome}</h3>
-                            <h5 className='title-project'>
-                                {projeto?.endereco.logradouro}, {projeto?.endereco.numero} - {projeto?.endereco.bairro}
-                            </h5>
-                        </div>
+                        {/* Lista de etapas e tarefas */}
+                        <aside className="aside-graph-left">
+                            <div className='title-group'>
+                                <h3 className='title-project'>{projeto?.nome}</h3>
+                                <h5 className='title-project'>
+                                    {projeto?.endereco.logradouro}, {projeto?.endereco.numero} - {projeto?.endereco.bairro}
+                                </h5>
+                            </div>
 
-                        {projeto?.etapas?.flatMap(etapa => {
-                            const colapsada = etapasColapsadas.has(etapa.id);
-                            return [
-                                <button
-                                    key={`etapa-${etapa.id}`}
-                                    className={`etapa-header ${!colapsada ? 'aberta' : ''}`}
-                                    onClick={() => toggleEtapa(etapa.id)}
-                                >
-                                    <span className="chevron">›</span>
-                                    <span>{etapa.nome}</span>
-                                </button>,
-                                ...(!colapsada ? etapa.tarefas.map(tarefa => (
-                                    <div key={tarefa.id} className="tarefa-item">
-                                        <div
-                                            className="tarefa-bolinha"
-                                            style={{ backgroundColor: tarefa.type?.[0]?.cor ?? '#ccc' }}
-                                        />
-                                        <span>{tarefa.type?.[0]?.nome}</span>
-                                    </div>
-                                )) : []),
-                            ];
-                        })}
-                    </aside>
-
-                    {/* Gráfico Gantt — sem contextMenu (cliente não edita) */}
-                    <GraphGantt
-                        tasks={ganttTasks}
-                        click={handleGanttTaskClick}
-                        readonly={true}
-                    />
-
-                    {/* Painel lateral de informações — somente leitura */}
-                    <AsideTasks
-                        nomeTask={taskSelecionada?.name ?? ''}
-                        isOpen={asideTaskIsOpen}
-                        onCancel={() => {
-                            setAsideTaskIsOpen(false);
-                            setTaskSelecionada(null);
-                        }}
-                        infoBasica={
-                            <>
-                                <div className="modal-card">
-                                    <p className="modal-card-inner">Status Geral</p>
-                                    <p className="modal-card-inner">{retornarStatus(taskSelecionada?.status ?? '')}</p>
-                                </div>
-                                <div className="modal-card">
-                                    <p className="modal-card-inner">Entrega</p>
-                                    <p className="modal-card-inner">
-                                        {taskSelecionada?.end
-                                            ? new Date(taskSelecionada.end).toLocaleDateString('pt-BR')
-                                            : ''}
-                                    </p>
-                                </div>
-                            </>
-                        }
-                        orcamentos={
-                            <>
-                                {budgets.length === 0 ? (
-                                    <p style={{ fontSize: '0.85rem', color: '#888', textAlign: 'center', margin: '20px 0' }}>
-                                        Nenhum orçamento cadastrado.
-                                    </p>
-                                ) : (
-                                    budgets.map((budget, index) => (
-                                        <div key={budget.id}
-                                            onClick={() => window.open(`http://localhost/storage/${budget.file_path}`, '_blank')}
-                                            style={{ cursor: 'pointer' }}
-                                            className='budget-card'>
-                                            <div className="budget-card-content">
-                                                <span className="budget-title">ORÇAMENTO {index + 1}</span>
-                                                <span className="budget-supplier">{budget.supplier}</span>
-                                                <span className="budget-value">
-                                                    {Number(budget.value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-                                                </span>
-                                                <span>{budget.status}</span>
-                                            </div>
+                            {projeto?.etapas?.flatMap(etapa => {
+                                const colapsada = etapasColapsadas.has(etapa.id);
+                                return [
+                                    <button
+                                        key={`etapa-${etapa.id}`}
+                                        className={`etapa-header ${!colapsada ? 'aberta' : ''}`}
+                                        onClick={() => toggleEtapa(etapa.id)}
+                                    >
+                                        <span className="chevron">›</span>
+                                        <span>{etapa.nome}</span>
+                                    </button>,
+                                    ...(!colapsada ? etapa.tarefas.map(tarefa => (
+                                        <div key={tarefa.id} className="tarefa-item">
+                                            <div
+                                                className="tarefa-bolinha"
+                                                style={{ backgroundColor: tarefa.type?.[0]?.cor ?? '#ccc' }}
+                                            />
+                                            <span>{tarefa.type?.[0]?.nome}</span>
                                         </div>
-                                    ))
-                                )}
-                            </>
-                        }
-                        // Cliente não vê checkboxes de statusl
-                        status={null}
-                    />
-                </div>
-            ) : (
-                <ProjectIndicators />
-            )}
+                                    )) : []),
+                                ];
+                            })}
+                        </aside>
+
+                        {/* Gráfico Gantt — sem contextMenu (cliente não edita) */}
+                        <GraphGantt
+                            tasks={ganttTasks}
+                            click={handleGanttTaskClick}
+                            readonly={true}
+                        />
+
+                        {/* Painel lateral de informações — somente leitura */}
+                        <AsideTasks
+                            nomeTask={taskSelecionada?.name ?? ''}
+                            isOpen={asideTaskIsOpen}
+                            onCancel={() => {
+                                setAsideTaskIsOpen(false);
+                                setTaskSelecionada(null);
+                            }}
+                            infoBasica={
+                                <>
+                                    <div className="modal-card">
+                                        <p className="modal-card-inner">Status Geral</p>
+                                        <p className="modal-card-inner">{retornarStatus(taskSelecionada?.status ?? '')}</p>
+                                    </div>
+                                    <div className="modal-card">
+                                        <p className="modal-card-inner">Entrega</p>
+                                        <p className="modal-card-inner">
+                                            {taskSelecionada?.end
+                                                ? new Date(taskSelecionada.end).toLocaleDateString('pt-BR')
+                                                : ''}
+                                        </p>
+                                    </div>
+                                </>
+                            }
+                            orcamentos={
+                                <>
+                                    {budgets.length === 0 ? (
+                                        <p style={{ fontSize: '0.85rem', color: '#888', textAlign: 'center', margin: '20px 0' }}>
+                                            Nenhum orçamento cadastrado.
+                                        </p>
+                                    ) : (
+                                        budgets.map((budget, index) => (
+                                            <div key={budget.id}
+                                                onClick={() => window.open(`http://localhost/storage/${budget.file_path}`, '_blank')}
+                                                style={{ cursor: 'pointer' }}
+                                                className='budget-card'>
+                                                <div className="budget-card-content">
+                                                    <span className="budget-title">ORÇAMENTO {index + 1}</span>
+                                                    <span className="budget-supplier">{budget.supplier}</span>
+                                                    <span className="budget-value">
+                                                        {Number(budget.value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                                    </span>
+                                                    <span>{budget.status}</span>
+                                                </div>
+                                            </div>
+                                        ))
+                                    )}
+                                </>
+                            }
+                            // Cliente não vê checkboxes de statusl
+                            status={null}
+                        />
+                    </div>
+                ) : (
+                    <ProjectIndicators />
+                )}
+            </div>
 
             <ModalWarning
                 isOpen={modalIsOpen}

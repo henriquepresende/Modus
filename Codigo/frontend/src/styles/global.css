@@ -55,3 +55,8 @@ body {
   color: var(--preto);
   overflow: hidden;
 }
+
+::-webkit-scrollbar {
+    width: 0px;
+}
+    

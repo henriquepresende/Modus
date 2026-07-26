@@ -51,6 +51,8 @@ Route::middleware('auth:sanctum')->group(function ($router) {
 
     $router->post('projects/{project}', [ProjectContoller::class, 'update']);
     $router->get('logs', [ProjectLogController::class, 'index']);
+    // Logs de um projeto especifico
+    $router->get('/projects/{project}/logs', [ProjectLogController::class, 'byProject']);
 });
 
 Route::prefix('projects')->name('project.')->middleware(['auth:sanctum'])->group(function ($router) { 

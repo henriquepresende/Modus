@@ -1,5 +1,5 @@
 import './Sidebar.css';
-import { LayoutDashboard, Users, Pencil, Users2, Mail, Settings, LogOut, X, Menu } from 'lucide-react';
+import { LayoutDashboard, Users, Pencil, Users2, Mail, Settings, LogOut, X, Menu, FileClock } from 'lucide-react';
 import { API_BASE_URL } from '../../config/api.config';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
@@ -63,21 +63,21 @@ export function Sidebar() {
                 </button>
 
                 <button 
-                    className={`nav-item ${isActive('/clients') ? 'active' : ''}`}
-                    onClick={() => navigate('/clients')}
-                    title="Clientes"
-                >
-                    <Users size={20} className="nav-icon" />
-                    {sidebarOpen && <span>Clientes</span>}
-                </button>
-
-                <button 
                     className={`nav-item ${isActive('/projects') ? 'active' : ''}`}
                     onClick={() => navigate('/projects')}
                     title="Projetos"
                 >
                     <Pencil size={20} className="nav-icon" />
                     {sidebarOpen && <span>Projetos</span>}
+                </button>
+
+                <button 
+                    className={`nav-item ${isActive('/clients') ? 'active' : ''}`}
+                    onClick={() => navigate('/clients')}
+                    title="Clientes"
+                >
+                    <Users size={20} className="nav-icon" />
+                    {sidebarOpen && <span>Clientes</span>}
                 </button>
 
                 <button 
@@ -99,13 +99,14 @@ export function Sidebar() {
                 </button>
 
                 <button 
-                    className={`nav-item ${isActive('/profile') ? 'active' : ''}`}
-                    onClick={() => navigate('/profile')}
-                    title="Configurações"
+                    className={`nav-item ${isActive('/logs') ? 'active' : ''}`}
+                    onClick={() => navigate('/logs')}
+                    title="Logs"
                 >
-                    <Settings size={20} className="nav-icon" />
-                    {sidebarOpen && <span>Configurações</span>}
+                    <FileClock size={20} className="nav-icon" />
+                    {sidebarOpen && <span>Logs</span>}
                 </button>
+
             </nav>
 
             {/* Logout Button */}

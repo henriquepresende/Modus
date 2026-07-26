@@ -1,8 +1,5 @@
-.content-wrapper {
-    padding: 30px;
-    width: 100%;
-    overflow: hidden;
-    height: 100%;
+main {
+    padding: 10px;
 }
 
 .container-graph {
@@ -12,8 +9,9 @@
     overflow-y: auto;
     width: 100%;
     height: 100%;
+    border-left: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
 }
-
 
 .gantt-container {
     overflow-y: hidden !important;
@@ -56,13 +54,13 @@
 .aside-graph {
     flex: 0 0 300px;
     background-color: var(--branco);
-    border-left: 1px solid #ddd;
-    border-bottom: 1px solid #ddd;
 }
 
 
 /*NOTIFICATION STYLE*/
 .notification-section {
+    padding-left: 20px;
+    padding-right: 20px;
     margin-top: 30px;
     display: flex;
     flex-direction: column;
@@ -134,7 +132,6 @@
     display: flex;
     flex-direction: column;
     background-color: #ffffff;
-    border-right: 1px solid #e0e0e0;
     overflow-y: auto;
     overflow-x: hidden;
     max-height: calc(100vh - 200px);

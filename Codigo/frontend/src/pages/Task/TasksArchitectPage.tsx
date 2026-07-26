@@ -13,6 +13,7 @@ import { ModalWarning } from '../../components/ModalWarning/ModalWarning';
 // IMPORTAÇÕES NOVAS PARA ORÇAMENTO E INDICADORES
 import { BudgetModal } from '../../features/task/BudgetModal/BudgetModal';
 import { ProjectIndicators } from '../../features/task/ProjectIndicators/ProjectIndicators';
+import { ProjectLogs } from '../../features/task/ProjectLogs/ProjectLogs';
 //import { API_BASE_URL } from '../../config/api.config';
 //import axiosIns from '../../services/axios';
 import { useAuth } from '../../context/AuthContext';
@@ -26,7 +27,7 @@ export function TasksArchitectPage() {
     const { id } = useParams<{ id: string }>()
 
     // Controle de abas
-    const [activeTab, setActiveTab] = useState<'cronograma' | 'indicadores'>('cronograma');
+    const [activeTab, setActiveTab] = useState<'cronograma' | 'indicadores' | 'logs'>('cronograma');
 
     // ════ TOOLBAR MÓVEL - APENAS ESTAS LINHAS FORAM ADICIONADAS ════
     const [toolbarPos, setToolbarPos] = useState<{ right?: number; top?: string; left?: number }>({ right: 24, top: '50%' });
@@ -47,7 +48,7 @@ export function TasksArchitectPage() {
 
     const handleMouseMove = useCallback((e: MouseEvent) => {
         if (!isDragging) return;
-        
+
         const newX = e.clientX - dragOffset.x;
         const newY = e.clientY - dragOffset.y;
 
@@ -446,6 +447,13 @@ export function TasksArchitectPage() {
                     >
                         INDICADORES DO PROJETO
                     </h4>
+                    <h4
+                        className={activeTab === 'logs' ? 'selected' : 'not-selected'}
+                        onClick={() => setActiveTab('logs')}
+                        style={{ cursor: 'pointer' }}
+                    >
+                        LOGS DO PROJETO
+                    </h4>
                 </div>
             </nav>
 
@@ -557,8 +565,10 @@ export function TasksArchitectPage() {
                         }
                     />
                 </div>
-            ) : (
+            ) : activeTab === 'indicadores' ? (
                 <ProjectIndicators />
+            ) : (
+                <ProjectLogs projectId={id} />
             )}
 
             <section className='notification-section'>
@@ -585,7 +595,7 @@ export function TasksArchitectPage() {
 
             {/* A toolbar só aparece se estiver na aba do cronograma */}
             {activeTab === 'cronograma' && (
-                <aside 
+                <aside
                     ref={toolbarRef}
                     className="toolbar"
                     style={{
