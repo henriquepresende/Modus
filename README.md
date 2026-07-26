@@ -4,9 +4,9 @@
 
 <h1 align="center">Modus</h1>
 
-<h4 align="center">
+<h2 align="center">
   Não apenas um modo de ver e fazer, mas Modus...
-</h4>
+</h2>
 
 ## 📐 Sobre o projeto
 
