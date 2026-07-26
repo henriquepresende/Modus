@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="./Artefatos/imgs_modus/modus.gif" alt="Logo do Modus" width="500"/>
+  <img src="./Artefatos/imgs_modus/modus.gif" alt="Logo do Modus" width="200"/>
 </p>
 
-<h1 align="center">Modus</h1>
+<h2 align="center">Modus</h2>
 
-<h4 align="center">
+<h6 align="center">
   Não apenas um modo de ver e fazer, mas Modus...
-</h4>
+</h6>
 
 ---
 
